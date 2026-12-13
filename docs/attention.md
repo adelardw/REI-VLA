@@ -1,55 +1,170 @@
-# How an action reads a VLM
+# REI-VLA attention, layer by layer
 
-[Overview](../README.md) · [Results](results.md) · [Code](../vla_rei0.py)
+[Overview](../README.md) · [Results](results.md) · [Policy implementation](../vla_rei0.py) · [Equation checks](../tests/check_attention.py)
 
-## One prefix, many noisy suffixes
+![Two calls to the same VLM with separate caches and output heads](assets/rei.svg)
 
-An image and instruction form a prefix of length $P$. The native VLM builds one key/value pair per layer. Its usual multimodal mask governs this pass. The entire prefix can be cached because it never reads the state or actions. Each velocity evaluation receives $K$ state tokens and $H$ action tokens, usually 1 and 8.
+## Symbols and dimensions
 
-Let $s$ be normalized proprioception, $a$ a demonstrated action chunk, and $z_t$ a noisy chunk. Two MLPs project them to decoder width $D$. The suffix input is
+The example uses a batch of $B$ observations, one robot state and a horizon of eight. Each formula below describes a single layer unless stated otherwise. Brackets with a semicolon concatenate positions. Batch and head indices are suppressed in the equations.
 
-$$
-X_t = [f_s(s)\,;\,f_a(z_t)+e(t)] \in \mathbb R^{B\times(K+H)\times D}.
-$$
+| Symbol | Meaning | Example shape |
+|:--|:--|:--|
+| $P$ | Image features and instruction embeddings in the native VLM order | $B\times p\times D$ |
+| $s$ | Normalized robot state, before encoding | $B\times 1\times 8$ |
+| $z_t$ | Current noisy actions at flow time $t$ | $B\times 8\times 7$ |
+| $S,Z_t$ | Encoded state and action tokens | $B\times 1\times D$ and $B\times 8\times D$ |
+| $U_t$ | Continuous suffix $[S;Z_t]$ | $B\times 9\times D$ |
+| $D,d$ | Decoder width and width of one attention head | From the backbone |
+| $h_q,h_{kv}$ | Number of query heads and number of key/value heads | From the backbone |
+| $C$ | Image and processor-formatted input to the language call | $B\times c\times D$ |
+| $y_j$ | The $j$-th output token ID from the language call | One ID per sequence |
+| $T_j$ | The $c+j$ positions in the language history, including $C$ | $B\times(c+j)\times D$ at the embedding layer |
 
-Concatenation is along the token axis. Both MLPs are Linear → SiLU → Linear with a 256-wide intermediate layer in the reported REI-VLA experiments. Each sine/cosine pair in $e(t)$ has period $p_i$ logarithmically spaced from 0.004 to 4.
+The image passes through the backbone's native vision encoder and multimodal projector. The VLM handles placement of image features and language embeddings. The prefix length $p$ includes any padding. The language input can use a different template and length $c$.
 
-## Shared projections
+## What changes in Q, K and V?
 
-After the decoder's usual pre-attention normalization, each query, key or value projection acts on a token $x$ as
-
-$$
-y = W x + b + \frac{\alpha}{r}\left[B(Ax+b_A)+b_B\right].
-$$
-
-$W,b$ are frozen in the standard setup. $A,B$ and the adapter biases are trained. The **same** low-rank updates operate on both prefix and suffix. The original output projection, residuals and FFN stay in the decoder. A frozen weight still propagates gradients to its inputs. Detaching the prefix during training would remove a path into LoRA.
-
-## Attention and rotary positions
-
-At layer $\ell$, write $K_p,V_p$ for the cached prefix and $Q_s,K_s,V_s$ for the current suffix after native projections and any per-head norms. Let $R$ be the backbone's rotary transform at the suffix positions. Suppressing batch and head indices,
-
-$$
-Q=R Q_s,\quad K_{\mathrm{all}}=[K_p\,;\,R K_s],\quad V_{\mathrm{all}}=[V_p\,;\,V_s].
-$$
+The decoder first applies its usual input normalization. For a normalized hidden vector $x_i$ at position $i$, projection $F$ denotes one of $Q,K,V$. The base projection and the learned change in `LoRAE.forward` are
 
 $$
-Y=\operatorname{softmax}\left(\gamma Q K_{\mathrm{all}}^\top+M\right)V_{\mathrm{all}}.
+f_F^0(x_i)=W_Fx_i+b_F,\qquad
+\Delta_F(x_i)=\frac{\alpha}{r}\left[B_F(A_Fx_i+b_{A,F})+b_{B,F}\right].
 $$
 
-$\gamma$ is the native attention scale, typically $1/\sqrt{d_h}$. With grouped-query attention each query head reads its assigned KV head. **The cache already contains rotated prefix keys.** Only new queries and keys receive RoPE. The physical slots for suffix tokens are $P+j$. In the tested Transformers version the logical position for token $j$ is $P+j$ for SmolVLM2, $P+j+1$ for PaliGemma and $P+j+\Delta_b$ for Qwen3-VL. The latter uses the per-sample multimodal offset captured at prefill. The cache length includes padded slots. The mask hides padding.
+Here $A_F$ maps $D$ inputs to $r$ features, and $B_F$ maps those features to $h_q d$ outputs for queries or $h_{kv}d$ for keys and values. The reported rank and scale are $r=\alpha=8$. A base bias is zero if absent. Each layer and projection has separate parameters.
 
-For a single rotary plane and aligned positions, $(R_i q)^\top R_j k=q^\top R_{j-i} k$. This is a geometric property of the rotation. It says nothing about whether a newly trained query is semantically aligned with its key.
+| Call | Prefix projections | New token projections | What is retained |
+|:--|:--|:--|:--|
+| `sample()` | $f_F^0+\Delta_F$ | $f_F^0+\Delta_F$ | Prefix K/V only |
+| `generate_text(use_lora=False)` | $f_F^0$ | $f_F^0$ | Input and generated text K/V |
+| `generate_text(use_lora=True)` | $f_F^0+\Delta_F$ | $f_F^0+\Delta_F$ | Fresh input and generated text K/V |
 
-![Suffix visibility for two states and four actions](assets/attention.svg)
+A query specifies what information a position seeks. A key determines how well another position matches that query. The value carries the information to average. Head $a$ uses KV head $b=\lfloor a/(h_q/h_{kv})\rfloor$ with zero-based numbering. This is grouped-query attention. After head splitting and the query/key norms, the per-head vectors are
 
-The additive mask has shape $[B,1,K+H,P+K+H]$. Visible entries are zero. Blocked entries use the most negative finite value of the attention dtype. The native expert uses the equivalent Boolean mask with true for visible.
+$$
+q_i^a=R_i N_Q(f_Q(x_i)^a),\qquad k_i^b=R_i N_K(f_K(x_i)^b),\qquad v_i^b=f_V(x_i)^b.
+$$
 
-| Query | Valid prefix | Padded prefix | All state | All noisy actions |
-|---|---|---|---|---|
-| State | Yes | No | Yes | No |
-| Action | Yes | No | Yes | Yes |
+$N_Q,N_K$ are per-head RMS norms in Qwen3-VL and identities in the other two tested backbones. $R_i$ is the native rotary embedding. The query and key receive a rotation. The value does not. Stack the transposed vectors as rows of $Q,K,V$.
 
-This bidirectional action block predicts one whole chunk. The text path retains the VLM's native generation mask.
+$$
+L_{ij}=\frac{(q_i^a)^\top k_j^b}{\sqrt d}+M_{ij},\quad
+w_{ij}=\frac{\exp L_{ij}}{\sum_u\exp L_{iu}},\quad
+o_i^a=\sum_j w_{ij}v_j^b.
+$$
+
+The scale $\gamma=1/\sqrt d$ uses the **per-head** width. If the dot products are $[16,8,24]$ and $d=64$, the scaled logits are $[2,1,3]$. Blocking the last position adds $[0,0,-\infty]$. The resulting weights are about $[0.731,0.269,0]$, so the largest raw score contributes nothing in this example.
+
+## Action generation
+
+### Build the prefix once
+
+`prefix()` runs the image and task instruction through the VLM with LoRA active. At layer $\ell$, cache $K_P^\ell,V_P^\ell$ from that layer's normalized input. Prefix queries matter because their attention updates the hidden states used to construct later layers' caches. A prefix key in the cache already contains its rotation. The same layer's cache is read at every Euler step.
+
+### Encode the suffix
+
+`state_encoder` and `action_encoder` are distinct Linear → SiLU → Linear networks with intermediate width 256. For $k$ state tokens and $H$ action positions,
+
+$$
+S=f_s(s),\qquad Z_t=f_a(z_t)+e(t),\qquad U_t=[S;Z_t]\in\mathbb R^{B\times(k+H)\times D}.
+$$
+
+The time vector $e(t)$ has alternating sine and cosine components of $2\pi t/p_i$, with periods $p_i$ logarithmically spaced from 0.004 to 4. It is broadcast across actions only. The first suffix hidden state is $U_t$. Subsequent layers use their own incoming hidden states.
+
+### Attend to the matching prefix layer
+
+$$
+Y_U^\ell=\operatorname{softmax}\left(
+\frac{Q_U^\ell[K_P^\ell;K_U^\ell]^\top}{\sqrt d}+M_U
+\right)[V_P^\ell;V_U^\ell].
+$$
+
+| Tensor | Shape before broadcasting |
+|:--|:--|
+| Suffix queries $Q_U$ | $[B,h_q,k+H,d]$ |
+| Cached $K_P$ and $V_P$ | $[B,h_{kv},p,d]$ each |
+| New $K_U$ and $V_U$ | $[B,h_{kv},k+H,d]$ each |
+| Attention scores | $[B,h_q,k+H,p+k+H]$ |
+| Additive mask $M_U$ | $[B,1,k+H,p+k+H]$ |
+
+The physical cache slot of suffix token $j$ is $p+j$ for zero-based $j$. Under the tested Transformers version the logical position is $p+j$ on SmolVLM2, $p+j+1$ on PaliGemma and $p+j+\Delta_b$ on Qwen3-VL. Here $\Delta_b$ is the per-sample multimodal offset saved at prefill. Cached keys are never rotated a second time.
+
+For a single rotary plane at aligned positions, $(R_i q)^\top R_j k=q^\top R_{j-i} k$. This identity alone does not guarantee that a trained query identifies the intended object.
+
+### From attention to actions
+
+Let $X^\ell$ be the incoming hidden states. The backbone combines head outputs, applies its output projection and keeps its residual and feed-forward paths. Schematically, for a pre-normalized decoder block,
+
+$$
+G^\ell=X^\ell+W_O^\ell\operatorname{ConcatHeads}(Y^\ell),\qquad
+X^{\ell+1}=G^\ell+\operatorname{FFN}^\ell(\operatorname{Norm}^\ell(G^\ell)).
+$$
+
+This notation omits optional biases and backbone-specific operations, which stay inside the VLM. After the final normalization let $h_Z$ be the last $H$ hidden states. The learned velocity head returns $v_n=h_Z W_v^\top+b_v$ at $t_n=n/N$. Here $W_v$ belongs to the velocity head, distinct from the attention value matrix $W_V$. See [Flow matching](#flow-matching) for the Euler loop and training target.
+
+## Text generation
+
+`generate_text` calls the full model's native `generate` with its own image and language inputs. The first pass computes $C$. At $j=0$ the last position of $C$ predicts $y_1$. For $j>0$, the newly supplied $y_j$ adds one key and one value per layer to the text cache. With $T_j=[C;y_1;\ldots;y_j]$,
+
+$$
+K_{T_j}=[K_C;K_{y_1};\ldots;K_{y_j}],\qquad V_{T_j}=[V_C;V_{y_1};\ldots;V_{y_j}].
+$$
+
+Let $Q_{\mathrm{last}}$ be a single $1\times d$ query row. Only the last output position is needed for next-token prediction.
+
+$$
+Y_{\mathrm{last}}^\ell=\operatorname{softmax}\left(
+\frac{Q_{\mathrm{last}}^\ell(K_{T_j}^\ell)^\top}{\sqrt d}+m_{\mathrm{last}}
+\right)V_{T_j}^\ell.
+$$
+
+For that row, one head computes $1\times(c+j)$ scores. After the full decoder and final normalization, the original language head produces vocabulary logits from $h_{\mathrm{last}}$.
+
+$$
+p(y_{j+1}\mid C,y_{1:j})=\operatorname{softmax}_{\mathrm{vocab}}\left(\operatorname{LMHead}(h_{\mathrm{last}})\right).
+$$
+
+The example uses greedy decoding. Explicit generation settings may further constrain or sample from the logits. The wrapper returns only new token IDs. It disables action LoRA throughout prefill and decoding by default and restores the previous flags afterward. With different projection weights the text cache cannot be assumed equal to the action cache, even when the image and wording match.
+
+## How the masks are built
+
+![Block masks for continuous actions and autoregressive text](assets/attention.svg)
+
+Let $b_P$ be a row of $p$ additive values, zero on valid input and $-\infty$ on padding. Let $B_n$ mean $n$ copies of this row. The actual suffix mask groups columns as **prefix, state, actions**. The first $k$ query rows belong to state and the next $H$ to actions.
+
+$$
+M_U=\begin{bmatrix}
+ B_k & 0_{k\times k} & -\infty_{k\times H}\\
+ B_H & 0_{H\times k} & 0_{H\times H}
+\end{bmatrix}.
+$$
+
+Each block contains the indicated constant. `attention_mask` uses the lowest finite value of the attention dtype for a blocked entry. State cannot see any action. Actions can read one another in both directions because the whole input chunk is noisy. The prefix was computed separately and cannot read either suffix block.
+
+For text, let $L$ be the causal answer mask, with $L_{ij}=0$ for $j\le i$ and $-\infty$ for $j>i$. Let $B^{C}_j$ be the equivalent padding mask for $C$. The full sequence can be viewed as
+
+$$
+M_{\mathrm{text}}=\begin{bmatrix}
+ M_C & -\infty_{c\times j}\\
+ B^{C}_j & L_{j\times j}
+\end{bmatrix}.
+$$
+
+$M_C$ is the native multimodal prefix mask. In our inference checks it is causal on SmolVLM2 and Qwen3-VL. PaliGemma input positions can read all valid input positions. Generated answer rows are causal in all three. With a KV cache, future text keys have not yet been created. The decoder only needs the current row after prefill. The token $y_i$ is allowed to see itself because its hidden state predicts $y_{i+1}$.
+
+## Numerical verification
+
+[Run the independent calculation](../tests/check_attention.py) with `python -m tests.check_attention`. The test reconstructs projections, rotary coordinates, K/V concatenation, visible rows, softmax and the output projection. It uses the backbone's own normalization and rotary angles. It checks every valid query row against the corresponding decoder layer with nonzero adapter weights, including left padding and two different cache lifetimes.
+
+| Tiny CPU configuration | Action max absolute error | Text max absolute error |
+|:--|--:|--:|
+| SmolVLM2 | 2.24e−8 | 7.45e−9 |
+| Qwen3-VL | 2.98e−8 | 1.30e−8 |
+| PaliGemma | 1.86e−8 | 1.12e−8 |
+
+These are floating-point agreement checks across four layers, a prefill and two subsequent calls. They measure implementation consistency. They do not measure planning or rollout success.
+
 
 ## Three ways to use the cache
 
@@ -57,13 +172,13 @@ This bidirectional action block predicts one whole chunk. The text path retains 
 
 ![Historical projected action expert](assets/projected.svg)
 
-The [historical baseline](../projected_ae.py) learns one context map shared across the decoder layers. At each position it concatenates each KV head's key and value, flattens the heads and projects the result into eight expert heads.
+The [historical baseline](../projected_ae.py) learns one context map shared across the decoder layers. At each position it concatenates each KV head's cached key and value, flattens the heads and projects the result into eight expert heads. The stored key $k_{j,h}$ already includes RoPE.
 
 $$
-[\tilde k_j,\tilde v_j] = C\,\operatorname{vec}_{h}([R_j k_{j,h},v_{j,h}])+b_C.
+[\tilde k_j,\tilde v_j] = W_{\mathrm{ctx}}\,\operatorname{vec}_{h}([k_{j,h},v_{j,h}])+b_{\mathrm{ctx}}.
 $$
 
-The expert uses learned positions on the suffix. This is a legitimate learned representation. An arbitrary $C$ can mix values, frequencies and heads. Even a key-only map $C_K$ would need $C_K R_j=R'_j C_K$ to preserve a specified rotation exactly. The baseline does not impose that constraint. No rollout here isolates the effect of this projection.
+The expert uses learned positions on the suffix. This is a legitimate learned representation. The projection can mix values, frequencies and heads. Even a key-only map $C_K$ would need $C_K R_j=R'_j C_K$ to preserve a specified rotation exactly. The baseline does not impose that constraint. No rollout here isolates the effect of this projection.
 
 ### ActionExpert
 

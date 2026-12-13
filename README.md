@@ -2,7 +2,7 @@
 
 **One decoder for language and continuous actions.** REI-VLA adapts the vision-language model you already have. A robot state and a noisy action chunk become extra tokens. The VLM's own decoder turns them into a velocity field. Its original language head stays available for questions and short plans.
 
-[Architecture & equations](docs/attention.md) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
+[Demo](#demo) · [Action and text attention](#how-one-decoder-produces-actions-and-text) · [Equations](docs/attention.md) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Failure replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
 
 ```python
 policy = VLARei0(vlm, dict(r=8, alpha=8))
@@ -18,9 +18,111 @@ tokens = policy.generate_text(
 
 The wrapper adds **1.70M–3.48M trainable parameters** in the three eight-state configurations below. It needs action training or a compatible checkpoint before it can predict useful actions. This repository ships code and measurements. Weights and datasets are separate.
 
-![REI-VLA uses one VLM decoder for a cached image and instruction, action suffixes and a separate native text pass](docs/assets/rei.svg)
+## Demo
 
-**Explore the models.** Open [docs/index.html](docs/index.html) locally after cloning. Switch between four architectures, inspect the attention mask and compare speed with success. GitHub displays the static diagrams inline.
+[![SmolVLM2 puts the ramekin on the cabinet, then moves a black bowl onto the stove in a second episode. The scene and wrist cameras are shown side by side.](docs/assets/demo.gif)](docs/assets/demo.mp4)
+
+[Watch both episodes in MP4](docs/assets/demo.mp4) · [Test scores](docs/results.md#ramekin-on-the-cabinet) · [Failure replay](#what-went-wrong)
+
+Two **selected successful rollouts** from the LangGap object-control test, replayed with SmolVLM2-500M at update 8,192. The policy saw the scene camera on the left, the instruction and robot state. The wrist camera on the right is for viewing only.
+
+| Instruction | Task / start | Steps to success |
+|:--|:--|--:|
+| Place the ramekin on the cabinet. | 47 / 46 · held-out combination | 61 |
+| Place the black bowl between the plate and the ramekin on the stove. | 43 / 26 · familiar task | 41 |
+
+The cabinet episode was the **only success in 25 starts** for this policy on that task. Both replays reached the simulator goal at the same step as the original test. We rendered both cameras from the recorded simulator states at 20 Hz and held each final frame for 0.8 seconds. These are the same two starts already counted in the results.
+
+## How one decoder produces actions and text
+
+`sample()` receives a camera image, a task instruction and the robot state. It initializes a chunk of Gaussian noise internally. It never needs a generated plan or a special action token in the instruction. `generate_text()` is a separate call to the same VLM, with a fresh cache and its original vocabulary head.
+
+![The action call caches image and instruction K/V with LoRA, then runs the state and noisy actions through the same decoder. The language call builds a separate history and generates one token at a time.](docs/assets/rei.svg)
+
+### Queries, keys and values
+
+Consider **one head of one decoder layer**. Each token has a normalized hidden vector $x_i$ of width $D$. The layer projects it into three vectors of width $d$ per head.
+
+| Tensor | What it does | Meaning for a noisy action token |
+|:--|:--|:--|
+| $Q$ · queries | One query per token being updated | Which context is relevant to this action? |
+| $K$ · keys | One key per visible or masked position | How well does each position match the query? |
+| $V$ · values | One value per key | What information does that position contribute? |
+
+Each projection $F$ has its own weights. With $F\in\{Q,K,V\}$, the actual [LoRA layer](vla_rei0.py) computes
+
+$$
+f_F(x) = W_F x + b_F + \lambda\,\frac{\alpha}{r}\left[B_F(A_F x+b_{A,F})+b_{B,F}\right].
+$$
+
+The base weights are frozen. The LoRA matrices have inner dimension $r=8$ and $\alpha=8$ here. The switch $\lambda=1$ for the action prefix and every suffix evaluation. For text, $\lambda=0$ by default. Bias terms are zero where the base layer has no bias.
+
+After splitting into heads, let $N_Q,N_K$ be the backbone's query and key norms, or the identity when absent. $R_i$ is the rotary transform at the token's native position. For clarity, $q_i,k_i,v_i$ below are column vectors and the rows of $Q,K,V$ are their transposes.
+
+$$
+q_i=R_i N_Q(f_Q(x_i)),\qquad k_i=R_i N_K(f_K(x_i)),\qquad v_i=f_V(x_i).
+$$
+
+For query $i$, attention scores each key $j$ and forms a weighted average of its values.
+
+$$
+w_{ij}=\operatorname{softmax}_j\left(\frac{q_i^\top k_j}{\sqrt d}+M_{ij}\right),\qquad o_i=\sum_j w_{ij} v_j.
+$$
+
+The scale sometimes written $\gamma$ is **$1/\sqrt d$**, with $d$ the width of one head. For $d=64$ the dot product is divided by 8. This keeps the logits from growing with head width. The mask $M$ adds 0 for an allowed key and $-\infty$ for a blocked key. For example, two equal scores on allowed keys and one blocked score give weights $(0.5,0.5,0)$.
+
+### 1. Generating actions
+
+The image and instruction form prefix $P$. `prefix()` runs the VLM once and stores each layer's $K_P,V_P$. Prefix keys have already been rotated. The state $s$ and noisy actions $z_t$ enter as **continuous embeddings**. The first suffix layer receives
+
+$$
+S=f_s(s),\qquad Z_t=f_a(z_t)+e(t),\qquad U_t=[S;Z_t].
+$$
+
+The two encoders are separate MLPs. The same sinusoidal time embedding $e(t)$ is added to each action. With one state and eight actions, $U_t$ has nine tokens. Semicolons stack tokens in sequence order. At every layer the new queries read that layer's prefix and the current suffix together.
+
+$$
+Y_U=\operatorname{softmax}\left(\frac{Q_U[K_P;K_U]^\top}{\sqrt d}+M_U\right)[V_P;V_U].
+$$
+
+If the prefix has $p$ slots, each head computes a $9\times(p+9)$ score matrix. The decoder applies its usual output projection, residuals and FFN. The velocity head reads only the **last eight** final hidden states $h_Z$. With $N$ Euler steps and $t_n=n/N$,
+
+$$
+z_0\sim\mathcal N(0,I),\qquad v_n=\operatorname{Linear}(h_Z),\qquad z_{n+1}=z_n+\frac{v_n}{N}.
+$$
+
+The result $z_N$ is a normalized $8\times7$ action chunk in this example. Each iteration starts from the same prefix cache. Keys and values of the previous noisy chunk are discarded.
+
+### 2. Generating text
+
+Let $C$ be the image and processor-formatted question. After $j$ answer tokens the visible history is $T_j=[C;y_1;\ldots;y_j]$. With `use_lora=False`, both the initial pass over $C$ and every decoding step use the original QKV projections. This call has its **own** $K,V$. Write $Q_{\mathrm{last}}$ for the final query row of shape $1\times d$.
+
+$$
+Y_{\mathrm{last}}=\operatorname{softmax}\left(\frac{Q_{\mathrm{last}} K_{T_j}^\top}{\sqrt d}+m_{\mathrm{last}}\right)V_{T_j}.
+$$
+
+This is the last row of one head's attention. After the decoder's remaining operations, the vocabulary head converts the last final hidden state $h_{\mathrm{last}}$ into next-token probabilities.
+
+$$
+p(y_{j+1}\mid C,y_{1:j})=\operatorname{softmax}\bigl(\mathrm{LMHead}(h_{\mathrm{last}})\bigr).
+$$
+
+The first prediction comes from the last input position. Each new token extends the cache by one position. Attention softmax runs over **positions**. The final softmax runs over **vocabulary entries**. No state or noisy action tokens enter this call.
+
+### Which tokens can read each other?
+
+![Two additive masks. The action rows see the entire noisy chunk. Text rows see only the input and answer tokens through their own position.](docs/assets/attention.svg)
+
+| Query | Valid image and instruction | State tokens | Noisy actions | Generated text |
+|:--|:--|:--|:--|:--|
+| State $S$ | All | All | Blocked | Absent |
+| Noisy action $Z_i$ | All | All | **All**, including later indices | Absent |
+| Answer token $y_i$ | All | Absent | Absent | $y_1$ through $y_i$ |
+
+Padding is always hidden as a key. The prefix is computed before the suffix, so it cannot read the suffix. SmolVLM2 and Qwen3-VL use causal prefix attention in these tests. PaliGemma allows input tokens to read one another during inference. Generated text remains autoregressive.
+
+[Full masks, shapes, positions and flow training](docs/attention.md) · [Numerical check of both formulas](tests/check_attention.py) · [Interactive diagrams](docs/index.html) (open locally after cloning)
+
 
 ## Why use the VLM itself?
 
@@ -59,7 +161,7 @@ In a separate cabinet experiment, the SmolVLM2 expert lifted the requested ramek
 
 [Watch the 12-second telemetry replay](docs/assets/trajectory.mp4) · [Inspect the coordinates](results/trajectory.csv)
 
-This **different** Qwen3-VL episode asked for a ramekin on the stove. The black bowl rose about 22 cm. The target stayed put. The video reconstructs recorded simulator positions.
+This separate Qwen3-VL episode asked for a ramekin on the stove. The black bowl rose about 22 cm. The target stayed put. The video reconstructs recorded simulator positions.
 
 ## Quick start
 
@@ -68,6 +170,7 @@ Use Python 3.11–3.13 and the pinned Transformers version. The tests use random
 ```bash
 python -m pip install -r requirements.txt
 python -m tests.check_models
+python -m tests.check_attention
 python results/summarize.py
 ```
 
@@ -84,7 +187,7 @@ import torch
 from PIL import Image
 from transformers import AutoModelForImageTextToText, AutoProcessor
 from vla_rei0 import VLARei0
-from examples.policy import action_prompt, plan, train_step, save_adapter, load_adapter
+from examples.policy import prepare_inputs, plan, train_step, save_adapter, load_adapter
 
 name = 'HuggingFaceTB/SmolVLM2-500M-Video-Instruct'
 processor = AutoProcessor.from_pretrained(name)
@@ -92,7 +195,7 @@ vlm = AutoModelForImageTextToText.from_pretrained(name, attn_implementation='sdp
 policy = VLARei0(vlm, dict(r=8, alpha=8), state_dim=8, action_dim=7)
 image = Image.open('frame.jpg').convert('RGB')
 task = 'Place the light-colored bowl on the stove.'
-inputs = action_prompt(policy, processor, image, task)
+inputs = prepare_inputs(policy, processor, image, task)
 print(plan(policy, processor, image, task))
 ```
 
@@ -116,7 +219,7 @@ save_adapter(policy, 'adapter.pt')
 ```python
 load_adapter(policy, 'adapter.pt')
 policy.eval()
-inputs = action_prompt(policy, processor, image, task)
+inputs = prepare_inputs(policy, processor, image, task)
 chunk = policy.sample(normalized_state, inputs, H=8, steps=1)  # [B, 8, 7]
 ```
 
@@ -142,7 +245,7 @@ All support `velocity`, `sample` and `generate_text`. ProjectedAE takes one stat
 
 `policy.generate_text(inputs, max_new_tokens=48, do_sample=False)` accepts a processor-formatted **text** prompt and returns only new token IDs. [The example](examples/policy.py) uses the appropriate chat template or PaliGemma task format and decodes the answer. It asks for the target, a visible cue and the next subgoal.
 
-The text call disables action LoRA by default, uses a fresh cache, and restores adapter flags, mode and Qwen rotary offsets even if generation fails. Use `use_lora=True` to test the adapted language path. Calls on one instance must be serialized. A plan is an optional language output. To condition actions on it, build a new action prompt and evaluate that format separately.
+The text call disables action LoRA by default, uses a fresh cache, and restores adapter flags, mode and Qwen rotary offsets even if generation fails. Use `use_lora=True` to test the adapted language path. Calls on one instance must be serialized. A plan is an optional language output. To condition actions on it, include the plan explicitly in the instruction, rebuild the image–instruction inputs and evaluate that format separately.
 
 A real SmolVLM2-500M CPU check with the trained object-control adapter matched all 10 generated tokens of the frozen model on one prompt, then produced a finite 8 × 7 chunk. A separate planning request on that frame returned just “A bowl of food.” Preserving language generation does not establish reliable visual planning.
 

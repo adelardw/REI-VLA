@@ -148,6 +148,10 @@ Each arm used AdamW, learning rate 0.0003, batch size 8, microbatch 2, gradient 
 
 A correct first lift requires the intended object to rise by more than 3 cm before another object. ProjectedAE lifted the intended object first more often on the new task. A single completed placement cannot establish a reliable advantage.
 
+### Recorded successes
+
+[Watch the two-camera demo](assets/demo.mp4) from SmolVLM2 with the selected REI-VLA weights. Task 47, start 46 reached the cabinet goal in 61 action steps. Task 43, start 26 reached the stove goal in 41. The seeds were 117 and 97 respectively. The simulator repeated each command for up to two 20 Hz ticks, stopping early at success. The wrist view was recorded for presentation. Only the scene view went into the policy. Both starts were chosen for illustration after evaluation.
+
 ### Training and validation
 
 ![Fixed-window validation MSE for both backbones](assets/training.svg)

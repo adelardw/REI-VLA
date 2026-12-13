@@ -4,8 +4,8 @@ from torch.nn import functional as F
 from PIL import Image
 
 
-def action_prompt(policy, processor, image, instruction):
-    """Match the object-control prompt formats for a single RGB image."""
+def prepare_inputs(policy, processor, image, instruction):
+    """Package one RGB image and the task instruction for the policy."""
     if policy.kind == 'qwen3_vl':
         image = image.resize((224, 224), Image.Resampling.BILINEAR)
         prefix = '<|vision_start|><|image_pad|><|vision_end|>'
@@ -24,6 +24,10 @@ def action_prompt(policy, processor, image, instruction):
         inputs = processor(images=[[image]], text=['<image> ' + instruction],
                            return_tensors='pt', padding='max_length', max_length=128)
     return inputs.to(policy.vel_head.weight.device)
+
+
+# Keep the original example import working.
+action_prompt = prepare_inputs
 
 
 def plan(policy, processor, image, instruction):
