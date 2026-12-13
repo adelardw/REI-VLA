@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REI-VLA · Model explorer</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1000px;margin:0 auto;padding:24px 18px 56px;background:#fff;color:#1c2329;font:16px/1.5 system-ui,sans-serif}
+header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin:0 6px 12px}
+h1{font-size:23px;margin:0;font-weight:620}
+button{color:#56616d;background:none;border:0;padding:8px 14px;font:inherit;border-radius:32px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#eaecee;color:#121820}
+button:focus-visible,a:focus-visible{outline:2px solid #386bce}
+a{color:#245aa9}
+#page{margin:14px 0 0;overflow:auto}
+img,video{display:block;width:100%;margin:auto}
+img{min-width:660px}
+[hidden]{display:none}
+p{color:#455466;margin:8px 16px}
+hr{margin:26px 4px 16px;border:0;border-bottom:1px solid #e1e6e9}
+small{color:#596a77;font-size:14px}
+@media(max-width:650px){body{padding:16px 8px}button{font-size:14px;padding:7px 10px}nav{gap:4px}small{display:none}}
+</style>
+<header><h1>REI-VLA</h1><small>Model explorer &nbsp; / &nbsp; 3 backbones</small></header>
+<nav aria-label="Architectures"></nav>
+<nav aria-label="Experiments"></nav>
+<div id="page">
+<img src="assets/rei.svg" alt="Shared decoder architecture">
+<video controls playsinline hidden preload="none" src="assets/trajectory.mp4" poster="assets/trajectory.png" aria-label="The black bowl rises while the ramekin stays still"></video>
+</div>
+<p id="note" aria-live="polite"></p>
+<hr>
+<p><a href="../results/summary.csv">Paired results · CSV</a> &nbsp; / &nbsp; <a href="../results/trajectory.csv">Trajectory · CSV</a> &nbsp; / &nbsp; <a href="assets/trajectory.mp4">Video · MP4</a></p>
+<script>
+const views = [
+ ['rei','REI-VLA','One decoder, two independent prompts. Text uses the original language head. Action tokens use a learned velocity head.'],
+ ['projected','ProjectedAE','The baseline in the rollout tables. The same learned linear map projects each layer’s cached keys and values.'],
+ ['native','ActionExpert','Native cache, no context projection. Checked against reference attention on small models. No rollout result yet.'],
+ ['lele','LELE','AlternatingReiVLA. An L layer updates the prefix and an E layer supplies context to a separate action block. No rollout result yet.'],
+ ['attention','Mask','Read a row from left to right. A cross means that the key is masked out. The stored prefix keys are never rotated twice.'],
+ ['success','Success','One Euler step. REI-VLA leads in four of six cells. These tasks were familiar during training.'],
+ ['steps','Euler steps','More steps do not consistently improve task success. Starts are reused across step counts.'],
+ ['latency','Latency','End-to-end chunk times depend on the prompts and device. Solid blue denotes REI-VLA. Dashed orange denotes ProjectedAE.'],
+ ['training','Training','Validation flow loss and task completion measure different things. Qwen3-VL training is incomplete.'],
+ ['control','Object choice','First lift means a rise above 3 cm. Only one of the 50 rollouts finished this task.'],
+ ['trajectory','Replay','A failed stove rollout, separate from the cabinet test. The requested ramekin stays still. Traces are simulator coordinates, sampled every two steps.']
+]
+const nav=document.querySelectorAll('nav'), img=document.querySelector('img'), vid=document.querySelector('video')
+function show(){
+ const [id,title,note]=views.find(v=>v[0]===location.hash.slice(1))||views[0]
+ for(const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.value===id))
+ vid.pause()
+ vid.hidden=id!=='trajectory'
+ img.hidden=!vid.hidden
+ if(vid.hidden){img.src='assets/'+id+'.svg'; img.alt=title+'. '+note}
+ document.getElementById('note').textContent=note
+}
+views.forEach(([id,title],i)=>{
+ const b=document.createElement('button')
+ b.textContent=title
+ b.value=id
+ b.onclick=()=>{location.hash=id}
+ nav[i<5?0:1].append(b)
+})
+window.addEventListener('hashchange',show)
+show()
+</script>
+</html>

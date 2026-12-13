@@ -1,0 +1,8815 @@
+{
+  "langgap-gpu-paligemma": {
+    "model": "fal/paligemma-3b-mix-224",
+    "runtime_changes": [],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "demonstration_replay": {
+      "successes": 5,
+      "trials": 5
+    },
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "train_windows": [
+      2240,
+      2240,
+      2240
+    ],
+    "validation_windows": 480,
+    "batch_size": 8,
+    "planned_updates": 8192,
+    "horizon": 8,
+    "ode_steps": 8,
+    "arm_parameter_count": 9741751,
+    "arms": {
+      "lora": {
+        "curve": [
+          {
+            "step": 2048,
+            "successes": 2,
+            "rollouts": 18,
+            "mae": 0.3250440248909096
+          },
+          {
+            "step": 4096,
+            "successes": 3,
+            "rollouts": 18,
+            "mae": 0.27247563749551773
+          },
+          {
+            "step": 6144,
+            "successes": 8,
+            "rollouts": 18,
+            "mae": 0.2655731113627553
+          },
+          {
+            "step": 8192,
+            "successes": 3,
+            "rollouts": 18,
+            "mae": 0.23692565442373356
+          }
+        ],
+        "best_step": 6144
+      }
+    }
+  },
+  "langgap-gpu-paligemma-finish-test": {
+    "model": "fal/paligemma-3b-mix-224",
+    "trainable_parameters": 9741751,
+    "complete": true,
+    "added_trials": [
+      {
+        "init": 32,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 16,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 12,
+        "success": true,
+        "steps": 59
+      },
+      {
+        "init": 22,
+        "success": true,
+        "steps": 48
+      },
+      {
+        "init": 14,
+        "success": true,
+        "steps": 52
+      },
+      {
+        "init": 11,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 19,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 18,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 0,
+        "success": true,
+        "steps": 53
+      },
+      {
+        "init": 46,
+        "success": true,
+        "steps": 59
+      }
+    ],
+    "lora_best_step": 6144,
+    "separate_best_step": 8192,
+    "lora": [
+      {
+        "init": 21,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 17,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 25,
+        "success": true,
+        "steps": 66
+      },
+      {
+        "init": 44,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 3,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 47,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 24,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 36,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 34,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 15,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 32,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 16,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 12,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 22,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 14,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 11,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 19,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 18,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 0,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 46,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 21,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 17,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 25,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 44,
+        "success": true,
+        "steps": 45
+      },
+      {
+        "init": 3,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 47,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 24,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 36,
+        "success": true,
+        "steps": 45
+      },
+      {
+        "init": 34,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 15,
+        "success": true,
+        "steps": 39
+      },
+      {
+        "init": 32,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 16,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 12,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 22,
+        "success": true,
+        "steps": 43
+      },
+      {
+        "init": 14,
+        "success": true,
+        "steps": 52
+      },
+      {
+        "init": 11,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 19,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 18,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 0,
+        "success": true,
+        "steps": 44
+      },
+      {
+        "init": 46,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 21,
+        "success": true,
+        "steps": 47
+      },
+      {
+        "init": 17,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 25,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 44,
+        "success": true,
+        "steps": 57
+      },
+      {
+        "init": 3,
+        "success": true,
+        "steps": 60
+      },
+      {
+        "init": 47,
+        "success": true,
+        "steps": 63
+      },
+      {
+        "init": 24,
+        "success": true,
+        "steps": 60
+      },
+      {
+        "init": 36,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 34,
+        "success": true,
+        "steps": 48
+      },
+      {
+        "init": 15,
+        "success": true,
+        "steps": 59
+      },
+      {
+        "init": 32,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 16,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 12,
+        "success": true,
+        "steps": 59
+      },
+      {
+        "init": 22,
+        "success": true,
+        "steps": 48
+      },
+      {
+        "init": 14,
+        "success": true,
+        "steps": 52
+      },
+      {
+        "init": 11,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 19,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 18,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 0,
+        "success": true,
+        "steps": 53
+      },
+      {
+        "init": 46,
+        "success": true,
+        "steps": 59
+      }
+    ],
+    "separate": [
+      {
+        "init": 21,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 17,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 25,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 44,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 3,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 47,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 24,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 36,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 34,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 15,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 32,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 16,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 12,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 22,
+        "success": true,
+        "steps": 60
+      },
+      {
+        "init": 14,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 11,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 19,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 18,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 0,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 46,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 21,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 17,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 25,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 44,
+        "success": true,
+        "steps": 49
+      },
+      {
+        "init": 3,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 47,
+        "success": true,
+        "steps": 45
+      },
+      {
+        "init": 24,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 36,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 34,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 15,
+        "success": true,
+        "steps": 59
+      },
+      {
+        "init": 32,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 16,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 12,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 22,
+        "success": true,
+        "steps": 49
+      },
+      {
+        "init": 14,
+        "success": true,
+        "steps": 48
+      },
+      {
+        "init": 11,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 19,
+        "success": true,
+        "steps": 48
+      },
+      {
+        "init": 18,
+        "success": true,
+        "steps": 50
+      },
+      {
+        "init": 0,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 46,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 21,
+        "success": true,
+        "steps": 58
+      },
+      {
+        "init": 17,
+        "success": true,
+        "steps": 142
+      },
+      {
+        "init": 25,
+        "success": true,
+        "steps": 55
+      },
+      {
+        "init": 44,
+        "success": true,
+        "steps": 62
+      },
+      {
+        "init": 3,
+        "success": true,
+        "steps": 68
+      },
+      {
+        "init": 47,
+        "success": true,
+        "steps": 66
+      },
+      {
+        "init": 24,
+        "success": true,
+        "steps": 67
+      },
+      {
+        "init": 36,
+        "success": true,
+        "steps": 59
+      },
+      {
+        "init": 34,
+        "success": true,
+        "steps": 57
+      },
+      {
+        "init": 15,
+        "success": true,
+        "steps": 60
+      },
+      {
+        "init": 32,
+        "success": true,
+        "steps": 69
+      },
+      {
+        "init": 16,
+        "success": true,
+        "steps": 64
+      },
+      {
+        "init": 12,
+        "success": true,
+        "steps": 74
+      },
+      {
+        "init": 22,
+        "success": true,
+        "steps": 51
+      },
+      {
+        "init": 14,
+        "success": true,
+        "steps": 55
+      },
+      {
+        "init": 11,
+        "success": true,
+        "steps": 67
+      },
+      {
+        "init": 19,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 18,
+        "success": false,
+        "steps": 220
+      },
+      {
+        "init": 0,
+        "success": true,
+        "steps": 59
+      },
+      {
+        "init": 46,
+        "success": true,
+        "steps": 65
+      }
+    ]
+  },
+  "langgap-gpu-paligemma-layerwise": {
+    "model": "fal/paligemma-3b-mix-224",
+    "runtime_changes": [],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "demonstration_replay": {
+      "successes": 5,
+      "trials": 5
+    },
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "train_windows": [
+      2240,
+      2240,
+      2240
+    ],
+    "validation_windows": 480,
+    "batch_size": 8,
+    "planned_updates": 8192,
+    "horizon": 8,
+    "ode_steps": 8,
+    "arm_parameter_count": 9741751,
+    "expert_depth": 18,
+    "arms": {
+      "separate": {
+        "curve": [
+          {
+            "step": 2048,
+            "successes": 5,
+            "rollouts": 18,
+            "mae": 0.3580325183769067
+          },
+          {
+            "step": 4096,
+            "successes": 3,
+            "rollouts": 18,
+            "mae": 0.2758720360385875
+          },
+          {
+            "step": 6144,
+            "successes": 7,
+            "rollouts": 18,
+            "mae": 0.2317849931617578
+          },
+          {
+            "step": 8192,
+            "successes": 11,
+            "rollouts": 18,
+            "mae": 0.19170432460183898
+          }
+        ],
+        "best_step": 8192,
+        "tests": {
+          "full": {
+            "successes": 26,
+            "rollouts": 60,
+            "trials": [
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 47,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 24,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 36,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 34,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 15,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 32,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 16,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 12,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 22,
+                "success": true,
+                "steps": 60
+              },
+              {
+                "init": 14,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 11,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 19,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 18,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 0,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 46,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": true,
+                "steps": 49
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 47,
+                "success": true,
+                "steps": 45
+              },
+              {
+                "init": 24,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 36,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 34,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 15,
+                "success": true,
+                "steps": 59
+              },
+              {
+                "init": 32,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 16,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 12,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 22,
+                "success": true,
+                "steps": 49
+              },
+              {
+                "init": 14,
+                "success": true,
+                "steps": 48
+              },
+              {
+                "init": 11,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 19,
+                "success": true,
+                "steps": 48
+              },
+              {
+                "init": 18,
+                "success": true,
+                "steps": 50
+              },
+              {
+                "init": 0,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 46,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": true,
+                "steps": 58
+              },
+              {
+                "init": 17,
+                "success": true,
+                "steps": 142
+              },
+              {
+                "init": 25,
+                "success": true,
+                "steps": 55
+              },
+              {
+                "init": 44,
+                "success": true,
+                "steps": 62
+              },
+              {
+                "init": 3,
+                "success": true,
+                "steps": 68
+              },
+              {
+                "init": 47,
+                "success": true,
+                "steps": 66
+              },
+              {
+                "init": 24,
+                "success": true,
+                "steps": 67
+              },
+              {
+                "init": 36,
+                "success": true,
+                "steps": 59
+              },
+              {
+                "init": 34,
+                "success": true,
+                "steps": 57
+              },
+              {
+                "init": 15,
+                "success": true,
+                "steps": 60
+              },
+              {
+                "init": 32,
+                "success": true,
+                "steps": 69
+              },
+              {
+                "init": 16,
+                "success": true,
+                "steps": 64
+              },
+              {
+                "init": 12,
+                "success": true,
+                "steps": 74
+              },
+              {
+                "init": 22,
+                "success": true,
+                "steps": 51
+              },
+              {
+                "init": 14,
+                "success": true,
+                "steps": 55
+              },
+              {
+                "init": 11,
+                "success": true,
+                "steps": 67
+              },
+              {
+                "init": 19,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 18,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 0,
+                "success": true,
+                "steps": 59
+              },
+              {
+                "init": 46,
+                "success": true,
+                "steps": 65
+              }
+            ]
+          },
+          "wrong_instruction": {
+            "successes": 0,
+            "rollouts": 15,
+            "trials": [
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "langgap-gpu-paligemma-prefix-lora": {
+    "model": "fal/paligemma-3b-mix-224",
+    "arm_parameter_count": 2371255,
+    "planned_updates": 8192,
+    "updates": 8192,
+    "batch_size": 8,
+    "microbatch": 2,
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "skipped_amp_attempts": 0,
+    "training_loss": 0.1805184967815876,
+    "train_complete": true,
+    "validation_flow_mse": 0.21057364755542948
+  },
+  "langgap-gpu-paligemma-prefix-lora-test8192": {
+    "model": "fal/paligemma-3b-mix-224",
+    "arm_parameter_count": 2371255,
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "selected_step": 8192,
+    "validation_flow_mse": 0.21057364755542948,
+    "test": {
+      "successes": 32,
+      "rollouts": 60,
+      "trials": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 63
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": true,
+          "steps": 63
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 51
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 59
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 54
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 51
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 46
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 54
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 48
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 53
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 52
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 168
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 18,
+          "success": true,
+          "steps": 54
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 45
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 96
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 60
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 78
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 77
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 54
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 77
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 82
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 65
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 82
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 97
+        }
+      ],
+      "complete": true
+    }
+  },
+  "langgap-gpu-paligemma-step-matched-ma4": {
+    "model": "fal/paligemma-3b-mix-224",
+    "arm_parameter_count": 2371255,
+    "expert_depth": 18,
+    "expert_width": 128,
+    "planned_updates_per_arm": 8192,
+    "batch_size": 8,
+    "lora_rank": 8,
+    "lora_alpha": 8,
+    "ae_dim": 256,
+    "action_horizon": 8,
+    "euler_steps": 8,
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "arms": {
+      "lora": {
+        "train_complete": true,
+        "updates": 8192,
+        "examples_seen": 65536,
+        "training_seconds": 2146.7527960740113,
+        "skipped_amp_attempts": 0,
+        "training_loss": 0.2011530101299286,
+        "validation_flow_mse": 0.2251544754486531
+      },
+      "separate": {
+        "train_complete": true,
+        "updates": 8192,
+        "examples_seen": 65536,
+        "training_seconds": 1596.5121423459755,
+        "skipped_amp_attempts": 0,
+        "training_loss": 0.183828666806221,
+        "validation_flow_mse": 0.1743421429147323
+      }
+    }
+  },
+  "langgap-gpu-paligemma-test8192-lora": {
+    "model": "fal/paligemma-3b-mix-224",
+    "arm_parameter_count": 2371255,
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "selected_step": 8192,
+    "validation_flow_mse": 0.2251544754486531,
+    "test": {
+      "successes": 9,
+      "rollouts": 60,
+      "trials": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 45
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 68
+        },
+        {
+          "init": 24,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": true,
+          "steps": 73
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 56
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 55
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 81
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 79
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 78
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 73
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        }
+      ],
+      "complete": true
+    }
+  },
+  "langgap-gpu-paligemma-test8192-separate": {
+    "model": "fal/paligemma-3b-mix-224",
+    "arm_parameter_count": 2371255,
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "selected_step": 8192,
+    "validation_flow_mse": 0.1743421429147323,
+    "test": {
+      "successes": 25,
+      "rollouts": 60,
+      "trials": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 70
+        },
+        {
+          "init": 24,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 148
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 45
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": true,
+          "steps": 146
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 217
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 43
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 43
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 46
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 46
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 86
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 57
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 91
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 61
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 68
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 64
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 61
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 79
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 136
+        },
+        {
+          "init": 11,
+          "success": true,
+          "steps": 70
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 69
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 64
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 75
+        }
+      ],
+      "complete": true
+    }
+  },
+  "langgap-gpu-qwen3-vl-prefix-lora": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "arm_parameter_count": 3480487,
+    "planned_updates": 8192,
+    "updates": 8192,
+    "batch_size": 8,
+    "microbatch": 2,
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "skipped_amp_attempts": 0,
+    "training_loss": 0.19501292146742344,
+    "train_complete": true,
+    "validation_flow_mse": 0.15393660253903363
+  },
+  "langgap-gpu-qwen3-vl-prefix-lora-test8192": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "arm_parameter_count": 3480487,
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "selected_step": 8192,
+    "validation_flow_mse": 0.15393660253903363,
+    "test": {
+      "successes": 35,
+      "rollouts": 60,
+      "trials": [
+        {
+          "init": 21,
+          "success": true,
+          "steps": 120
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 97
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 116
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 89
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 48
+        },
+        {
+          "init": 3,
+          "success": true,
+          "steps": 51
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 51
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 48
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 48
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 134
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 43
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": true,
+          "steps": 46
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 48
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 59
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 102
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 65
+        },
+        {
+          "init": 3,
+          "success": true,
+          "steps": 67
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 74
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 67
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 63
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 60
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 68
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 75
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 73
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 61
+        },
+        {
+          "init": 11,
+          "success": true,
+          "steps": 67
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 56
+        },
+        {
+          "init": 18,
+          "success": true,
+          "steps": 80
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 69
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 73
+        }
+      ],
+      "complete": true
+    }
+  },
+  "langgap-gpu-qwen3-vl-step-matched": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "arm_parameter_count": 3480487,
+    "expert_depth": 28,
+    "expert_width": 128,
+    "planned_updates_per_arm": 8192,
+    "batch_size": 8,
+    "lora_rank": 8,
+    "lora_alpha": 8,
+    "ae_dim": 256,
+    "action_horizon": 8,
+    "euler_steps": 8,
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "arms": {
+      "lora": {
+        "train_complete": true,
+        "updates": 8192,
+        "examples_seen": 65536,
+        "training_seconds": 3850.9505297069904,
+        "skipped_amp_attempts": 0,
+        "training_loss": 0.13977573812007904,
+        "validation_flow_mse": 0.15240552194106083
+      },
+      "separate": {
+        "train_complete": true,
+        "updates": 8192,
+        "examples_seen": 65536,
+        "training_seconds": 2746.7317033880745,
+        "skipped_amp_attempts": 0,
+        "training_loss": 0.2882387042045593,
+        "validation_flow_mse": 0.29447009215752284
+      }
+    }
+  },
+  "langgap-gpu-qwen3-vl-test8192-lora": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "arm_parameter_count": 3480487,
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "selected_step": 8192,
+    "validation_flow_mse": 0.15240552194106083,
+    "test": {
+      "successes": 31,
+      "rollouts": 60,
+      "trials": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 214
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 96
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 122
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 46
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 98
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 133
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 56
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 61
+        },
+        {
+          "init": 3,
+          "success": true,
+          "steps": 63
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 64
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 75
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 57
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 60
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 60
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 65
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 56
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 64
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 60
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 63
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 64
+        }
+      ],
+      "complete": true
+    }
+  },
+  "langgap-gpu-qwen3-vl-test8192-separate-original": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "arm_parameter_count": 3480487,
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "selected_step": 8192,
+    "validation_flow_mse": 0.29447009215752284,
+    "test": {
+      "successes": 27,
+      "rollouts": 60,
+      "trials": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 188
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 169
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 113
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 42
+        },
+        {
+          "init": 3,
+          "success": true,
+          "steps": 51
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 155
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 57
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 57
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 59
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 46
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 72
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 55
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 75
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 72
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 68
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 69
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 105
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 68
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 69
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        }
+      ],
+      "complete": true
+    }
+  },
+  "langgap-gpu-qwen3-vl-train": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "arm_parameter_count": 10850983,
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "planned_updates": 8192,
+    "rank": 8,
+    "alpha": 8,
+    "checkpoints": [
+      {
+        "step": 1024
+      },
+      {
+        "step": 2048
+      },
+      {
+        "step": 3072
+      },
+      {
+        "step": 4096
+      },
+      {
+        "step": 5120
+      },
+      {
+        "step": 6144
+      },
+      {
+        "step": 7168
+      },
+      {
+        "step": 8192
+      }
+    ],
+    "updates": 8192,
+    "validation_curve": [
+      {
+        "step": 1024,
+        "validation_flow_mse": 0.38499154305706423
+      },
+      {
+        "step": 2048,
+        "validation_flow_mse": 0.2767114840447903
+      },
+      {
+        "step": 3072,
+        "validation_flow_mse": 0.21817749012261628
+      },
+      {
+        "step": 4096,
+        "validation_flow_mse": 0.20308105832276244
+      },
+      {
+        "step": 5120,
+        "validation_flow_mse": 0.17216965034604073
+      },
+      {
+        "step": 6144,
+        "validation_flow_mse": 0.1853623784147203
+      },
+      {
+        "step": 7168,
+        "validation_flow_mse": 0.15295596765354275
+      },
+      {
+        "step": 8192,
+        "validation_flow_mse": 0.15838747201487421
+      }
+    ],
+    "validation_draws": 4,
+    "patience": 3,
+    "relative_rise": 0.01,
+    "best_step": 7168
+  },
+  "langgap-gpu-qwen3-vl-train30k-lora": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "arm_parameter_count": 3480487,
+    "expert_depth": 28,
+    "expert_width": 128,
+    "planned_updates_per_arm": 30000,
+    "batch_size": 8,
+    "lora_rank": 8,
+    "lora_alpha": 8,
+    "ae_dim": 256,
+    "action_horizon": 8,
+    "euler_steps": 8,
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "arms": {
+      "lora": {
+        "train_complete": true,
+        "updates": 30000,
+        "examples_seen": 240000,
+        "training_seconds": 15250.061993766984,
+        "skipped_amp_attempts": 7,
+        "training_loss": 0.06675900518894196,
+        "validation_curve": [
+          {
+            "step": 8192,
+            "mse": 0.15058218074652055
+          },
+          {
+            "step": 30000,
+            "mse": 0.11260102070712795
+          }
+        ]
+      }
+    }
+  },
+  "langgap-gpu-qwen3-vl-train30k-separate": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "arm_parameter_count": 3480487,
+    "expert_depth": 28,
+    "expert_width": 128,
+    "planned_updates_per_arm": 30000,
+    "batch_size": 8,
+    "lora_rank": 8,
+    "lora_alpha": 8,
+    "ae_dim": 256,
+    "action_horizon": 8,
+    "euler_steps": 8,
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "arms": {
+      "separate": {
+        "train_complete": true,
+        "updates": 30000,
+        "examples_seen": 240000,
+        "training_seconds": 9808.804491043864,
+        "skipped_amp_attempts": 0,
+        "training_loss": 0.16769011318683624,
+        "validation_curve": [
+          {
+            "step": 8192,
+            "mse": 0.3087120742537081
+          },
+          {
+            "step": 30000,
+            "mse": 0.1496197036933154
+          }
+        ]
+      }
+    }
+  },
+  "langgap-gpu-smolvlm2": {
+    "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "runtime_changes": [],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "demonstration_replay": {
+      "successes": 5,
+      "trials": 5
+    },
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "train_windows": [
+      2240,
+      2240,
+      2240
+    ],
+    "validation_windows": 480,
+    "batch_size": 8,
+    "planned_updates": 8192,
+    "horizon": 8,
+    "ode_steps": 8,
+    "arm_parameter_count": 3067015,
+    "arms": {
+      "lora": {
+        "curve": [
+          {
+            "step": 2048,
+            "successes": 7,
+            "rollouts": 18,
+            "mae": 0.29529825535913307
+          },
+          {
+            "step": 4096,
+            "successes": 10,
+            "rollouts": 18,
+            "mae": 0.22657872340641916
+          },
+          {
+            "step": 6144,
+            "successes": 9,
+            "rollouts": 18,
+            "mae": 0.22426232229918242
+          },
+          {
+            "step": 8192,
+            "successes": 7,
+            "rollouts": 18,
+            "mae": 0.18035095122953257
+          }
+        ],
+        "best_step": 4096,
+        "tests": {
+          "full": {
+            "successes": 29,
+            "rollouts": 60,
+            "trials": [
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 47,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 24,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 36,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 34,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 15,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 32,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 16,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 12,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 22,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 14,
+                "success": true,
+                "steps": 60
+              },
+              {
+                "init": 11,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 19,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 18,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 0,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 46,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": true,
+                "steps": 40
+              },
+              {
+                "init": 17,
+                "success": true,
+                "steps": 47
+              },
+              {
+                "init": 25,
+                "success": true,
+                "steps": 43
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": true,
+                "steps": 50
+              },
+              {
+                "init": 47,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 24,
+                "success": true,
+                "steps": 44
+              },
+              {
+                "init": 36,
+                "success": true,
+                "steps": 38
+              },
+              {
+                "init": 34,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 15,
+                "success": true,
+                "steps": 38
+              },
+              {
+                "init": 32,
+                "success": true,
+                "steps": 49
+              },
+              {
+                "init": 16,
+                "success": true,
+                "steps": 42
+              },
+              {
+                "init": 12,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 22,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 14,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 11,
+                "success": true,
+                "steps": 48
+              },
+              {
+                "init": 19,
+                "success": true,
+                "steps": 46
+              },
+              {
+                "init": 18,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 0,
+                "success": true,
+                "steps": 45
+              },
+              {
+                "init": 46,
+                "success": true,
+                "steps": 48
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": true,
+                "steps": 61
+              },
+              {
+                "init": 25,
+                "success": true,
+                "steps": 51
+              },
+              {
+                "init": 44,
+                "success": true,
+                "steps": 49
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 47,
+                "success": true,
+                "steps": 59
+              },
+              {
+                "init": 24,
+                "success": true,
+                "steps": 66
+              },
+              {
+                "init": 36,
+                "success": true,
+                "steps": 51
+              },
+              {
+                "init": 34,
+                "success": true,
+                "steps": 53
+              },
+              {
+                "init": 15,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 32,
+                "success": true,
+                "steps": 67
+              },
+              {
+                "init": 16,
+                "success": true,
+                "steps": 45
+              },
+              {
+                "init": 12,
+                "success": true,
+                "steps": 54
+              },
+              {
+                "init": 22,
+                "success": true,
+                "steps": 48
+              },
+              {
+                "init": 14,
+                "success": true,
+                "steps": 53
+              },
+              {
+                "init": 11,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 19,
+                "success": true,
+                "steps": 55
+              },
+              {
+                "init": 18,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 0,
+                "success": true,
+                "steps": 48
+              },
+              {
+                "init": 46,
+                "success": true,
+                "steps": 51
+              }
+            ]
+          },
+          "wrong_instruction": {
+            "successes": 0,
+            "rollouts": 15,
+            "trials": [
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "langgap-gpu-smolvlm2-flow-expert": {
+    "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "runtime_changes": [],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "demonstration_replay": {
+      "successes": 5,
+      "trials": 5
+    },
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "train_windows": [
+      2240,
+      2240,
+      2240
+    ],
+    "validation_windows": 480,
+    "batch_size": 8,
+    "planned_updates": 8192,
+    "horizon": 8,
+    "ode_steps": 8,
+    "arm_parameter_count": 3067015,
+    "arms": {
+      "separate": {
+        "curve": [
+          {
+            "step": 2048,
+            "successes": 6,
+            "rollouts": 18,
+            "mae": 0.3397736232727766
+          },
+          {
+            "step": 4096,
+            "successes": 9,
+            "rollouts": 18,
+            "mae": 0.2519539335432152
+          },
+          {
+            "step": 6144,
+            "successes": 9,
+            "rollouts": 18,
+            "mae": 0.23472315073013306
+          },
+          {
+            "step": 8192,
+            "successes": 8,
+            "rollouts": 18,
+            "mae": 0.19924178284903368
+          }
+        ],
+        "best_step": 6144,
+        "tests": {
+          "full": {
+            "successes": 29,
+            "rollouts": 60,
+            "trials": [
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": true,
+                "steps": 58
+              },
+              {
+                "init": 44,
+                "success": true,
+                "steps": 136
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 47,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 24,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 36,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 34,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 15,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 32,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 16,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 12,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 22,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 14,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 11,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 19,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 18,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 0,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 46,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": true,
+                "steps": 45
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": true,
+                "steps": 38
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 47,
+                "success": true,
+                "steps": 152
+              },
+              {
+                "init": 24,
+                "success": true,
+                "steps": 51
+              },
+              {
+                "init": 36,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 34,
+                "success": true,
+                "steps": 46
+              },
+              {
+                "init": 15,
+                "success": true,
+                "steps": 43
+              },
+              {
+                "init": 32,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 16,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 12,
+                "success": true,
+                "steps": 46
+              },
+              {
+                "init": 22,
+                "success": true,
+                "steps": 43
+              },
+              {
+                "init": 14,
+                "success": true,
+                "steps": 46
+              },
+              {
+                "init": 11,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 19,
+                "success": true,
+                "steps": 41
+              },
+              {
+                "init": 18,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 0,
+                "success": true,
+                "steps": 40
+              },
+              {
+                "init": 46,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": true,
+                "steps": 58
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": true,
+                "steps": 57
+              },
+              {
+                "init": 44,
+                "success": true,
+                "steps": 63
+              },
+              {
+                "init": 3,
+                "success": true,
+                "steps": 60
+              },
+              {
+                "init": 47,
+                "success": true,
+                "steps": 58
+              },
+              {
+                "init": 24,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 36,
+                "success": true,
+                "steps": 56
+              },
+              {
+                "init": 34,
+                "success": true,
+                "steps": 58
+              },
+              {
+                "init": 15,
+                "success": true,
+                "steps": 61
+              },
+              {
+                "init": 32,
+                "success": true,
+                "steps": 49
+              },
+              {
+                "init": 16,
+                "success": true,
+                "steps": 65
+              },
+              {
+                "init": 12,
+                "success": true,
+                "steps": 53
+              },
+              {
+                "init": 22,
+                "success": true,
+                "steps": 56
+              },
+              {
+                "init": 14,
+                "success": true,
+                "steps": 58
+              },
+              {
+                "init": 11,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 19,
+                "success": true,
+                "steps": 61
+              },
+              {
+                "init": 18,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 0,
+                "success": true,
+                "steps": 61
+              },
+              {
+                "init": 46,
+                "success": true,
+                "steps": 63
+              }
+            ]
+          },
+          "wrong_instruction": {
+            "successes": 0,
+            "rollouts": 15,
+            "trials": [
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              }
+            ]
+          },
+          "blank_image": {
+            "successes": 1,
+            "rollouts": 15,
+            "trials": [
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 21,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 17,
+                "success": true,
+                "steps": 86
+              },
+              {
+                "init": 25,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 44,
+                "success": false,
+                "steps": 220
+              },
+              {
+                "init": 3,
+                "success": false,
+                "steps": 220
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "langgap-gpu-smolvlm2-prefix-lora": {
+    "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "arm_parameter_count": 1703367,
+    "planned_updates": 8192,
+    "updates": 8192,
+    "batch_size": 8,
+    "microbatch": 2,
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "skipped_amp_attempts": 0,
+    "training_loss": 0.1840258277952671,
+    "train_complete": true,
+    "validation_flow_mse": 0.18812906263823
+  },
+  "langgap-gpu-smolvlm2-prefix-lora-test8192": {
+    "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "arm_parameter_count": 1703367,
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "selected_step": 8192,
+    "validation_flow_mse": 0.18812906263823,
+    "test": {
+      "successes": 18,
+      "rollouts": 60,
+      "trials": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 59
+        },
+        {
+          "init": 24,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 74
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 46
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 104
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": true,
+          "steps": 57
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 67
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 51
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 104
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 55
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 77
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 65
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 60
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 83
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        }
+      ],
+      "complete": true
+    }
+  },
+  "langgap-gpu-smolvlm2-state-only": {
+    "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "runtime_changes": [],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "demonstration_replay": {
+      "successes": 5,
+      "trials": 5
+    },
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "train_windows": [
+      2240,
+      2240,
+      2240
+    ],
+    "validation_windows": 480,
+    "batch_size": 8,
+    "planned_updates": 8192,
+    "horizon": 8,
+    "ode_steps": 8,
+    "arm_parameter_count": 3067015,
+    "arms": {
+      "state_only": {
+        "curve": [
+          {
+            "step": 2048,
+            "successes": 2,
+            "rollouts": 18,
+            "mae": 0.31351928242171806
+          },
+          {
+            "step": 4096,
+            "successes": 1,
+            "rollouts": 18,
+            "mae": 0.2790744666320582
+          },
+          {
+            "step": 6144,
+            "successes": 1,
+            "rollouts": 18,
+            "mae": 0.24464146117679775
+          },
+          {
+            "step": 8192,
+            "successes": 6,
+            "rollouts": 18,
+            "mae": 0.23345673829317093
+          }
+        ],
+        "best_step": 8192
+      }
+    }
+  },
+  "langgap-gpu-smolvlm2-step-matched": {
+    "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "arm_parameter_count": 1703367,
+    "expert_depth": 32,
+    "expert_width": 80,
+    "planned_updates_per_arm": 8192,
+    "batch_size": 8,
+    "lora_rank": 8,
+    "lora_alpha": 8,
+    "ae_dim": 256,
+    "action_horizon": 8,
+    "euler_steps": 8,
+    "validation_init_ids": [
+      23,
+      37,
+      35,
+      40,
+      4,
+      9
+    ],
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "arms": {
+      "lora": {
+        "train_complete": true,
+        "updates": 8192,
+        "examples_seen": 65536,
+        "training_seconds": 2260.4224901519965,
+        "skipped_amp_attempts": 0,
+        "training_loss": 0.18650208413600922,
+        "validation_flow_mse": 0.17243475443683565
+      },
+      "separate": {
+        "train_complete": true,
+        "updates": 8192,
+        "examples_seen": 65536,
+        "training_seconds": 1326.297092947008,
+        "skipped_amp_attempts": 0,
+        "training_loss": 0.19878622889518738,
+        "validation_flow_mse": 0.1709538200404495
+      }
+    }
+  },
+  "langgap-gpu-smolvlm2-test8192-lora": {
+    "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "arm_parameter_count": 1703367,
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "selected_step": 8192,
+    "validation_flow_mse": 0.17243475443683565,
+    "test": {
+      "successes": 27,
+      "rollouts": 60,
+      "trials": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 147
+        },
+        {
+          "init": 24,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 105
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 45
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 43
+        },
+        {
+          "init": 3,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 43
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 52
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 67
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 120
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 62
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 48
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 60
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 69
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 11,
+          "success": true,
+          "steps": 77
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 64
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 71
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        }
+      ],
+      "complete": true
+    }
+  },
+  "langgap-gpu-smolvlm2-test8192-separate": {
+    "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "arm_parameter_count": 1703367,
+    "test_init_ids": [
+      21,
+      17,
+      25,
+      44,
+      3,
+      47,
+      24,
+      36,
+      34,
+      15,
+      32,
+      16,
+      12,
+      22,
+      14,
+      11,
+      19,
+      18,
+      0,
+      46
+    ],
+    "tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "selected_step": 8192,
+    "validation_flow_mse": 0.1709538200404495,
+    "test": {
+      "successes": 33,
+      "rollouts": 60,
+      "trials": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 68
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": true,
+          "steps": 67
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 56
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 48
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 41
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 48
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 41
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 43
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 46
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 53
+        },
+        {
+          "init": 18,
+          "success": true,
+          "steps": 51
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 48
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 21,
+          "success": true,
+          "steps": 60
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 70
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 64
+        },
+        {
+          "init": 3,
+          "success": true,
+          "steps": 64
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 66
+        },
+        {
+          "init": 24,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 36,
+          "success": true,
+          "steps": 61
+        },
+        {
+          "init": 34,
+          "success": true,
+          "steps": 58
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 59
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 70
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 64
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 68
+        },
+        {
+          "init": 22,
+          "success": true,
+          "steps": 60
+        },
+        {
+          "init": 14,
+          "success": true,
+          "steps": 68
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 62
+        },
+        {
+          "init": 18,
+          "success": true,
+          "steps": 73
+        },
+        {
+          "init": 0,
+          "success": true,
+          "steps": 63
+        },
+        {
+          "init": 46,
+          "success": true,
+          "steps": 68
+        }
+      ],
+      "complete": true
+    }
+  },
+  "langgap-preflight": {
+    "simulator_tasks": [
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      },
+      {
+        "initial_states": 50,
+        "initial_success": false,
+        "image_std": 50.142650669508214,
+        "state_shape": {
+          "robot0_eef_pos": [
+            3
+          ],
+          "robot0_eef_quat": [
+            4
+          ],
+          "robot0_gripper_qpos": [
+            2
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "total_episodes": 4093,
+      "total_frames": 542955,
+      "total_tasks": 56,
+      "chunks_size": 1000,
+      "data_files_size_in_mb": 100,
+      "video_files_size_in_mb": 200,
+      "fps": 10.0,
+      "splits": {},
+      "features": {
+        "observation.images.image": {
+          "dtype": "video",
+          "shape": [
+            256,
+            256,
+            3
+          ],
+          "names": [],
+          "fps": 10.0,
+          "info": {
+            "video.height": 256,
+            "video.width": 256,
+            "video.is_depth_map": false,
+            "video.fps": 10,
+            "video.channels": 3,
+            "has_audio": false
+          }
+        },
+        "observation.images.image2": {
+          "dtype": "video",
+          "shape": [
+            256,
+            256,
+            3
+          ],
+          "names": [],
+          "fps": 10.0,
+          "info": {
+            "video.height": 256,
+            "video.width": 256,
+            "video.is_depth_map": false,
+            "video.fps": 10,
+            "video.channels": 3,
+            "has_audio": false
+          }
+        },
+        "observation.state": {
+          "dtype": "float32",
+          "shape": [
+            8
+          ],
+          "names": [],
+          "fps": 10.0
+        },
+        "action": {
+          "dtype": "float32",
+          "shape": [
+            7
+          ],
+          "names": [],
+          "fps": 10.0
+        },
+        "timestamp": {
+          "dtype": "float32",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "frame_index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "episode_index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        },
+        "task_index": {
+          "dtype": "int64",
+          "shape": [
+            1
+          ],
+          "names": null
+        }
+      }
+    },
+    "task_table": [
+      {
+        "task_index": 0
+      },
+      {
+        "task_index": 1
+      },
+      {
+        "task_index": 2
+      },
+      {
+        "task_index": 3
+      },
+      {
+        "task_index": 4
+      },
+      {
+        "task_index": 5
+      },
+      {
+        "task_index": 6
+      },
+      {
+        "task_index": 7
+      },
+      {
+        "task_index": 8
+      },
+      {
+        "task_index": 9
+      },
+      {
+        "task_index": 10
+      },
+      {
+        "task_index": 11
+      },
+      {
+        "task_index": 12
+      },
+      {
+        "task_index": 13
+      },
+      {
+        "task_index": 14
+      },
+      {
+        "task_index": 15
+      },
+      {
+        "task_index": 16
+      },
+      {
+        "task_index": 17
+      },
+      {
+        "task_index": 18
+      },
+      {
+        "task_index": 19
+      },
+      {
+        "task_index": 20
+      },
+      {
+        "task_index": 21
+      },
+      {
+        "task_index": 22
+      },
+      {
+        "task_index": 23
+      },
+      {
+        "task_index": 24
+      },
+      {
+        "task_index": 25
+      },
+      {
+        "task_index": 26
+      },
+      {
+        "task_index": 27
+      },
+      {
+        "task_index": 28
+      },
+      {
+        "task_index": 29
+      },
+      {
+        "task_index": 30
+      },
+      {
+        "task_index": 31
+      },
+      {
+        "task_index": 32
+      },
+      {
+        "task_index": 33
+      },
+      {
+        "task_index": 34
+      },
+      {
+        "task_index": 35
+      },
+      {
+        "task_index": 36
+      },
+      {
+        "task_index": 37
+      },
+      {
+        "task_index": 38
+      },
+      {
+        "task_index": 39
+      },
+      {
+        "task_index": 40
+      },
+      {
+        "task_index": 41
+      },
+      {
+        "task_index": 42
+      },
+      {
+        "task_index": 43
+      },
+      {
+        "task_index": 44
+      },
+      {
+        "task_index": 45
+      },
+      {
+        "task_index": 46
+      },
+      {
+        "task_index": 47
+      },
+      {
+        "task_index": 48
+      },
+      {
+        "task_index": 49
+      },
+      {
+        "task_index": 50
+      },
+      {
+        "task_index": 51
+      },
+      {
+        "task_index": 52
+      },
+      {
+        "task_index": 53
+      },
+      {
+        "task_index": 54
+      },
+      {
+        "task_index": 55
+      }
+    ]
+  },
+  "langgap-smolvlm2-prefix-stove-compare": {
+    "best_early_step": 6144,
+    "historical_step": 8192,
+    "original_and_repeated_8192_weights_equal": false,
+    "relative_l2_difference": 0.7471973507747482,
+    "original_reported_global_mse": 0.18812906263823,
+    "results": {
+      "early": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 44,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 3,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 47,
+          "success": true,
+          "steps": 51
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 45
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 52
+        },
+        {
+          "init": 32,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 16,
+          "success": true,
+          "steps": 39
+        },
+        {
+          "init": 12,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 19,
+          "success": true,
+          "steps": 47
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        }
+      ],
+      "original8192": [
+        {
+          "init": 21,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 17,
+          "success": true,
+          "steps": 50
+        },
+        {
+          "init": 25,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 44,
+          "success": true,
+          "steps": 49
+        },
+        {
+          "init": 3,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 47,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 24,
+          "success": true,
+          "steps": 46
+        },
+        {
+          "init": 36,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 34,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 15,
+          "success": true,
+          "steps": 44
+        },
+        {
+          "init": 32,
+          "success": true,
+          "steps": 104
+        },
+        {
+          "init": 16,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 12,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 22,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 14,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 11,
+          "success": true,
+          "steps": 57
+        },
+        {
+          "init": 19,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 18,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 0,
+          "success": false,
+          "steps": 220
+        },
+        {
+          "init": 46,
+          "success": false,
+          "steps": 220
+        }
+      ]
+    },
+    "original8192_validation": {
+      "all": 0.1881290623889072,
+      "by_task": {
+        "ext_01_task0_bowl2": 0.17066153014166047,
+        "ext_01_task0_to_stove": 0.2431887115337304,
+        "ext_02_task0_to_cabinet": 0.1505369454913307
+      }
+    },
+    "complete": true
+  },
+  "smol-sparse-ae-cpu": [
+    {
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "device": "cpu",
+      "dtype": "torch.bfloat16",
+      "block_range": [
+        1,
+        32,
+        1
+      ],
+      "raw_key_shape": [
+        1,
+        5,
+        84,
+        64
+      ],
+      "projected_key_shape": [
+        1,
+        8,
+        84,
+        16
+      ],
+      "trainable_parameters": 6278663,
+      "gradients": {
+        "q_proj": 31,
+        "k_proj": 32,
+        "qkv": 32,
+        "swiglu": 32,
+        "kv_proj": true
+      },
+      "depth": 32,
+      "verified_steps": 8,
+      "samples_ms": [
+        {
+          "prefix": 13032.079602,
+          "action": 189.056337,
+          "total": 13221.135939
+        },
+        {
+          "prefix": 13032.321712,
+          "action": 188.495427,
+          "total": 13220.817139
+        },
+        {
+          "prefix": 13100.148092,
+          "action": 188.436748,
+          "total": 13288.58484
+        },
+        {
+          "prefix": 13076.921939,
+          "action": 186.678388,
+          "total": 13263.600327
+        },
+        {
+          "prefix": 13053.11865,
+          "action": 187.386507,
+          "total": 13240.505157
+        },
+        {
+          "prefix": 13065.474559,
+          "action": 189.056945,
+          "total": 13254.531504
+        },
+        {
+          "prefix": 13051.600662,
+          "action": 190.118445,
+          "total": 13241.719107
+        },
+        {
+          "prefix": 13038.311035,
+          "action": 186.120208,
+          "total": 13224.431243
+        },
+        {
+          "prefix": 13085.588195,
+          "action": 188.006272,
+          "total": 13273.594467
+        },
+        {
+          "prefix": 13026.12969,
+          "action": 188.78394,
+          "total": 13214.91363
+        },
+        {
+          "prefix": 13056.042437,
+          "action": 190.650268,
+          "total": 13246.692705
+        },
+        {
+          "prefix": 13057.539435,
+          "action": 185.589244,
+          "total": 13243.128679
+        },
+        {
+          "prefix": 13071.47198,
+          "action": 188.363121,
+          "total": 13259.835101
+        },
+        {
+          "prefix": 13063.860734,
+          "action": 192.54697,
+          "total": 13256.407704
+        },
+        {
+          "prefix": 13029.790136,
+          "action": 219.120274,
+          "total": 13248.91041
+        }
+      ],
+      "median_ms": {
+        "prefix": 13056.042437,
+        "action": 188.495427,
+        "total": 13246.692705
+      }
+    },
+    {
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "device": "cpu",
+      "dtype": "torch.bfloat16",
+      "block_range": [
+        2,
+        32,
+        2
+      ],
+      "raw_key_shape": [
+        1,
+        5,
+        84,
+        64
+      ],
+      "projected_key_shape": [
+        1,
+        8,
+        84,
+        16
+      ],
+      "trainable_parameters": 3222791,
+      "gradients": {
+        "q_proj": 15,
+        "k_proj": 16,
+        "qkv": 16,
+        "swiglu": 16,
+        "kv_proj": true
+      },
+      "depth": 16,
+      "verified_steps": 8,
+      "samples_ms": [
+        {
+          "prefix": 12857.823314,
+          "action": 101.247872,
+          "total": 12959.071186
+        },
+        {
+          "prefix": 12860.057243,
+          "action": 95.499385,
+          "total": 12955.556628
+        },
+        {
+          "prefix": 12870.782517,
+          "action": 93.786146,
+          "total": 12964.568663
+        },
+        {
+          "prefix": 12849.193889,
+          "action": 91.771027,
+          "total": 12940.964916
+        },
+        {
+          "prefix": 12892.567094,
+          "action": 97.038944,
+          "total": 12989.606038
+        },
+        {
+          "prefix": 12882.834226,
+          "action": 97.226491,
+          "total": 12980.060717
+        },
+        {
+          "prefix": 12848.279707,
+          "action": 95.340222,
+          "total": 12943.619929
+        },
+        {
+          "prefix": 12889.655937,
+          "action": 93.808884,
+          "total": 12983.464821
+        },
+        {
+          "prefix": 12845.693138,
+          "action": 95.687493,
+          "total": 12941.380631
+        },
+        {
+          "prefix": 12883.808603,
+          "action": 97.037803,
+          "total": 12980.846406
+        },
+        {
+          "prefix": 12875.830722,
+          "action": 96.248993,
+          "total": 12972.079715
+        },
+        {
+          "prefix": 12867.527124,
+          "action": 94.215593,
+          "total": 12961.742717
+        },
+        {
+          "prefix": 12864.725957,
+          "action": 95.534242,
+          "total": 12960.260199
+        },
+        {
+          "prefix": 12862.283847,
+          "action": 96.292423,
+          "total": 12958.57627
+        },
+        {
+          "prefix": 12867.566024,
+          "action": 95.889263,
+          "total": 12963.455287
+        }
+      ],
+      "median_ms": {
+        "prefix": 12867.527124,
+        "action": 95.687493,
+        "total": 12961.742717
+      }
+    }
+  ],
+  "vla-calvin-abc-d-paligemma-lora-train-8192": {
+    "mode": "train",
+    "model": "paligemma",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 2373047,
+    "depth": 18,
+    "train_windows": 69080,
+    "val_windows": 1600,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 1.0953931693919003
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.9853275158070027
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.8893499878235162
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.8371416453644633
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.8257989784702658
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.7959782201983034
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.7775069423113018
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.7770364707615226
+      }
+    ],
+    "training_loss": 0.7716094702482224,
+    "train_complete": true
+  },
+  "vla-calvin-abc-d-paligemma-separate-train-8192": {
+    "mode": "train",
+    "model": "paligemma",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 2373047,
+    "depth": 18,
+    "train_windows": 69080,
+    "val_windows": 1600,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 0.9953336366079748
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.943897965401411
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.8631978502776474
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.8337136006355286
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.8162555994745344
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.7842198395449668
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.7459933358523995
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.7257395875826478
+      }
+    ],
+    "training_loss": 0.8073221519589424,
+    "train_complete": true
+  },
+  "vla-calvin-abc-d-preflight-full": {
+    "mode": "preflight",
+    "model": "smolvlm2",
+    "updates": 8192,
+    "full_data": true,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "recorded_frames": 70680,
+    "image_shape": [
+      200,
+      200,
+      3
+    ],
+    "distinct_episodes": 17670,
+    "windows_by_split": {
+      "train": 69080,
+      "validation": 1600
+    },
+    "state_dim": 15,
+    "action_dim": 7,
+    "calvin_official_sequences": 1000,
+    "calvin_commands": [],
+    "env_step_verified": true
+  },
+  "vla-calvin-abc-d-qwen3-vl-lora-train-8192": {
+    "mode": "train",
+    "model": "qwen3-vl",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 3482279,
+    "depth": 28,
+    "train_windows": 69080,
+    "val_windows": 1600,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 0.9049301905557513
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.8402187534421682
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.7637393998820334
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.7343923365231604
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.7263965469412506
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.6929888055473566
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.6792028710898012
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.6885108720697463
+      }
+    ],
+    "training_loss": 0.6208974793553352,
+    "train_complete": true
+  },
+  "vla-calvin-abc-d-qwen3-vl-separate-train-8192": {
+    "mode": "train",
+    "model": "qwen3-vl",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 3482279,
+    "depth": 28,
+    "train_windows": 69080,
+    "val_windows": 1600,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 1.130180314667523
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 1.0716191251575946
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.9915505550801754
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.9604033513925969
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.9440705252997578
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.8990369373001158
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.893272167891264
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.8776633528061211
+      }
+    ],
+    "training_loss": 0.9539073333144188,
+    "train_complete": true
+  },
+  "vla-calvin-abc-d-smolvlm2-lora-train-8192": {
+    "mode": "train",
+    "model": "smolvlm2",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 1705159,
+    "depth": 32,
+    "train_windows": 69080,
+    "val_windows": 1600,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 1.0165768144465983
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.9336893729679286
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.8524625008367002
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.8137837502919137
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.7810976485069842
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.7527892977558076
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.7275245096441358
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.7297492600325495
+      }
+    ],
+    "training_loss": 0.7023513615131378,
+    "train_complete": true
+  },
+  "vla-calvin-abc-d-smolvlm2-separate-train-8192": {
+    "mode": "train",
+    "model": "smolvlm2",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 1705159,
+    "depth": 32,
+    "train_windows": 69080,
+    "val_windows": 1600,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 1.0186697007901966
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.946867197509855
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.8686829240992665
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.8395659908466041
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.8392417011782527
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.797283294480294
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.7847967685293407
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.7362628313060849
+      }
+    ],
+    "training_loss": 0.7846321016550064,
+    "train_complete": true
+  },
+  "vla-libero-goal-paligemma-lora-train-8192": {
+    "mode": "train",
+    "model": "paligemma",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 2371255,
+    "depth": 18,
+    "train_windows": 6048,
+    "val_windows": 800,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 0.7424847111105919
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.5710396522469818
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.5285316219646483
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.49410176267847417
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.46524513078853486
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.4409711773879826
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.4263662661705166
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.4124851294606924
+      }
+    ],
+    "training_loss": 0.34503211826086044,
+    "train_complete": true
+  },
+  "vla-libero-goal-paligemma-separate-train-8192": {
+    "mode": "train",
+    "model": "paligemma",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 2371255,
+    "depth": 18,
+    "train_windows": 6048,
+    "val_windows": 800,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 0.6987616866827011
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.5702249231003225
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.5485291342251003
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.5212560526654124
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.5041987279988825
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.45808971527963877
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.4206905638612807
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.40797098679468036
+      }
+    ],
+    "training_loss": 0.3444063477218151,
+    "train_complete": true
+  },
+  "vla-libero-goal-preflight-full": {
+    "mode": "preflight",
+    "model": "smolvlm2",
+    "updates": 8192,
+    "full_data": true,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "recorded_frames": 6848,
+    "image_shape": [
+      256,
+      256,
+      3
+    ],
+    "distinct_episodes": 428,
+    "windows_by_split": {
+      "train": 6048,
+      "validation": 800
+    },
+    "state_dim": 8,
+    "action_dim": 7,
+    "initial_states": 50
+  },
+  "vla-libero-goal-qwen3-vl-lora-train-8192": {
+    "mode": "train",
+    "model": "qwen3-vl",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 3480487,
+    "depth": 28,
+    "train_windows": 6048,
+    "val_windows": 800,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 0.6611144629493356
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.49626888005062936
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.4519094480574131
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.42369220964610577
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.4017940607108176
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.3862561012990773
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.36403943157754837
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.364913091044873
+      }
+    ],
+    "training_loss": 0.3961441982537508,
+    "train_complete": true
+  },
+  "vla-libero-goal-qwen3-vl-separate-train-8192": {
+    "mode": "train",
+    "model": "qwen3-vl",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 3480487,
+    "depth": 28,
+    "train_windows": 6048,
+    "val_windows": 800,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 0.8352826667577028
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.7478777061030268
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.6937805197760463
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.6810426346585154
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.5924386206269264
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.5835744392499328
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.5479887236282229
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.5527264671772718
+      }
+    ],
+    "training_loss": 0.56767862662673,
+    "train_complete": true
+  },
+  "vla-libero-goal-smolvlm2-lora-train-8192": {
+    "mode": "train",
+    "model": "smolvlm2",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 1703367,
+    "depth": 32,
+    "train_windows": 6048,
+    "val_windows": 800,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 0.6457736970111728
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.5259805707260966
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.4722351793013513
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.4572963981796056
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.43145202156156304
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.4068503625132143
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.3858097631204873
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.3834312928840518
+      }
+    ],
+    "training_loss": 0.36704980209469795,
+    "train_complete": true
+  },
+  "vla-libero-goal-smolvlm2-separate-train-8192": {
+    "mode": "train",
+    "model": "smolvlm2",
+    "updates": 8192,
+    "full_data": false,
+    "initial": 0,
+    "limit": null,
+    "holdout": null,
+    "eval_dataset": null,
+    "resume": false,
+    "arm_parameter_count": 1703367,
+    "depth": 32,
+    "train_windows": 6048,
+    "val_windows": 800,
+    "batch": 8,
+    "successful_updates": 8192,
+    "validation": [
+      {
+        "step": 1024,
+        "fixed_noise_flow_mse": 0.6957999059557914
+      },
+      {
+        "step": 2048,
+        "fixed_noise_flow_mse": 0.6021116115525365
+      },
+      {
+        "step": 3072,
+        "fixed_noise_flow_mse": 0.5458736099302769
+      },
+      {
+        "step": 4096,
+        "fixed_noise_flow_mse": 0.5516509368829429
+      },
+      {
+        "step": 5120,
+        "fixed_noise_flow_mse": 0.5082159865275026
+      },
+      {
+        "step": 6144,
+        "fixed_noise_flow_mse": 0.4874387132190168
+      },
+      {
+        "step": 7168,
+        "fixed_noise_flow_mse": 0.4557693630363792
+      },
+      {
+        "step": 8192,
+        "fixed_noise_flow_mse": 0.4245481515768915
+      }
+    ],
+    "training_loss": 0.39955371245741844,
+    "train_complete": true
+  },
+  "vla-rei0-euler-pali": {
+    "model": "fal/paligemma-3b-mix-224",
+    "episodes": [
+      0,
+      45
+    ],
+    "frames": [
+      0,
+      10826
+    ],
+    "instructions": [],
+    "prefills": 1,
+    "output_shape": [
+      2,
+      8,
+      6
+    ],
+    "prefix_lengths_by_layer": [
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ],
+      [
+        265,
+        265
+      ]
+    ],
+    "cache_trace": [
+      {
+        "step": 1,
+        "prefix_length": 265,
+        "temporary_length": 274
+      },
+      {
+        "step": 2,
+        "prefix_length": 265,
+        "temporary_length": 274
+      },
+      {
+        "step": 3,
+        "prefix_length": 265,
+        "temporary_length": 274
+      },
+      {
+        "step": 4,
+        "prefix_length": 265,
+        "temporary_length": 274
+      },
+      {
+        "step": 5,
+        "prefix_length": 265,
+        "temporary_length": 274
+      },
+      {
+        "step": 6,
+        "prefix_length": 265,
+        "temporary_length": 274
+      },
+      {
+        "step": 7,
+        "prefix_length": 265,
+        "temporary_length": 274
+      },
+      {
+        "step": 8,
+        "prefix_length": 265,
+        "temporary_length": 274
+      }
+    ],
+    "prefix_tensors_unchanged": true,
+    "euler_updates_exact": true,
+    "suffix_mask_reused": true
+  },
+  "vla-rei0-euler-qwen": {
+    "model": "Qwen/Qwen2-VL-2B-Instruct",
+    "episodes": [
+      0,
+      45
+    ],
+    "frames": [
+      0,
+      10826
+    ],
+    "instructions": [],
+    "prefills": 1,
+    "output_shape": [
+      2,
+      8,
+      6
+    ],
+    "prefix_lengths_by_layer": [
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        92,
+        92
+      ]
+    ],
+    "cache_trace": [
+      {
+        "step": 1,
+        "prefix_length": 92,
+        "temporary_length": 101
+      },
+      {
+        "step": 2,
+        "prefix_length": 92,
+        "temporary_length": 101
+      },
+      {
+        "step": 3,
+        "prefix_length": 92,
+        "temporary_length": 101
+      },
+      {
+        "step": 4,
+        "prefix_length": 92,
+        "temporary_length": 101
+      },
+      {
+        "step": 5,
+        "prefix_length": 92,
+        "temporary_length": 101
+      },
+      {
+        "step": 6,
+        "prefix_length": 92,
+        "temporary_length": 101
+      },
+      {
+        "step": 7,
+        "prefix_length": 92,
+        "temporary_length": 101
+      },
+      {
+        "step": 8,
+        "prefix_length": 92,
+        "temporary_length": 101
+      }
+    ],
+    "prefix_tensors_unchanged": true,
+    "euler_updates_exact": true,
+    "suffix_mask_reused": true
+  }
+}

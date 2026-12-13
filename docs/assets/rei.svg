@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="964" height="828" viewBox="0 0 964 828" role="img"><title>REI-VLA   /   Shared decoder</title><rect width="100%" height="100%" fill="white"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
+<text x="30" y="40" text-anchor="start" font-size="25" font-weight="600" fill="#1c2329">REI-VLA   /   Shared decoder</text>
+<text x="30" y="69" text-anchor="start" font-size="17" font-weight="400" fill="#646d76">One image–instruction prefill per observation. Only the suffix is recomputed at each Euler step.</text>
+<rect x="115" y="99" width="44" height="44" rx="2" fill="#fff5ed" stroke="#db742c" stroke-width="0.8"/>
+<polyline points="126.0,99 126.0,143" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,110.0 159,110.0" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="137.0,99 137.0,143" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,121.0 159,121.0" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="148.0,99 148.0,143" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="115,132.0 159,132.0" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="165" y="99" width="44" height="44" rx="2" fill="#fff5ed" stroke="#db742c" stroke-width="0.8"/>
+<polyline points="176.0,99 176.0,143" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165,110.0 209,110.0" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="187.0,99 187.0,143" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165,121.0 209,121.0" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="198.0,99 198.0,143" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165,132.0 209,132.0" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="215" y="99" width="44" height="44" rx="2" fill="#fff5ed" stroke="#db742c" stroke-width="0.8"/>
+<polyline points="226.0,99 226.0,143" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="215,110.0 259,110.0" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="237.0,99 237.0,143" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="215,121.0 259,121.0" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="248.0,99 248.0,143" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="215,132.0 259,132.0" stroke="#db742c" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="331" y="127" text-anchor="middle" font-size="18" font-weight="500" fill="#1c2329">RGB tokens</text>
+<rect x="510" y="95" width="398" height="52" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<text x="709.0" y="127.0" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Instruction tokens</text>
+<polyline points="187,144 187,161 280,161 280,182" stroke="#db742c" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="285,173 280,182 275,173" stroke="#db742c" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="709,148 709,182" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="714,173 709,182 704,173" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="53" y="182" width="463" height="82" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<text x="284.5" y="219.0" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">VLM decoder   ·   action prompt</text>
+<text x="284.5" y="243.0" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Frozen weights + rank-8 QKV LoRA</text>
+<rect x="545" y="182" width="364" height="82" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<text x="727.0" y="219.0" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">VLM decoder   ·   text prompt</text>
+<text x="727.0" y="243.0" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Optional pass with LoRA off</text>
+<polyline points="280,161 709,161" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="251,264 251,304" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="256,295 251,304 246,295" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="46" y="312" width="397" height="68" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<rect x="50" y="308" width="397" height="68" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<rect x="54" y="304" width="397" height="68" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<text x="252" y="332" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Layer-wise K / V cache</text>
+<text x="252" y="357" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Prefix keys already contain RoPE</text>
+<polyline points="744,264 744,304" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="749,295 744,304 739,295" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="545" y="304" width="364" height="68" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<text x="727.0" y="334.0" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Native LM head</text>
+<text x="727.0" y="358.0" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Autoregressive text or short plan</text>
+<text x="735" y="403" text-anchor="middle" font-size="14" font-weight="400" fill="#646d76">Independent prompt and cache</text>
+<rect x="53" y="424" width="273" height="66" rx="7" fill="#fff5ed" stroke="#db742c" stroke-width="1.1"/>
+<text x="189.5" y="453.0" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">State  ·  K × S</text>
+<text x="189.5" y="477.0" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Linear → SiLU → Linear</text>
+<rect x="366" y="424" width="543" height="66" rx="7" fill="#eff9f3" stroke="#269466" stroke-width="1.1"/>
+<text x="637.5" y="453.0" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Noisy actions  ·  H × 7   +   time τ</text>
+<text x="637.5" y="477.0" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Action MLP + sinusoidal time embedding</text>
+<polyline points="190,490 190,531" stroke="#db742c" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="195,522 190,531 185,522" stroke="#db742c" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="638,490 638,531" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="643,522 638,531 633,522" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="53" y="531" width="856" height="131" rx="7" fill="#fbfcfd" stroke="#a5adb5" stroke-width="1.1"/>
+<text x="481" y="561" text-anchor="middle" font-size="20" font-weight="500" fill="#1c2329">Same VLM decoder   ·   suffix pass × N</text>
+<rect x="103" y="579" width="756" height="58" rx="7" fill="#eff9f3" stroke="#269466" stroke-width="1.1"/>
+<text x="481.0" y="604.0" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Joint attention   →   original FFN</text>
+<text x="481.0" y="628.0" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">State reads prefix + state    /    Actions read every valid key</text>
+<polyline points="53,342 24,342 24,608 103,608" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="94,613 103,608 94,613" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="755,722 936,722 936,455 910,455" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="919,450 910,455 919,450" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="484,663 484,691" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="489,682 484,691 479,682" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="213" y="691" width="542" height="65" rx="7" fill="#eff9f3" stroke="#269466" stroke-width="1.1"/>
+<text x="484.0" y="719.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Velocity head  ·  D → 7</text>
+<text x="484.0" y="743.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Euler update   z ← z + v / N</text>
+<polyline points="484,757 484,782" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="489,773 484,782 479,773" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="341" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="356.0,784 356.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="341,799.0 371,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="377" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="392.0,784 392.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="377,799.0 407,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="413" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="428.0,784 428.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="413,799.0 443,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="449" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="464.0,784 464.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="449,799.0 479,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="485" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="500.0,784 500.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="485,799.0 515,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="521" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="536.0,784 536.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="521,799.0 551,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="557" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="572.0,784 572.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="557,799.0 587,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="593" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="608.0,784 608.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="593,799.0 623,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="655" y="805" text-anchor="start" font-size="16" font-weight="500" fill="#646d76">8 × 7</text>
+</g></svg>

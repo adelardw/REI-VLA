@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="964" height="828" viewBox="0 0 964 828" role="img"><title>AlternatingReiVLA</title><rect width="100%" height="100%" fill="white"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
+<text x="30" y="40" text-anchor="start" font-size="25" font-weight="600" fill="#1c2329">AlternatingReiVLA   /   LELE</text>
+<text x="30" y="69" text-anchor="start" font-size="17" font-weight="400" fill="#646d76">Prefix always visits every layer. The action stream reads only the layers marked E.</text>
+<rect x="52" y="104" width="418" height="63" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<text x="261.0" y="131.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Image + instruction</text>
+<text x="261.0" y="155.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Prefix pass × 1</text>
+<rect x="541" y="104" width="369" height="63" rx="7" fill="#eff9f3" stroke="#269466" stroke-width="1.1"/>
+<text x="725.5" y="131.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">State + actions + time</text>
+<text x="725.5" y="155.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Suffix pass × N</text>
+<polyline points="261,167 261,205" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266,196 261,205 256,196" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="52" y="205" width="418" height="73" rx="7" fill="#fff5ed" stroke="#db742c" stroke-width="1.1"/>
+<text x="261.0" y="237.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">L   ·   Layer 1     QKV LoRA</text>
+<text x="261.0" y="261.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Adapt the prefix</text>
+<text x="725" y="248" text-anchor="middle" font-size="16" font-weight="400" fill="#646d76">No expert at this layer</text>
+<polyline points="261,278 261,316" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266,307 261,316 256,307" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="52" y="316" width="418" height="73" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<text x="261.0" y="348.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">E   ·   Layer 2     Frozen</text>
+<text x="261.0" y="372.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Expose native K / V</text>
+<polyline points="470,352 541,352" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="532,357 541,352 532,357" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="541" y="316" width="369" height="73" rx="7" fill="#eff9f3" stroke="#269466" stroke-width="1.1"/>
+<text x="725.5" y="348.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Action block 1</text>
+<text x="725.5" y="372.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Suffix RoPE + joint attention</text>
+<polyline points="725,167 725,177 925,177 925,301 725,301 725,316" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="730,307 725,316 720,307" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="261,389 261,427" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266,418 261,427 256,418" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="52" y="427" width="418" height="73" rx="7" fill="#fff5ed" stroke="#db742c" stroke-width="1.1"/>
+<text x="261.0" y="459.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">L   ·   Layer 3     QKV LoRA</text>
+<text x="261.0" y="483.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Adapt the prefix</text>
+<text x="725" y="470" text-anchor="middle" font-size="16" font-weight="400" fill="#646d76">No expert at this layer</text>
+<polyline points="261,500 261,538" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266,529 261,538 256,529" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="52" y="538" width="418" height="73" rx="7" fill="#eef4ff" stroke="#386bce" stroke-width="1.1"/>
+<text x="261.0" y="570.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">E   ·   Layer 4     Frozen</text>
+<text x="261.0" y="594.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Expose native K / V</text>
+<polyline points="470,574 541,574" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="532,579 541,574 532,579" stroke="#386bce" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="541" y="538" width="369" height="73" rx="7" fill="#eff9f3" stroke="#269466" stroke-width="1.1"/>
+<text x="725.5" y="570.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Action block 2</text>
+<text x="725.5" y="594.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Suffix RoPE + joint attention</text>
+<polyline points="725,389 725,400 925,400 925,523 725,523 725,538" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="730,529 725,538 720,529" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="260" y="656" text-anchor="middle" font-size="17" font-weight="400" fill="#646d76">Repeat to decoder depth</text>
+<polyline points="725,611 725,644 484,644 484,663" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="484,663 484,691" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="489,682 484,691 479,682" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="213" y="691" width="542" height="65" rx="7" fill="#eff9f3" stroke="#269466" stroke-width="1.1"/>
+<text x="484.0" y="719.5" text-anchor="middle" font-size="19" font-weight="500" fill="#1c2329">Velocity head  ·  D → 7</text>
+<text x="484.0" y="743.5" text-anchor="middle" font-size="15.5" font-weight="400" fill="#646d76">Euler update   z ← z + v / N</text>
+<polyline points="484,757 484,782" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="489,773 484,782 479,773" stroke="#269466" stroke-width="1.65" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="341" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="356.0,784 356.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="341,799.0 371,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="377" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="392.0,784 392.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="377,799.0 407,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="413" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="428.0,784 428.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="413,799.0 443,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="449" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="464.0,784 464.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="449,799.0 479,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="485" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="500.0,784 500.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="485,799.0 515,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="521" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="536.0,784 536.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="521,799.0 551,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="557" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="572.0,784 572.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="557,799.0 587,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="593" y="784" width="30" height="30" rx="2" fill="#eff9f3" stroke="#269466" stroke-width="0.8"/>
+<polyline points="608.0,784 608.0,814" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="593,799.0 623,799.0" stroke="#269466" stroke-width="0.44" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="655" y="805" text-anchor="start" font-size="16" font-weight="500" fill="#646d76">8 × 7</text>
+</g></svg>

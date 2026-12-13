@@ -1,0 +1,269 @@
+{
+  "smolvlm2": {
+    "lora": {
+      "ramekin": {
+        "success": false,
+        "distance_cm": 12.4,
+        "touched": [
+          "akita_black_bowl_1"
+        ],
+        "held": [
+          "akita_black_bowl_1"
+        ],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 25.71,
+          "akita_black_bowl_2": 0.0,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 0.0
+        }
+      },
+      "light-colored bowl": {
+        "success": false,
+        "distance_cm": 12.7,
+        "touched": [
+          "akita_black_bowl_1"
+        ],
+        "held": [
+          "akita_black_bowl_1"
+        ],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 24.27,
+          "akita_black_bowl_2": 0.0,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 0.0
+        }
+      }
+    },
+    "separate": {
+      "ramekin": {
+        "success": false,
+        "distance_cm": 10.7,
+        "touched": [
+          "akita_black_bowl_1"
+        ],
+        "held": [
+          "akita_black_bowl_1"
+        ],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 0.21,
+          "akita_black_bowl_2": 0.0,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 0.0
+        }
+      },
+      "light-colored bowl": {
+        "success": false,
+        "distance_cm": 10.9,
+        "touched": [
+          "akita_black_bowl_1"
+        ],
+        "held": [
+          "akita_black_bowl_1"
+        ],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 24.19,
+          "akita_black_bowl_2": 0.0,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 0.0
+        }
+      }
+    },
+    "frame_choice_noun": [
+      4,
+      8
+    ],
+    "frame_choice_color": [
+      4,
+      8
+    ],
+    "crop_choice_noun": [
+      2,
+      4
+    ],
+    "crop_choice_color": [
+      2,
+      4
+    ]
+  },
+  "qwen3-vl": {
+    "lora": {
+      "ramekin": {
+        "success": false,
+        "distance_cm": 12.1,
+        "touched": [
+          "akita_black_bowl_1"
+        ],
+        "held": [
+          "akita_black_bowl_1"
+        ],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 22.4,
+          "akita_black_bowl_2": 0.0,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 0.0
+        }
+      },
+      "light-colored bowl": {
+        "success": false,
+        "distance_cm": 11.9,
+        "touched": [
+          "akita_black_bowl_1"
+        ],
+        "held": [
+          "akita_black_bowl_1"
+        ],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 23.42,
+          "akita_black_bowl_2": 0.0,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 0.0
+        }
+      }
+    },
+    "separate": {
+      "ramekin": {
+        "success": false,
+        "distance_cm": 13.4,
+        "touched": [
+          "akita_black_bowl_1"
+        ],
+        "held": [
+          "akita_black_bowl_1"
+        ],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 13.75,
+          "akita_black_bowl_2": 0.0,
+          "cookies_1": 0.29,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 4.07
+        }
+      },
+      "light-colored bowl": {
+        "success": false,
+        "distance_cm": 14.0,
+        "touched": [
+          "akita_black_bowl_1",
+          "plate_1"
+        ],
+        "held": [
+          "akita_black_bowl_1"
+        ],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 6.92,
+          "akita_black_bowl_2": 0.0,
+          "cookies_1": 0.13,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 1.62
+        }
+      }
+    },
+    "frame_choice_noun": [
+      3,
+      8
+    ],
+    "frame_choice_color": [
+      2,
+      8
+    ],
+    "crop_choice_noun": [
+      2,
+      4
+    ],
+    "crop_choice_color": [
+      4,
+      4
+    ]
+  },
+  "paligemma": {
+    "lora": {
+      "ramekin": {
+        "success": false,
+        "distance_cm": 10.6,
+        "touched": [
+          "akita_black_bowl_1",
+          "akita_black_bowl_2"
+        ],
+        "held": [],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 0.09,
+          "akita_black_bowl_2": 0.74,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 0.0
+        }
+      },
+      "light-colored bowl": {
+        "success": false,
+        "distance_cm": 10.4,
+        "touched": [
+          "akita_black_bowl_1",
+          "akita_black_bowl_2"
+        ],
+        "held": [],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 0.08,
+          "akita_black_bowl_2": 0.95,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 0.0
+        }
+      }
+    },
+    "separate": {
+      "ramekin": {
+        "success": false,
+        "distance_cm": 10.4,
+        "touched": [
+          "akita_black_bowl_2"
+        ],
+        "held": [],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 0.0,
+          "akita_black_bowl_2": 0.72,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.0,
+          "plate_1": 0.0
+        }
+      },
+      "light-colored bowl": {
+        "success": false,
+        "distance_cm": 10.6,
+        "touched": [
+          "akita_black_bowl_1",
+          "akita_black_bowl_2",
+          "glazed_rim_porcelain_ramekin_1"
+        ],
+        "held": [],
+        "max_rise_cm": {
+          "akita_black_bowl_1": 0.74,
+          "akita_black_bowl_2": 0.67,
+          "cookies_1": 0.0,
+          "glazed_rim_porcelain_ramekin_1": 0.01,
+          "plate_1": 0.0
+        }
+      }
+    },
+    "frame_choice_noun": [
+      4,
+      8
+    ],
+    "frame_choice_color": [
+      1,
+      8
+    ],
+    "crop_choice_noun": [
+      4,
+      4
+    ],
+    "crop_choice_color": [
+      3,
+      4
+    ]
+  }
+}

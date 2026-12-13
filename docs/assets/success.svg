@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="964" height="674" viewBox="0 0 964 674" role="img"><title>Success rate at one Euler step</title><rect width="100%" height="100%" fill="white"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif">
+<text x="30" y="40" text-anchor="start" font-size="25" font-weight="600" fill="#1c2329">One Euler step   /   Familiar tasks</text>
+<text x="30" y="69" text-anchor="start" font-size="17" font-weight="400" fill="#646d76">Paired starts within each row   ·   success rate (%)   ·   higher is better</text>
+<rect x="635" y="28" width="20" height="11" rx="2" fill="#215cb4" stroke="none" stroke-width="1.1"/>
+<text x="664" y="40" text-anchor="start" font-size="16" font-weight="600" fill="#215cb4">REI-VLA</text>
+<rect x="775" y="28" width="20" height="11" rx="2" fill="#be580c" stroke="none" stroke-width="1.1"/>
+<text x="804" y="40" text-anchor="start" font-size="16" font-weight="600" fill="#be580c">ProjectedAE</text>
+<polyline points="222.0,121 222.0,628" stroke="#dae1e6" stroke-width="1" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="222.0" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#646d76">0%</text>
+<polyline points="336.0,121 336.0,628" stroke="#dae1e6" stroke-width="1" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.0" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#646d76">20%</text>
+<polyline points="450.0,121 450.0,628" stroke="#dae1e6" stroke-width="1" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="450.0" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#646d76">40%</text>
+<polyline points="564.0,121 564.0,628" stroke="#dae1e6" stroke-width="1" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="564.0" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#646d76">60%</text>
+<polyline points="678.0,121 678.0,628" stroke="#dae1e6" stroke-width="1" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="678.0" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#646d76">80%</text>
+<polyline points="792.0,121 792.0,628" stroke="#dae1e6" stroke-width="1" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="792.0" y="110" text-anchor="middle" font-size="15" font-weight="400" fill="#646d76">100%</text>
+<text x="30" y="137" text-anchor="start" font-size="18" font-weight="600" fill="#1c2329">LIBERO-Goal</text>
+<text x="30" y="171" text-anchor="start" font-size="17" font-weight="400" fill="#646d76">SmolVLM2</text>
+<rect x="222" y="141" width="296.40000000000003" height="18" rx="3" fill="#215cb4" stroke="none" stroke-width="1.1"/>
+<text x="528.4000000000001" y="156" text-anchor="start" font-size="16" font-weight="600" fill="#215cb4">52.0%</text>
+<text x="924" y="156" text-anchor="end" font-size="16" font-weight="500" fill="#215cb4">52 / 100</text>
+<rect x="222" y="166" width="228.0" height="18" rx="3" fill="#be580c" stroke="none" stroke-width="1.1"/>
+<text x="460.0" y="181" text-anchor="start" font-size="16" font-weight="600" fill="#be580c">40.0%</text>
+<text x="924" y="181" text-anchor="end" font-size="16" font-weight="500" fill="#be580c">40 / 100</text>
+<text x="30" y="251" text-anchor="start" font-size="17" font-weight="400" fill="#646d76">Qwen3-VL</text>
+<rect x="222" y="221" width="330.6" height="18" rx="3" fill="#215cb4" stroke="none" stroke-width="1.1"/>
+<text x="562.6" y="236" text-anchor="start" font-size="16" font-weight="600" fill="#215cb4">58.0%</text>
+<text x="924" y="236" text-anchor="end" font-size="16" font-weight="500" fill="#215cb4">58 / 100</text>
+<rect x="222" y="246" width="182.4" height="18" rx="3" fill="#be580c" stroke="none" stroke-width="1.1"/>
+<text x="414.4" y="261" text-anchor="start" font-size="16" font-weight="600" fill="#be580c">32.0%</text>
+<text x="924" y="261" text-anchor="end" font-size="16" font-weight="500" fill="#be580c">32 / 100</text>
+<text x="30" y="331" text-anchor="start" font-size="17" font-weight="400" fill="#646d76">PaliGemma</text>
+<rect x="222" y="301" width="148.20000000000002" height="18" rx="3" fill="#215cb4" stroke="none" stroke-width="1.1"/>
+<text x="380.20000000000005" y="316" text-anchor="start" font-size="16" font-weight="600" fill="#215cb4">26.0%</text>
+<text x="924" y="316" text-anchor="end" font-size="16" font-weight="500" fill="#215cb4">26 / 100</text>
+<rect x="222" y="326" width="233.70000000000002" height="18" rx="3" fill="#be580c" stroke="none" stroke-width="1.1"/>
+<text x="465.70000000000005" y="341" text-anchor="start" font-size="16" font-weight="600" fill="#be580c">41.0%</text>
+<text x="924" y="341" text-anchor="end" font-size="16" font-weight="500" fill="#be580c">41 / 100</text>
+<text x="30" y="407" text-anchor="start" font-size="18" font-weight="600" fill="#1c2329">LangGap</text>
+<polyline points="30,379 928,379" stroke="#dae1e6" stroke-width="1" stroke-dasharray="none" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="30" y="441" text-anchor="start" font-size="17" font-weight="400" fill="#646d76">SmolVLM2</text>
+<rect x="222" y="411" width="156.47058823529412" height="18" rx="3" fill="#215cb4" stroke="none" stroke-width="1.1"/>
+<text x="388.47058823529414" y="426" text-anchor="start" font-size="16" font-weight="600" fill="#215cb4">27.5%</text>
+<text x="924" y="426" text-anchor="end" font-size="16" font-weight="500" fill="#215cb4">28 / 102</text>
+<rect x="222" y="436" width="301.7647058823529" height="18" rx="3" fill="#be580c" stroke="none" stroke-width="1.1"/>
+<text x="533.7647058823529" y="451" text-anchor="start" font-size="16" font-weight="600" fill="#be580c">52.9%</text>
+<text x="924" y="451" text-anchor="end" font-size="16" font-weight="500" fill="#be580c">54 / 102</text>
+<text x="30" y="521" text-anchor="start" font-size="17" font-weight="400" fill="#646d76">Qwen3-VL</text>
+<rect x="222" y="491" width="346.4705882352941" height="18" rx="3" fill="#215cb4" stroke="none" stroke-width="1.1"/>
+<text x="578.4705882352941" y="506" text-anchor="start" font-size="16" font-weight="600" fill="#215cb4">60.8%</text>
+<text x="924" y="506" text-anchor="end" font-size="16" font-weight="500" fill="#215cb4">62 / 102</text>
+<rect x="222" y="516" width="44.705882352941174" height="18" rx="3" fill="#be580c" stroke="none" stroke-width="1.1"/>
+<text x="276.70588235294116" y="531" text-anchor="start" font-size="16" font-weight="600" fill="#be580c">7.8%</text>
+<text x="924" y="531" text-anchor="end" font-size="16" font-weight="500" fill="#be580c">8 / 102</text>
+<text x="30" y="601" text-anchor="start" font-size="17" font-weight="400" fill="#646d76">PaliGemma</text>
+<rect x="222" y="571" width="368.8235294117647" height="18" rx="3" fill="#215cb4" stroke="none" stroke-width="1.1"/>
+<text x="600.8235294117646" y="586" text-anchor="start" font-size="16" font-weight="600" fill="#215cb4">64.7%</text>
+<text x="924" y="586" text-anchor="end" font-size="16" font-weight="500" fill="#215cb4">66 / 102</text>
+<rect x="222" y="596" width="251.47058823529412" height="18" rx="3" fill="#be580c" stroke="none" stroke-width="1.1"/>
+<text x="483.47058823529414" y="611" text-anchor="start" font-size="16" font-weight="600" fill="#be580c">44.1%</text>
+<text x="924" y="611" text-anchor="end" font-size="16" font-weight="500" fill="#be580c">45 / 102</text>
+<text x="30" y="657" text-anchor="start" font-size="15" font-weight="400" fill="#646d76">Same trainable budget within a backbone. Different tasks and starts across suites.</text>
+</g></svg>

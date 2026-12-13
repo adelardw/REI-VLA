@@ -1,0 +1,491 @@
+[
+  {
+    "domain": "langgap",
+    "model": "paligemma",
+    "method": "lora",
+    "target": "glazed_rim_porcelain_ramekin_1",
+    "step_count": 440,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 10.6,
+    "first_target_touch": null,
+    "contact_steps": {
+      "akita_black_bowl_2": 12,
+      "akita_black_bowl_1": 5
+    },
+    "two_pad_grasp_steps": {},
+    "max_lift_cm": {
+      "akita_black_bowl_1": 0.09,
+      "akita_black_bowl_2": 0.74,
+      "cookies_1": 0.0,
+      "glazed_rim_porcelain_ramekin_1": 0.0,
+      "plate_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        9.1,
+        "akita_black_bowl_1"
+      ],
+      [
+        9.9,
+        "akita_black_bowl_2"
+      ],
+      [
+        10.6,
+        "glazed_rim_porcelain_ramekin_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      34.4,
+      34.4
+    ]
+  },
+  {
+    "domain": "langgap",
+    "model": "paligemma",
+    "method": "separate",
+    "target": "glazed_rim_porcelain_ramekin_1",
+    "step_count": 440,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 10.4,
+    "first_target_touch": null,
+    "contact_steps": {
+      "akita_black_bowl_2": 13
+    },
+    "two_pad_grasp_steps": {},
+    "max_lift_cm": {
+      "akita_black_bowl_1": 0.0,
+      "akita_black_bowl_2": 0.72,
+      "cookies_1": 0.0,
+      "glazed_rim_porcelain_ramekin_1": 0.0,
+      "plate_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        9.2,
+        "akita_black_bowl_1"
+      ],
+      [
+        9.3,
+        "akita_black_bowl_2"
+      ],
+      [
+        10.4,
+        "glazed_rim_porcelain_ramekin_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      34.4,
+      34.4
+    ]
+  },
+  {
+    "domain": "langgap",
+    "model": "qwen3-vl",
+    "method": "lora",
+    "target": "glazed_rim_porcelain_ramekin_1",
+    "step_count": 440,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 12.1,
+    "first_target_touch": null,
+    "contact_steps": {
+      "akita_black_bowl_1": 419
+    },
+    "two_pad_grasp_steps": {
+      "akita_black_bowl_1": 56
+    },
+    "max_lift_cm": {
+      "akita_black_bowl_1": 22.4,
+      "akita_black_bowl_2": 0.0,
+      "cookies_1": 0.0,
+      "glazed_rim_porcelain_ramekin_1": 0.0,
+      "plate_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        4.8,
+        "akita_black_bowl_1"
+      ],
+      [
+        12.1,
+        "glazed_rim_porcelain_ramekin_1"
+      ],
+      [
+        14.6,
+        "plate_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      34.4,
+      34.4
+    ]
+  },
+  {
+    "domain": "langgap",
+    "model": "qwen3-vl",
+    "method": "separate",
+    "target": "glazed_rim_porcelain_ramekin_1",
+    "step_count": 440,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 13.4,
+    "first_target_touch": null,
+    "contact_steps": {
+      "akita_black_bowl_1": 381
+    },
+    "two_pad_grasp_steps": {
+      "akita_black_bowl_1": 137
+    },
+    "max_lift_cm": {
+      "akita_black_bowl_1": 13.75,
+      "akita_black_bowl_2": 0.0,
+      "cookies_1": 0.29,
+      "glazed_rim_porcelain_ramekin_1": 0.0,
+      "plate_1": 4.07
+    },
+    "closest_objects_cm": [
+      [
+        1.6,
+        "akita_black_bowl_1"
+      ],
+      [
+        7.2,
+        "plate_1"
+      ],
+      [
+        12.5,
+        "cookies_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      34.4,
+      34.4
+    ]
+  },
+  {
+    "domain": "langgap",
+    "model": "smolvlm2",
+    "method": "lora",
+    "target": "glazed_rim_porcelain_ramekin_1",
+    "step_count": 440,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 12.4,
+    "first_target_touch": null,
+    "contact_steps": {
+      "akita_black_bowl_1": 419
+    },
+    "two_pad_grasp_steps": {
+      "akita_black_bowl_1": 52
+    },
+    "max_lift_cm": {
+      "akita_black_bowl_1": 25.71,
+      "akita_black_bowl_2": 0.0,
+      "cookies_1": 0.0,
+      "glazed_rim_porcelain_ramekin_1": 0.0,
+      "plate_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        4.3,
+        "akita_black_bowl_1"
+      ],
+      [
+        12.4,
+        "glazed_rim_porcelain_ramekin_1"
+      ],
+      [
+        13.9,
+        "plate_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      34.4,
+      34.4
+    ]
+  },
+  {
+    "domain": "langgap",
+    "model": "smolvlm2",
+    "method": "separate",
+    "target": "glazed_rim_porcelain_ramekin_1",
+    "step_count": 440,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 10.7,
+    "first_target_touch": null,
+    "contact_steps": {
+      "akita_black_bowl_1": 24
+    },
+    "two_pad_grasp_steps": {
+      "akita_black_bowl_1": 9
+    },
+    "max_lift_cm": {
+      "akita_black_bowl_1": 0.21,
+      "akita_black_bowl_2": 0.0,
+      "cookies_1": 0.0,
+      "glazed_rim_porcelain_ramekin_1": 0.0,
+      "plate_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        7.4,
+        "akita_black_bowl_1"
+      ],
+      [
+        10.7,
+        "glazed_rim_porcelain_ramekin_1"
+      ],
+      [
+        16.0,
+        "akita_black_bowl_2"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      34.4,
+      34.4
+    ]
+  },
+  {
+    "domain": "libero-goal",
+    "model": "paligemma",
+    "method": "lora",
+    "target": "bbq_sauce_1",
+    "step_count": 300,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 31.9,
+    "first_target_touch": null,
+    "contact_steps": {},
+    "two_pad_grasp_steps": {},
+    "max_lift_cm": {
+      "bbq_sauce_1": 0.0,
+      "basket_1": 0.0,
+      "chocolate_pudding_1": 0.0,
+      "ketchup_1": 0.0,
+      "salad_dressing_1": 0.0,
+      "alphabet_soup_1": 0.0,
+      "cream_cheese_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        21.6,
+        "ketchup_1"
+      ],
+      [
+        29.1,
+        "cream_cheese_1"
+      ],
+      [
+        31.9,
+        "bbq_sauce_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      36.3,
+      36.3
+    ]
+  },
+  {
+    "domain": "libero-goal",
+    "model": "paligemma",
+    "method": "separate",
+    "target": "bbq_sauce_1",
+    "step_count": 300,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 31.8,
+    "first_target_touch": null,
+    "contact_steps": {},
+    "two_pad_grasp_steps": {},
+    "max_lift_cm": {
+      "bbq_sauce_1": 0.0,
+      "basket_1": 0.25,
+      "chocolate_pudding_1": 0.0,
+      "ketchup_1": 0.0,
+      "salad_dressing_1": 0.0,
+      "alphabet_soup_1": 0.0,
+      "cream_cheese_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        21.5,
+        "ketchup_1"
+      ],
+      [
+        29.0,
+        "cream_cheese_1"
+      ],
+      [
+        31.8,
+        "bbq_sauce_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      36.3,
+      36.3
+    ]
+  },
+  {
+    "domain": "libero-goal",
+    "model": "qwen3-vl",
+    "method": "lora",
+    "target": "bbq_sauce_1",
+    "step_count": 300,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 30.9,
+    "first_target_touch": null,
+    "contact_steps": {},
+    "two_pad_grasp_steps": {},
+    "max_lift_cm": {
+      "bbq_sauce_1": 0.0,
+      "basket_1": 0.0,
+      "chocolate_pudding_1": 0.0,
+      "ketchup_1": 0.1,
+      "salad_dressing_1": 0.0,
+      "alphabet_soup_1": 0.0,
+      "cream_cheese_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        11.4,
+        "ketchup_1"
+      ],
+      [
+        18.0,
+        "cream_cheese_1"
+      ],
+      [
+        30.9,
+        "bbq_sauce_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      36.3,
+      36.3
+    ]
+  },
+  {
+    "domain": "libero-goal",
+    "model": "qwen3-vl",
+    "method": "separate",
+    "target": "bbq_sauce_1",
+    "step_count": 300,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 31.7,
+    "first_target_touch": null,
+    "contact_steps": {},
+    "two_pad_grasp_steps": {},
+    "max_lift_cm": {
+      "bbq_sauce_1": 0.0,
+      "basket_1": 0.0,
+      "chocolate_pudding_1": 0.0,
+      "ketchup_1": 0.0,
+      "salad_dressing_1": 0.0,
+      "alphabet_soup_1": 0.0,
+      "cream_cheese_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        21.4,
+        "ketchup_1"
+      ],
+      [
+        27.0,
+        "basket_1"
+      ],
+      [
+        28.9,
+        "cream_cheese_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      36.3,
+      36.3
+    ]
+  },
+  {
+    "domain": "libero-goal",
+    "model": "smolvlm2",
+    "method": "lora",
+    "target": "bbq_sauce_1",
+    "step_count": 300,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 31.6,
+    "first_target_touch": null,
+    "contact_steps": {},
+    "two_pad_grasp_steps": {},
+    "max_lift_cm": {
+      "bbq_sauce_1": 0.0,
+      "basket_1": 0.0,
+      "chocolate_pudding_1": 0.0,
+      "ketchup_1": 0.0,
+      "salad_dressing_1": 0.0,
+      "alphabet_soup_1": 0.0,
+      "cream_cheese_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        12.7,
+        "ketchup_1"
+      ],
+      [
+        19.5,
+        "cream_cheese_1"
+      ],
+      [
+        31.6,
+        "bbq_sauce_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      36.3,
+      36.3
+    ]
+  },
+  {
+    "domain": "libero-goal",
+    "model": "smolvlm2",
+    "method": "separate",
+    "target": "bbq_sauce_1",
+    "step_count": 300,
+    "success": false,
+    "same_outcome_and_length": true,
+    "nearest_target_cm": 31.7,
+    "first_target_touch": null,
+    "contact_steps": {},
+    "two_pad_grasp_steps": {},
+    "max_lift_cm": {
+      "bbq_sauce_1": 0.0,
+      "basket_1": 0.0,
+      "chocolate_pudding_1": 0.0,
+      "ketchup_1": 0.0,
+      "salad_dressing_1": 0.0,
+      "alphabet_soup_1": 0.0,
+      "cream_cheese_1": 0.0
+    },
+    "closest_objects_cm": [
+      [
+        21.0,
+        "ketchup_1"
+      ],
+      [
+        28.8,
+        "cream_cheese_1"
+      ],
+      [
+        31.7,
+        "bbq_sauce_1"
+      ]
+    ],
+    "target_to_goal_start_end_cm": [
+      36.3,
+      36.3
+    ]
+  }
+]

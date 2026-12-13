@@ -1,0 +1,26 @@
+{
+  "model": "lerobot/smolvla_base",
+  "episode": 0,
+  "row": 0,
+  "loop_blocks": [
+    7,
+    8
+  ],
+  "dca_blocks": [
+    0,
+    15
+  ],
+  "native_action_shape": [
+    1,
+    8,
+    6
+  ],
+  "closed_action_max_difference": 0.0,
+  "closed_training_loss_difference": 0.0,
+  "open_action_max_difference": 0.7959815263748169,
+  "native_cache": true,
+  "depth_query_gradient_norm": 0.03285568207502365,
+  "lora_gradient_norm": 0.015537794679403305,
+  "residual_action_head_gradient_norm": 0.20331275463104248,
+  "replacement_head_same_shape": true
+}
