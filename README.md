@@ -79,10 +79,10 @@ Consider **one head of one decoder layer**. Each token has a normalized hidden v
 
 ![Each QKV projection adds the frozen output to a rank-8 update when LoRA is enabled](docs/assets/projection.svg)
 
-Each projection $F$ has its own weights. With $F\in\{Q,K,V\}$, the actual [LoRA layer](vla_rei0.py) computes
+The projections $Q,K,V$ each have their own weights. For a projection $F$, the [LoRA layer](vla_rei0.py) computes
 
 $$
-f_F(x) = W_F x + b_F + \lambda\,\frac{\alpha}{r}\left[B_F(A_F x+b_{A,F})+b_{B,F}\right].
+f_F(x) = W_F x + b_F + \lambda\frac{\alpha}{r}\left[B_F(A_F x+b_{A,F})+b_{B,F}\right].
 $$
 
 The base weights are frozen. The LoRA matrices have inner dimension $r=8$ and $\alpha=8$ here. The switch $\lambda=1$ for the action prefix and every suffix evaluation. For text, $\lambda=0$ by default. Bias terms are zero where the base layer has no bias.

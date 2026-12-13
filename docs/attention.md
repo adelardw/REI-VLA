@@ -145,7 +145,7 @@ After the final normalization let $h_Z$ be the last $H$ hidden states. The learn
 
 ![Three decoder passes with a growing cache and the native language head](assets/language.svg)
 
-`generate_text` calls the full model's native `generate` with its own image and language inputs. The first pass computes $C$. At $j=0$ the last position of $C$ predicts $y_1$. For $j>0$, the newly supplied $y_j$ adds one key and one value per layer to the text cache. With $T_j=[C;y_1;\ldots;y_j]$,
+`generate_text` calls the full model's native `generate` with its own image and language inputs. The first pass computes $C$. At $j=0$ the last position of $C$ predicts $y_1$. For $j\ge 1$, the newly supplied $y_j$ adds one key and one value per layer to the text cache. With $T_j=[C;y_1;\ldots;y_j]$,
 
 $$
 K_{T_j}=[K_C;K_{y_1};\ldots;K_{y_j}],\qquad V_{T_j}=[V_C;V_{y_1};\ldots;V_{y_j}].
@@ -171,25 +171,23 @@ The example uses greedy decoding. Explicit generation settings may further const
 
 ![Block masks for continuous actions and autoregressive text](assets/attention.svg)
 
-Let $b_P$ be a row of $p$ additive values, zero on valid input and $-\infty$ on padding. Let $B_n$ mean $n$ copies of this row. The actual suffix mask groups columns as **prefix, state, actions**. The first $k$ query rows belong to state and the next $H$ to actions.
+Each row identifies a query and each column a group of keys. A zero leaves a score unchanged. A blocked score receives $-\infty$ in the equations. In code, `attention_mask` uses the lowest finite value of the attention dtype.
 
-$$
-M_U=\begin{bmatrix}
- B_k & 0_{k\times k} & -\infty_{k\times H}\\
- B_H & 0_{H\times k} & 0_{H\times H}
-\end{bmatrix}.
-$$
+**Action mask** $M_U$. Let $B_n$ be $n$ copies of the prefix padding row, zero on valid input and $-\infty$ on padding. The first $k$ rows update state and the next $H$ rows update actions.
 
-Each block contains the indicated constant. `attention_mask` uses the lowest finite value of the attention dtype for a blocked entry. State cannot see any action. Actions can read one another in both directions because the whole input chunk is noisy. The prefix was computed separately and cannot read either suffix block.
+| Query ↓ / key → | Image + instruction | State | Noisy actions |
+|:--|:--|:--|:--|
+| State | $B_k$ | $0_{k\times k}$ | $-\infty_{k\times H}$ |
+| Noisy actions | $B_H$ | $0_{H\times k}$ | $0_{H\times H}$ |
 
-For text, let $L$ be the causal answer mask, with $L_{ij}=0$ for $j\le i$ and $-\infty$ for $j>i$. Let $B^{C}_j$ be the equivalent padding mask for $C$. The full sequence can be viewed as
+State cannot see any action. Actions can read one another in both directions because the whole input chunk is noisy. The prefix was computed separately and cannot read either suffix block.
 
-$$
-M_{\mathrm{text}}=\begin{bmatrix}
- M_C & -\infty_{c\times j}\\
- B^{C}_j & L_{j\times j}
-\end{bmatrix}.
-$$
+**Text mask** $M_{\mathrm{text}}$. For a history of $j$ answer tokens, let $B^C_j$ repeat the padding row for $C$. In the answer block $L$, query $i$ sees key $u$ when $u\le i$. Entries above the diagonal are blocked.
+
+| Query ↓ / key → | Image + question | Answer |
+|:--|:--|:--|
+| Image + question | $M_C$ | $-\infty_{c\times j}$ |
+| Answer | $B^C_j$ | $L_{j\times j}$ |
 
 $M_C$ is the native multimodal prefix mask. In our inference checks it is causal on SmolVLM2 and Qwen3-VL. PaliGemma input positions can read all valid input positions. Generated answer rows are causal in all three. With a KV cache, future text keys have not yet been created. The decoder only needs the current row after prefill. The token $y_i$ is allowed to see itself because its hidden state predicts $y_{i+1}$.
 
@@ -216,7 +214,7 @@ The three implementations produced the same per-head shapes with eight input slo
 The [historical baseline](../projected_ae.py) learns one context map shared across the decoder layers. At each position it concatenates each KV head's cached key and value, flattens the heads and projects the result into eight expert heads. The stored key $k_{j,h}$ already includes RoPE.
 
 $$
-[\tilde k_j,\tilde v_j] = W_{\mathrm{ctx}}\,\mathrm{vec}_{h}([k_{j,h},v_{j,h}])+b_{\mathrm{ctx}}.
+[\tilde k_j,\tilde v_j] = W_{\mathrm{ctx}}\mathrm{vec}_{h}([k_{j,h},v_{j,h}])+b_{\mathrm{ctx}}.
 $$
 
 The expert uses learned positions on the suffix. This is a legitimate learned representation. The projection can mix values, frequencies and heads. Even a key-only map $C_K$ would need $C_K R_j=R'_j C_K$ to preserve a specified rotation exactly. The baseline does not impose that constraint. No rollout here isolates the effect of this projection.
