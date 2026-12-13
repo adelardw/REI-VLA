@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Results](results.md) · [Policy implementation](../vla_rei0.py) · [Equation checks](../tests/check_attention.py)
 
-![Two calls to the same VLM with separate caches and output heads](assets/rei.svg)
+[Action passes](#action-generation) · [Text passes](#text-generation) · [Inside the block](#a-complete-decoder-block) · [Mask matrices](#how-the-masks-are-built)
 
 ## Symbols and dimensions
 
@@ -24,6 +24,8 @@ The example uses a batch of $B$ observations, one robot state and a horizon of e
 The image passes through the backbone's native vision encoder and multimodal projector. The VLM handles placement of image features and language embeddings. The prefix length $p$ includes any padding. The language input can use a different template and length $c$.
 
 ## What changes in Q, K and V?
+
+![Frozen projection and an additive low-rank update](assets/projection.svg)
 
 The decoder first applies its usual input normalization. For a normalized hidden vector $x_i$ at position $i$, projection $F$ denotes one of $Q,K,V$. The base projection and the learned change in `LoRAE.forward` are
 
@@ -56,7 +58,50 @@ $$
 
 The scale $\gamma=1/\sqrt d$ uses the **per-head** width. If the dot products are $[16,8,24]$ and $d=64$, the scaled logits are $[2,1,3]$. Blocking the last position adds $[0,0,-\infty]$. The resulting weights are about $[0.731,0.269,0]$, so the largest raw score contributes nothing in this example.
 
+## A complete decoder block
+
+![Layer normalization, Q/K/V projections, cache lookup, masked attention, residual paths and the original gated feed-forward network](assets/block.svg)
+
+Let $X^\ell$ be the hidden states of just the new positions entering layer $\ell$. On prefill this is the whole prefix. On an action update it is the state followed by the current noisy actions. On a cached text step it is one token. The projection input is $x=\mathrm{RMSNorm}_1(X^\ell)$. For clarity the equations below omit batch indices.
+
+### A layer reads exactly one cache entry
+
+For each layer, build K and V by stacking the previous keys and values with the freshly projected ones. Q covers only the new positions. Prefix keys already contain their positional rotations.
+
+| Pass | Queries | Previously stored K/V | New K/V | Keep after the pass |
+|:--|:--|:--|:--|:--|
+| Action prefill | $P$ | Empty | $P$ | $P$ |
+| Euler step $n$ | $U_n$ | $P$ | $U_n$ | $P$ |
+| Text prefill | $C$ | Empty | $C$ | $C$ |
+| Predict $y_{j+1}$ for $j\ge1$ | $y_j$ | $C,y_1,\ldots,y_{j-1}$ | $y_j$ | $C,y_1,\ldots,y_j$ |
+
+The entries here denote token positions. The cache stores projected tensors for those positions, separately at each layer. It never contains queries. Two neighboring layers have distinct projections and distinct cache entries.
+
+### From per-head attention to a new hidden state
+
+Let $Y^a$ be the weighted sum of values at every current position in head $a$. The feature width after head concatenation is $h_q d$. The output projection restores width $D$. The first residual adds the **unnormalized input** to that projection.
+
+$$
+O^\ell=\mathrm{OutProj}^\ell([Y^1,\ldots,Y^{h_q}]),\qquad G^\ell=X^\ell+O^\ell.
+$$
+
+The second RMSNorm is applied to $G^\ell$ before the original gated MLP. The gate and up projections widen the feature axis, $\phi$ applies the configured activation, and $\odot$ is an elementwise product. The down projection restores decoder width. The second residual adds this result to $G^\ell$.
+
+$$
+R^\ell=\mathrm{RMSNorm}_2^\ell(G^\ell),\quad F^\ell=\phi(\mathrm{Gate}^\ell(R^\ell))\odot\mathrm{Up}^\ell(R^\ell).
+$$
+
+$$
+X^{\ell+1}=G^\ell+\mathrm{Down}^\ell(F^\ell).
+$$
+
+Attention mixes positions. The FFN processes each position independently. During the prefix pass these updated states feed the next layer, which creates its own K/V. During a suffix pass only the new hidden states continue through the decoder. Native model-specific operations stay active, including Gemma input scaling and Qwen3-VL's extra visual features at selected image-input layers.
+
+After all $L$ blocks, apply the backbone's final decoder norm. The next sections show how each path uses that output.
+
 ## Action generation
+
+![One image pass supplies each decoder layer with a cached prefix for every Euler step](assets/rei.svg)
 
 ### Build the prefix once
 
@@ -75,7 +120,7 @@ The time vector $e(t)$ has alternating sine and cosine components of $2\pi t/p_i
 ### Attend to the matching prefix layer
 
 $$
-Y_U^\ell=\operatorname{softmax}\left(
+Y_U^\ell=\mathrm{softmax}\left(
 \frac{Q_U^\ell[K_P^\ell;K_U^\ell]^\top}{\sqrt d}+M_U
 \right)[V_P^\ell;V_U^\ell].
 $$
@@ -94,16 +139,11 @@ For a single rotary plane at aligned positions, $(R_i q)^\top R_j k=q^\top R_{j-
 
 ### From attention to actions
 
-Let $X^\ell$ be the incoming hidden states. The backbone combines head outputs, applies its output projection and keeps its residual and feed-forward paths. Schematically, for a pre-normalized decoder block,
-
-$$
-G^\ell=X^\ell+W_O^\ell\operatorname{ConcatHeads}(Y^\ell),\qquad
-X^{\ell+1}=G^\ell+\operatorname{FFN}^\ell(\operatorname{Norm}^\ell(G^\ell)).
-$$
-
-This notation omits optional biases and backbone-specific operations, which stay inside the VLM. After the final normalization let $h_Z$ be the last $H$ hidden states. The learned velocity head returns $v_n=h_Z W_v^\top+b_v$ at $t_n=n/N$. Here $W_v$ belongs to the velocity head, distinct from the attention value matrix $W_V$. See [Flow matching](#flow-matching) for the Euler loop and training target.
+After the final normalization let $h_Z$ be the last $H$ hidden states. The learned velocity head returns $v_n=h_Z W_v^\top+b_v$ at $t_n=n/N$. Here $W_v$ belongs to the velocity head, distinct from the attention value matrix $W_V$. See [Flow matching](#flow-matching) for the Euler loop and training target.
 
 ## Text generation
+
+![Three decoder passes with a growing cache and the native language head](assets/language.svg)
 
 `generate_text` calls the full model's native `generate` with its own image and language inputs. The first pass computes $C$. At $j=0$ the last position of $C$ predicts $y_1$. For $j>0$, the newly supplied $y_j$ adds one key and one value per layer to the text cache. With $T_j=[C;y_1;\ldots;y_j]$,
 
@@ -114,7 +154,7 @@ $$
 Let $Q_{\mathrm{last}}$ be a single $1\times d$ query row. Only the last output position is needed for next-token prediction.
 
 $$
-Y_{\mathrm{last}}^\ell=\operatorname{softmax}\left(
+Y_{\mathrm{last}}^\ell=\mathrm{softmax}\left(
 \frac{Q_{\mathrm{last}}^\ell(K_{T_j}^\ell)^\top}{\sqrt d}+m_{\mathrm{last}}
 \right)V_{T_j}^\ell.
 $$
@@ -122,7 +162,7 @@ $$
 For that row, one head computes $1\times(c+j)$ scores. After the full decoder and final normalization, the original language head produces vocabulary logits from $h_{\mathrm{last}}$.
 
 $$
-p(y_{j+1}\mid C,y_{1:j})=\operatorname{softmax}_{\mathrm{vocab}}\left(\operatorname{LMHead}(h_{\mathrm{last}})\right).
+p(y_{j+1}\mid C,y_{1:j})=\mathrm{softmax}_{\mathrm{vocab}}\left(\mathrm{LMHead}(h_{\mathrm{last}})\right).
 $$
 
 The example uses greedy decoding. Explicit generation settings may further constrain or sample from the logits. The wrapper returns only new token IDs. It disables action LoRA throughout prefill and decoding by default and restores the previous flags afterward. With different projection weights the text cache cannot be assumed equal to the action cache, even when the image and wording match.
@@ -157,14 +197,15 @@ $M_C$ is the native multimodal prefix mask. In our inference checks it is causal
 
 [Run the independent calculation](../tests/check_attention.py) with `python -m tests.check_attention`. The test reconstructs projections, rotary coordinates, K/V concatenation, visible rows, softmax and the output projection. It uses the backbone's own normalization and rotary angles. It checks every valid query row against the corresponding decoder layer with nonzero adapter weights, including left padding and two different cache lifetimes.
 
-| Tiny CPU configuration | Action max absolute error | Text max absolute error |
-|:--|--:|--:|
-| SmolVLM2 | 2.24e−8 | 7.45e−9 |
-| Qwen3-VL | 2.98e−8 | 1.30e−8 |
-| PaliGemma | 1.86e−8 | 1.12e−8 |
+After verifying attention, the test recomputes both residual additions and the gated MLP. It checks which output head ran and records the number of query and key positions in the first layer. These are maximum absolute errors over valid positions in four layers, measured in float32.
 
-These are floating-point agreement checks across four layers, a prefill and two subsequent calls. They measure implementation consistency. They do not measure planning or rollout success.
+| Tiny CPU configuration | Actions · attention | Actions · full block | Text · attention | Text · full block |
+|:--|--:|--:|--:|--:|
+| SmolVLM2 | 2.24e−8 | 1.19e−7 | 7.45e−9 | 2.98e−8 |
+| Qwen3-VL | 2.98e−8 | 1.19e−7 | 1.30e−8 | 1.49e−8 |
+| PaliGemma | 1.86e−8 | 9.54e−7 | 1.12e−8 | 2.98e−8 |
 
+The three implementations produced the same per-head shapes with eight input slots, including padding. Two Euler steps gave 8 × 8 → 9 × 17 → 9 × 17. Three generated text tokens gave 8 × 8 → 1 × 9 → 1 × 10. The action call ran the velocity head twice. The language call ran the LM head three times. These checks measure numerical agreement. Rollout performance is reported separately.
 
 ## Three ways to use the cache
 
@@ -175,7 +216,7 @@ These are floating-point agreement checks across four layers, a prefill and two 
 The [historical baseline](../projected_ae.py) learns one context map shared across the decoder layers. At each position it concatenates each KV head's cached key and value, flattens the heads and projects the result into eight expert heads. The stored key $k_{j,h}$ already includes RoPE.
 
 $$
-[\tilde k_j,\tilde v_j] = W_{\mathrm{ctx}}\,\operatorname{vec}_{h}([k_{j,h},v_{j,h}])+b_{\mathrm{ctx}}.
+[\tilde k_j,\tilde v_j] = W_{\mathrm{ctx}}\,\mathrm{vec}_{h}([k_{j,h},v_{j,h}])+b_{\mathrm{ctx}}.
 $$
 
 The expert uses learned positions on the suffix. This is a legitimate learned representation. The projection can mix values, frequencies and heads. Even a key-only map $C_K$ would need $C_K R_j=R'_j C_K$ to preserve a specified rotation exactly. The baseline does not impose that constraint. No rollout here isolates the effect of this projection.

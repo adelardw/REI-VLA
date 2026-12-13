@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 252" width="800" height="252" role="img" aria-labelledby="title desc">
+<title id="title">The rank-8 update inside each projection</title>
+<desc id="desc">The base branch produces Wx plus bias. The adapter passes the same input through A then B and rescales it. Both branches are added before head splitting.</desc>
+<style>
+svg { --bg:#ffffff; --ink:#18232e; --muted:#586878; --line:#d7dfe7; --edge:#708294; --panel:#f8fafc;
+       --blue:#285da8; --blueBg:#edf4ff; --blueLine:#86ace0;
+       --green:#087761; --greenBg:#e8f7f1; --greenLine:#76bdab;
+       --orange:#994d10; --orangeBg:#fff3e6; --orangeLine:#ecac6c; }
+@media (prefers-color-scheme:dark) {
+ svg { --bg:#0d1117; --ink:#f0f4f8; --muted:#a5b4c3; --line:#334052; --edge:#8998ae; --panel:#151c26;
+        --blue:#9fc9ff; --blueBg:#162b48; --blueLine:#486d9a;
+        --green:#74dec0; --greenBg:#0d302c; --greenLine:#347c70;
+        --orange:#ffbd82; --orangeBg:#37271d; --orangeLine:#915d37; }
+}
+text { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
+.mono { font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; }
+</style>
+<rect x="0" y="0" width="800" height="252" rx="0" fill="var(--bg)" stroke="var(--bg)" stroke-width="1.25"/>
+<text x="22" y="33" text-anchor="start" font-size="20" fill="var(--ink)" font-weight="610" class="label">Inside one Q, K or V projection</text>
+<text x="778" y="33" text-anchor="end" font-size="15" fill="var(--muted)" font-weight="450" class="label">Separate weights for each projection</text>
+<rect x="17" y="103" width="114" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="74.0" y="131.0" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Input x</text>
+<text x="74.0" y="154.0" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">Normalized</text>
+<polyline points="132,135 158,135" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="158,135 158,88 263,88" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="255.0,92.5 263,88 255.0,83.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="264" y="59" width="256" height="58" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="392.0" y="84.0" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Frozen linear layer</text>
+<text x="392.0" y="107.0" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">W x + b</text>
+<polyline points="521,88 623,88 623,114" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="627.5,106.0 623,114 618.5,106.0" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="158,135 158,182 193,182" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="185.0,186.5 193,182 185.0,177.5" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="194" y="152" width="112" height="60" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
+<text x="250.0" y="178.0" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">A</text>
+<text x="250.0" y="201.0" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">D → 8</text>
+<polyline points="307,182 339,182" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="331.0,186.5 339,182 331.0,177.5" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="340" y="152" width="112" height="60" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
+<text x="396.0" y="178.0" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">B</text>
+<text x="396.0" y="201.0" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">8 → output</text>
+<polyline points="453,182 485,182" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="477.0,186.5 485,182 477.0,177.5" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="486" y="152" width="95" height="60" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
+<text x="533.5" y="178.0" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Scale</text>
+<text x="533.5" y="201.0" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">α / r</text>
+<polyline points="582,182 623,182 623,156" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="618.5,164.0 623,156 627.5,164.0" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="603" y="115" width="40" height="40" rx="20" fill="var(--bg)" stroke="var(--edge)" stroke-width="1.25"/>
+<text x="623" y="143" text-anchor="middle" font-size="24" fill="var(--ink)" font-weight="500" class="label">+</text>
+<polyline points="644,135 675,135" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="667.0,139.5 675,135 667.0,130.5" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="676" y="103" width="107" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="729.5" y="141.0" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Output</text>
+<text x="386" y="237" text-anchor="middle" font-size="15" fill="var(--green)" font-weight="500" class="label">Rank-8 update for the action pass · switched off for text by default</text>
+</svg>

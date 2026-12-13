@@ -1,4 +1,4 @@
-"""Recompute both attention equations against real decoder calls on tiny CPU models."""
+"""Check both forward paths, including attention, residuals and the gated FFN."""
 import torch
 from tests.check_models import tiny
 from vla_rei0 import VLARei0, LoRAE
@@ -15,6 +15,10 @@ def check(kind, actions):
 
     prefix = {}
     errors = []
+    block_errors = []
+    attention_outputs = {}
+    shapes = []
+    velocities, logits = [], []
 
     def compare(attn, args, kwargs, output):
         x = kwargs['hidden_states']
@@ -61,6 +65,9 @@ def check(kind, actions):
         scores = q @ k.transpose(-2, -1) / attn.head_dim ** 0.5
         weights = scores.masked_fill(~allowed, -torch.inf).softmax(dim=-1)
         y = attn.o_proj((weights @ v).transpose(1, 2).flatten(2))
+        if i == 0:
+            shapes.append((T, k.shape[2]))
+        attention_outputs[i] = x, y, prefill
         # No loss or prediction uses the output of a padded query.
         if prefill:
             valid = inputs['attention_mask'].bool()
@@ -70,16 +77,40 @@ def check(kind, actions):
         torch.testing.assert_close(y, actual, rtol=1e-5, atol=2e-6)
         errors.append((actual-y).abs().max().item())
 
+    def check_block(layer, args, kwargs, output):
+        x = args[0] if args else kwargs['hidden_states']
+        normalized, attention, prefill = attention_outputs.pop(layer.self_attn.layer_idx)
+        torch.testing.assert_close(layer.input_layernorm(x), normalized)
+        valid = inputs['attention_mask'].bool() if prefill else slice(None)
+        residual = x[valid] + attention[valid]
+        u = layer.post_attention_layernorm(residual)
+        mlp = layer.mlp
+        gated = mlp.act_fn(mlp.gate_proj(u)) * mlp.up_proj(u)
+        expected = residual + mlp.down_proj(gated)
+        actual = output[0] if isinstance(output, tuple) else output
+        torch.testing.assert_close(expected, actual[valid], rtol=1e-5, atol=2e-6)
+        block_errors.append((actual[valid] - expected).abs().max().item())
+
     handles = [layer.self_attn.register_forward_hook(compare, with_kwargs=True)
                for layer in policy.decoder.layers]
+    handles += [layer.register_forward_hook(check_block, with_kwargs=True)
+                for layer in policy.decoder.layers]
+    handles.append(policy.vel_head.register_forward_hook(lambda m, x, y: velocities.append(y.shape)))
+    handles.append(vlm.lm_head.register_forward_hook(lambda m, x, y: logits.append(y.shape)))
     try:
+        p = inputs['input_ids'].shape[1]
         if actions:
             policy.sample(torch.randn(2, 8), inputs, H=8, steps=2)
+            assert shapes == [(p, p), (9, p+9), (9, p+9)]
+            assert not logits and velocities == [(2, 8, 7)] * 2
         else:
             policy.generate_text(inputs, do_sample=False, min_new_tokens=3,
                                  max_new_tokens=3, pad_token_id=0)
-        assert len(errors) == 3 * len(handles)
-        print(kind, 'actions' if actions else 'text', 'max absolute error', max(errors))
+            assert shapes == [(p, p), (1, p+1), (1, p+2)]
+            assert not velocities and len(logits) == 3 and all(s[-1] == 128 for s in logits)
+        assert len(errors) == len(block_errors) == 3 * len(policy.decoder.layers)
+        print(kind, 'actions' if actions else 'text', shapes,
+              'attention error', max(errors), 'block error', max(block_errors))
     finally:
         for handle in handles:
             handle.remove()

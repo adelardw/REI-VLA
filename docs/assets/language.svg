@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 487" width="800" height="487" role="img" aria-labelledby="title desc">
+<title id="title">Three text forward passes</title>
+<desc id="desc">The first answer token comes from the input pass. Each later pass adds one new token to the text cache. All passes apply the same decoder blocks and native language head.</desc>
+<style>
+svg { --bg:#ffffff; --ink:#18232e; --muted:#586878; --line:#d7dfe7; --edge:#708294; --panel:#f8fafc;
+       --blue:#285da8; --blueBg:#edf4ff; --blueLine:#86ace0;
+       --green:#087761; --greenBg:#e8f7f1; --greenLine:#76bdab;
+       --orange:#994d10; --orangeBg:#fff3e6; --orangeLine:#ecac6c; }
+@media (prefers-color-scheme:dark) {
+ svg { --bg:#0d1117; --ink:#f0f4f8; --muted:#a5b4c3; --line:#334052; --edge:#8998ae; --panel:#151c26;
+        --blue:#9fc9ff; --blueBg:#162b48; --blueLine:#486d9a;
+        --green:#74dec0; --greenBg:#0d302c; --greenLine:#347c70;
+        --orange:#ffbd82; --orangeBg:#37271d; --orangeLine:#915d37; }
+}
+text { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
+.mono { font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; }
+</style>
+<rect x="0" y="0" width="800" height="487" rx="0" fill="var(--bg)" stroke="var(--bg)" stroke-width="1.25"/>
+<text x="24" y="36" text-anchor="start" font-size="21" fill="var(--ink)" font-weight="650" class="label">Three generated tokens</text>
+<text x="776" y="36" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="450" class="label">Original VLM weights · LoRA off</text>
+<polyline points="24,56 776,56" stroke="var(--line)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="152" y="90" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="550" class="label">New input</text>
+<text x="416" y="90" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="550" class="label">At each decoder layer</text>
+<text x="676" y="90" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="550" class="label">Language head</text>
+<rect x="12" y="132" width="30" height="30" rx="15" fill="var(--panel)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="27" y="153" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="650" class="label">1</text>
+<rect x="53" y="110" width="198" height="75" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="152.0" y="143.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Image + question</text>
+<text x="152.0" y="166.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">c input tokens</text>
+<polyline points="252,148 299,148" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="291.0,152.5 299,148 291.0,143.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="300" y="110" width="232" height="75" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="416.0" y="143.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Build text cache</text>
+<text x="416.0" y="166.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">c queries × c keys</text>
+<polyline points="533,148 577,148" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="569.0,152.5 577,148 569.0,143.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="578" y="110" width="197" height="75" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
+<text x="676.5" y="143.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">First token</text>
+<text x="676.5" y="166.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">From the last state</text>
+<polyline points="416,186 416,226" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="420.5,218.0 416,226 411.5,218.0" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="436" y="212" text-anchor="start" font-size="15" fill="var(--blue)" font-weight="500" class="label">K/V history</text>
+<rect x="12" y="249" width="30" height="30" rx="15" fill="var(--panel)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="27" y="270" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="650" class="label">2</text>
+<rect x="53" y="227" width="198" height="75" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="152.0" y="260.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">First token</text>
+<text x="152.0" y="283.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">1 new position</text>
+<polyline points="252,265 299,265" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="291.0,269.5 299,265 291.0,260.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="300" y="227" width="232" height="75" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="416.0" y="260.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Append new K and V</text>
+<text x="416.0" y="283.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">1 query × (c + 1) keys</text>
+<polyline points="533,265 577,265" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="569.0,269.5 577,265 569.0,260.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="578" y="227" width="197" height="75" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
+<text x="676.5" y="260.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Second token</text>
+<text x="676.5" y="283.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">From the last state</text>
+<polyline points="416,303 416,343" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="420.5,335.0 416,343 411.5,335.0" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="436" y="329" text-anchor="start" font-size="15" fill="var(--blue)" font-weight="500" class="label">K/V history</text>
+<rect x="12" y="366" width="30" height="30" rx="15" fill="var(--panel)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="27" y="387" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="650" class="label">3</text>
+<rect x="53" y="344" width="198" height="75" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="152.0" y="377.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Second token</text>
+<text x="152.0" y="400.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">1 new position</text>
+<polyline points="252,382 299,382" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="291.0,386.5 299,382 291.0,377.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="300" y="344" width="232" height="75" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="416.0" y="377.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Append new K and V</text>
+<text x="416.0" y="400.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">1 query × (c + 2) keys</text>
+<polyline points="533,382 577,382" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="569.0,386.5 577,382 569.0,377.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="578" y="344" width="197" height="75" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
+<text x="676.5" y="377.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Third token</text>
+<text x="676.5" y="400.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">From the last state</text>
+<text x="400" y="460" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="450" class="label">Stop at EOS or the token limit. Otherwise feed the new token back into the decoder.</text>
+</svg>

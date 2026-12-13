@@ -2,7 +2,7 @@
 
 **One decoder for language and continuous actions.** REI-VLA adapts the vision-language model you already have. A robot state and a noisy action chunk become extra tokens. The VLM's own decoder turns them into a velocity field. Its original language head stays available for questions and short plans.
 
-[Demo](#demo) · [Action and text attention](#how-one-decoder-produces-actions-and-text) · [Equations](docs/attention.md) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Failure replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
+[Demo](#demo) · [Forward pass](#a-forward-pass-through-rei-vla) · [Equations](docs/attention.md) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Failure replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
 
 ```python
 policy = VLARei0(vlm, dict(r=8, alpha=8))
@@ -33,13 +33,41 @@ Two **selected successful rollouts** from the LangGap object-control test, repla
 
 The cabinet episode was the **only success in 25 starts** for this policy on that task. Both replays reached the simulator goal at the same step as the original test. We rendered both cameras from the recorded simulator states at 20 Hz and held each final frame for 0.8 seconds. These are the same two starts already counted in the results.
 
-## How one decoder produces actions and text
+## A forward pass through REI-VLA
 
-`sample()` receives a camera image, a task instruction and the robot state. It initializes a chunk of Gaussian noise internally. It never needs a generated plan or a special action token in the instruction. `generate_text()` is a separate call to the same VLM, with a fresh cache and its original vocabulary head.
+One **decoder pass** sends a batch of new positions through all $L$ transformer layers. The wrapper calls the same decoder with different inputs, masks and output heads. The two Python calls above run sequentially. They share model weights and build separate caches.
 
-![The action call caches image and instruction K/V with LoRA, then runs the state and noisy actions through the same decoder. The language call builds a separate history and generates one token at a time.](docs/assets/rei.svg)
+| Call | First pass | Later passes | Head |
+|:--|:--|:--|:--|
+| `sample(..., steps=N)` | Encode image + instruction, save K/V | $N$ passes over state + noisy actions | Velocity for all 8 actions |
+| `generate_text(..., use_lora=False)` | Encode image + question, predict token 1 | One new token per pass with cached history | Vocabulary logits |
 
-### Queries, keys and values
+### Actions · one prefix pass and N updates
+
+![One shared decoder. Pass 1 stores layer-wise prefix keys and values. The suffix uses one state and eight action tokens. Each layer reads its own prefix K/V.](docs/assets/rei.svg)
+
+1. **Read the scene once.** `prefix()` calls the multimodal VLM with QKV LoRA enabled. The vision encoder and text embeddings form prefix $P$. Every decoder layer saves its own keys and values for $P$. The language head is idle.
+2. **Form nine new positions.** The state MLP projects one robot state. The action MLP projects eight noisy actions. Add the time embedding only to the actions. Stack the state first, then the eight action tokens.
+3. **Run the decoder on those nine positions.** In layer $\ell$, their queries read the saved prefix K/V from layer $\ell$ and the nine current K/V. Only the nine updated hidden states go to layer $\ell+1$. The original FFN processes them too.
+4. **Update the chunk.** After the final norm, `vel_head` reads the eight action positions. One Euler step updates all eight actions together. The next step discards the previous suffix K/V and starts from the same prefix cache.
+
+For `H=8, steps=1` this costs **one multimodal pass and one nine-position decoder pass**. The first call does not produce text. A generated plan is never inserted into `sample()` automatically.
+
+### Text · one token at a time
+
+![Three native text passes. The first reads the image and question. Each later pass accepts just the previous token and extends the cache.](docs/assets/language.svg)
+
+`generate_text()` turns off action LoRA **before** the multimodal pass by default. The last hidden state of the input predicts the first answer token. To get the second token, the decoder processes only the first token with the cached input. The image is encoded once for this call. No robot state, action noise, time vector or velocity head enters language generation.
+
+For ordinary cached greedy decoding, three output tokens take three decoder passes. Asking for an action chunk with one Euler step **and** three text tokens takes five decoder passes in this implementation. Two include vision encoding.
+
+### Inside the transformer block
+
+![A pre-normalized transformer block with three projections, rotary query and key positions, masked attention, output projection, two residual connections and the native FFN.](docs/assets/block.svg)
+
+The block is the same in all passes. What changes is the set of current tokens, which saved K/V are available, the attention mask and whether LoRA is enabled.
+
+#### Queries, keys and values
 
 Consider **one head of one decoder layer**. Each token has a normalized hidden vector $x_i$ of width $D$. The layer projects it into three vectors of width $d$ per head.
 
@@ -48,6 +76,8 @@ Consider **one head of one decoder layer**. Each token has a normalized hidden v
 | $Q$ · queries | One query per token being updated | Which context is relevant to this action? |
 | $K$ · keys | One key per visible or masked position | How well does each position match the query? |
 | $V$ · values | One value per key | What information does that position contribute? |
+
+![Each QKV projection adds the frozen output to a rank-8 update when LoRA is enabled](docs/assets/projection.svg)
 
 Each projection $F$ has its own weights. With $F\in\{Q,K,V\}$, the actual [LoRA layer](vla_rei0.py) computes
 
@@ -66,12 +96,26 @@ $$
 For query $i$, attention scores each key $j$ and forms a weighted average of its values.
 
 $$
-w_{ij}=\operatorname{softmax}_j\left(\frac{q_i^\top k_j}{\sqrt d}+M_{ij}\right),\qquad o_i=\sum_j w_{ij} v_j.
+w_{ij}=\mathrm{softmax}_j\left(\frac{q_i^\top k_j}{\sqrt d}+M_{ij}\right),\qquad o_i=\sum_j w_{ij} v_j.
 $$
 
 The scale sometimes written $\gamma$ is **$1/\sqrt d$**, with $d$ the width of one head. For $d=64$ the dot product is divided by 8. This keeps the logits from growing with head width. The mask $M$ adds 0 for an allowed key and $-\infty$ for a blocked key. For example, two equal scores on allowed keys and one blocked score give weights $(0.5,0.5,0)$.
 
-### 1. Generating actions
+#### From attention to the next layer
+
+Concatenate the head outputs along the feature axis and apply the original output projection. With $X$ the input to this block, the two residual additions are
+
+$$
+G=X+\mathrm{OutProj}(\mathrm{ConcatHeads}(Y)),\quad R=\mathrm{RMSNorm}(G).
+$$
+
+$$
+X_{\mathrm{next}}=G+\mathrm{Down}\left(\phi(\mathrm{Gate}(R))\odot\mathrm{Up}(R)\right).
+$$
+
+Here $\phi$ is the backbone's activation and $\odot$ multiplies matching channels. The original gated FFN acts on each position separately. $X_{\mathrm{next}}$ goes into the next block. After the last block, a final norm feeds either the eight action states to the velocity head or the last language state to the LM head.
+
+### Action attention and flow integration
 
 The image and instruction form prefix $P$. `prefix()` runs the VLM once and stores each layer's $K_P,V_P$. Prefix keys have already been rotated. The state $s$ and noisy actions $z_t$ enter as **continuous embeddings**. The first suffix layer receives
 
@@ -82,32 +126,43 @@ $$
 The two encoders are separate MLPs. The same sinusoidal time embedding $e(t)$ is added to each action. With one state and eight actions, $U_t$ has nine tokens. Semicolons stack tokens in sequence order. At every layer the new queries read that layer's prefix and the current suffix together.
 
 $$
-Y_U=\operatorname{softmax}\left(\frac{Q_U[K_P;K_U]^\top}{\sqrt d}+M_U\right)[V_P;V_U].
+Y_U=\mathrm{softmax}\left(\frac{Q_U[K_P;K_U]^\top}{\sqrt d}+M_U\right)[V_P;V_U].
 $$
 
 If the prefix has $p$ slots, each head computes a $9\times(p+9)$ score matrix. The decoder applies its usual output projection, residuals and FFN. The velocity head reads only the **last eight** final hidden states $h_Z$. With $N$ Euler steps and $t_n=n/N$,
 
 $$
-z_0\sim\mathcal N(0,I),\qquad v_n=\operatorname{Linear}(h_Z),\qquad z_{n+1}=z_n+\frac{v_n}{N}.
+z_0\sim\mathcal N(0,I),\qquad v_n=\mathrm{Linear}(h_Z),\qquad z_{n+1}=z_n+\frac{v_n}{N}.
 $$
 
 The result $z_N$ is a normalized $8\times7$ action chunk in this example. Each iteration starts from the same prefix cache. Keys and values of the previous noisy chunk are discarded.
 
-### 2. Generating text
+### Text attention and the vocabulary head
 
 Let $C$ be the image and processor-formatted question. After $j$ answer tokens the visible history is $T_j=[C;y_1;\ldots;y_j]$. With `use_lora=False`, both the initial pass over $C$ and every decoding step use the original QKV projections. This call has its **own** $K,V$. Write $Q_{\mathrm{last}}$ for the final query row of shape $1\times d$.
 
 $$
-Y_{\mathrm{last}}=\operatorname{softmax}\left(\frac{Q_{\mathrm{last}} K_{T_j}^\top}{\sqrt d}+m_{\mathrm{last}}\right)V_{T_j}.
+Y_{\mathrm{last}}=\mathrm{softmax}\left(\frac{Q_{\mathrm{last}} K_{T_j}^\top}{\sqrt d}+m_{\mathrm{last}}\right)V_{T_j}.
 $$
 
 This is the last row of one head's attention. After the decoder's remaining operations, the vocabulary head converts the last final hidden state $h_{\mathrm{last}}$ into next-token probabilities.
 
 $$
-p(y_{j+1}\mid C,y_{1:j})=\operatorname{softmax}\bigl(\mathrm{LMHead}(h_{\mathrm{last}})\bigr).
+p(y_{j+1}\mid C,y_{1:j})=\mathrm{softmax}\left(\mathrm{LMHead}(h_{\mathrm{last}})\right).
 $$
 
 The first prediction comes from the last input position. Each new token extends the cache by one position. Attention softmax runs over **positions**. The final softmax runs over **vocabulary entries**. No state or noisy action tokens enter this call.
+
+### A measured example
+
+These are per-head score shapes from [the CPU test](tests/check_attention.py), with eight input slots, including padding. Each row of the table is a separate call. The dimensions are query count × key count.
+
+| Call | Decoder pass 1 | Decoder pass 2 | Decoder pass 3 |
+|:--|:--|:--|:--|
+| Two Euler steps | 8 × 8 · save prefix | 9 × 17 · update chunk | 9 × 17 · update again |
+| Three text tokens | 8 × 8 · predict first | 1 × 9 · predict second | 1 × 10 · predict third |
+
+The action cache returns to eight prefix slots before every update. The text cache grows by one slot when a generated token is fed back.
 
 ### Which tokens can read each other?
 
