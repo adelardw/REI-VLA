@@ -5,7 +5,15 @@
 [Architecture & equations](docs/attention.md) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
 
 ```python
-policy = VLARei0(vlm, lora_cfg=dict(r=8, alpha=8))
+policy = VLARei0(vlm, dict(r=8, alpha=8))
+
+actions = policy.sample(state, inputs, H=8, steps=1)
+
+tokens = policy.generate_text(
+    text_inputs,
+    max_new_tokens=48,
+    use_lora=False,
+)
 ```
 
 The wrapper adds **1.70M–3.48M trainable parameters** in the three eight-state configurations below. It needs action training or a compatible checkpoint before it can predict useful actions. This repository ships code and measurements. Weights and datasets are separate.
