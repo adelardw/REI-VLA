@@ -97,7 +97,7 @@ After all $L$ blocks, apply the backbone's final decoder norm. The next sections
 
 ## Action generation
 
-![Action generation. Prefill saves the image and instruction. Each Euler step updates one state and eight action positions with the same prefix K/V.](assets/rei.svg)
+![Action generation. QKV LoRA is on during image and instruction prefill and every Euler step. Each layer reads its own adapted prefix keys and values.](assets/rei.svg)
 
 The diagram labels the two arguments of [`predict_velocity()`](../vla_rei0.py#L100-L120). `inputs_embeds` supplies nine positions to the decoder. `past_key_values` supplies a different pair of prompt tensors to each layer. In the diagram, U denotes that layer’s normalized state and action rows. The first layer starts from encoded inputs. Later layers receive the previous layer’s updated rows, which already carry information from the prompt.
 
@@ -141,7 +141,7 @@ After the final normalization let $h_Z$ be the last $H$ hidden states. The learn
 
 ## Text generation
 
-![Text generation. Prefill predicts the first token. Each subsequent token supplies one query and extends the text cache by one position.](assets/language.svg)
+![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](assets/language.svg)
 
 `generate_text` calls the full model's native `generate` with its own image and language inputs. The first pass computes $C$. At $j=0$ the last position of $C$ predicts $y_1$. For $j\ge 1$, the newly supplied $y_j$ adds one key and one value per layer to the text cache. With $T_j=[C;y_1;\ldots;y_j]$,
 

@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1135" viewBox="0 0 1000 1135" role="img" aria-labelledby="title description">
 <title id="title">REI-VLA · Action generation</title>
-<desc id="description">One state and eight action queries read eight cached prefix positions and nine new positions. The state cannot read actions. The velocity head updates all eight actions together.</desc>
+<desc id="description">Prefill and every action decoding step use the same LoRA adapters on Q, K and V. One state and eight action queries read eight cached prefix positions and nine new positions. The state cannot read actions. The velocity head updates all eight actions together.</desc>
 <style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #191d20; font-size: 20px; font-weight: 500; text-anchor: middle; } .note { fill: #777b7e; font-size: 17px; font-weight: 400; }</style>
 <rect width="100%" height="100%" fill="white"/>
 <text x="26" y="38" style="font-size:26px;text-anchor:start;font-weight:600;">REI-VLA   /   Action generation</text>
-<text x="972" y="37" class="note" style="font-size:19px;text-anchor:end;">sample()   ·   LoRA on   ·   α = r = 8</text>
+<text x="972" y="37" class="note" style="font-size:19px;text-anchor:end;">sample()   ·   α = r = 8</text>
 <path d="M27 58 L973 58" stroke="#dededb" stroke-width="1.1" stroke-linejoin="round" fill="none"/>
 <text x="27" y="94" style="font-size:22px;text-anchor:start;font-weight:580;">1. Prefill</text>
 <text x="968" y="94" class="note" style="font-size:17px;text-anchor:end;">Example with 8 valid input positions</text>
@@ -15,14 +15,16 @@
 <path d="M242 151 L284 151" stroke="#f4873e" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
 <path d="M273 156 L284 151 L273 146" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="285" y="115" width="349" height="72" rx="7" fill="#fff5ed" stroke="#ffac7a" stroke-width="1.25"/>
-<text x="459.5" y="146.0" style="font-size:20px;">VLM decoder</text>
-<text x="459.5" y="172.0" class="note">Image + text → per-layer K and V</text>
+<text x="378" y="146" style="font-size:20px;">VLM decoder</text>
+<rect x="459" y="124" width="146" height="30" rx="15" fill="#e2f6e8" stroke="#77c397"/>
+<text x="532" y="145" style="fill:#11653c;font-weight:600;font-size:16px;">QKV LoRA ON</text>
+<text x="459.5" y="172.0" class="note">Cache LoRA-adapted keys and values</text>
 <path d="M635 151 L710 151" stroke="#356fe1" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
 <path d="M699 156 L710 151 L699 146" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="719" y="123" width="247" height="72" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
 <rect x="715" y="119" width="247" height="72" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
 <rect x="711" y="115" width="247" height="72" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
-<text x="834.5" y="146.0" style="font-size:20px;">Prefix K / V</text>
+<text x="834.5" y="146.0" style="font-size:20px;">Adapted prefix K / V</text>
 <text x="834.5" y="172.0" class="note">Fixed for all Euler steps</text>
 <text x="27" y="242" style="font-size:22px;text-anchor:start;font-weight:580;">2. Action decoding</text>
 <text x="968" y="242" class="note" style="font-size:17px;text-anchor:end;"></text>
@@ -44,7 +46,9 @@
 <path d="M410 440 L405 451 L400 440" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <g transform="translate(0 70)">
 <rect x="24" y="382" width="748" height="489" rx="9" fill="#fcfbf9" stroke="#abaeae" stroke-width="1.25"/>
-<text x="45" y="415" style="font-size:21px;text-anchor:start;font-weight:580;">VLM decoder block</text>
+<text x="45" y="415" style="font-size:21px;text-anchor:start;font-weight:580;">Same VLM decoder block</text>
+<rect x="319" y="393" width="146" height="30" rx="15" fill="#e2f6e8" stroke="#77c397"/>
+<text x="392" y="414" style="fill:#11653c;font-weight:600;font-size:16px;">QKV LoRA ON</text>
 <text x="750" y="415" class="note" style="font-size:18px;text-anchor:end;">× L layers</text>
 <rect x="51" y="434" width="694" height="171" rx="7" fill="#ffffff" stroke="#cdcecc" stroke-width="1.25"/>
 <text x="398" y="465" style="font-family:STIX Two Text, Cambria, Georgia, serif;font-size:22px;font-weight:400">U = RMSNorm([state; action₁; …; action₈])</text>

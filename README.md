@@ -37,7 +37,7 @@ The cabinet episode was the **only success in 25 starts** for this policy on tha
 
 REI-VLA uses the VLM’s own decoder for actions and text. Each diagram shows one of its **L** blocks and uses an example with eight input positions. The two calls build separate caches.
 
-In `sample()`, the decoder first processes the image and instruction (P). Each Euler step then processes the state (S) and noisy actions (A). The same QKV adapters are active in both passes. In `generate_text()`, the original language head uses a separate history with LoRA off by default.
+**Action prefill uses LoRA on Q, K and V.** The decoder applies those adapters to the image and instruction before it saves each layer’s keys and values. Every Euler step uses the same adapters on the state and noisy action tokens. By default, `generate_text()` disables LoRA before its own prefill and keeps it off through token decoding.
 
 ## A forward pass through REI-VLA
 
@@ -50,7 +50,7 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 
 ### Actions · one prefix pass and N updates
 
-![Action generation. Prefill saves the image and instruction. Each Euler step updates one state and eight action positions with the same prefix K/V.](docs/assets/rei.svg)
+![Action generation. QKV LoRA is on during image and instruction prefill and every Euler step. Each layer reads its own adapted prefix keys and values.](docs/assets/rei.svg)
 
 [`predict_velocity()`](vla_rei0.py#L100-L120) passes **two separate inputs** to the decoder. `inputs_embeds` contains the state and noisy actions. `past_key_values` carries the image and instruction. Each layer projects its nine current hidden states into Q, K and V. Only K and V get extra rows from the cache. An action query can therefore read the instruction without running the image or text tokens through that layer again.
 
@@ -63,7 +63,7 @@ For `H=8, steps=1` this costs **one multimodal pass and one nine-position decode
 
 ### Text · one token at a time
 
-![Text generation. Prefill predicts the first token. Each subsequent token supplies one query and extends the text cache by one position.](docs/assets/language.svg)
+![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](docs/assets/language.svg)
 
 `generate_text()` turns off action LoRA **before** the multimodal pass by default. The last hidden state of the input predicts the first answer token. To get the second token, the decoder processes only the first token with the cached input. The image is encoded once for this call. No robot state, action noise, time vector or velocity head enters language generation.
 
