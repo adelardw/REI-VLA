@@ -39,6 +39,16 @@ REI-VLA uses the VLM’s own decoder for actions and text. Each diagram follows 
 
 **Action prefill uses LoRA on Q, K and V.** The decoder applies those adapters to the image and instruction before it saves each layer’s keys and values. Every Euler step uses the same adapters on the state and noisy action tokens. By default, `generate_text()` disables LoRA before its own prefill and keeps it off through token decoding.
 
+[Action generation](#action-generation) · [Text generation](#text-generation) · Click either diagram to open it at full size.
+
+### Action generation
+
+[![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](docs/assets/rei.svg)](docs/assets/rei.svg)
+
+### Text generation
+
+[![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](docs/assets/language.svg)](docs/assets/language.svg)
+
 ## A forward pass through REI-VLA
 
 One **decoder pass** sends a batch of new positions through all $L$ transformer layers. The wrapper calls the same decoder with different inputs, masks and output heads. The two Python calls above run sequentially. They share model weights and build separate caches.
@@ -50,10 +60,6 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 
 ### Actions · one prefix pass and N updates
 
-[View the full-size action diagram](docs/assets/rei.svg)
-
-![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](docs/assets/rei.svg)
-
 [`predict_velocity()`](vla_rei0.py#L100-L120) passes **two separate inputs** to the decoder. `inputs_embeds` contains the state and noisy actions. `past_key_values` carries the image and instruction. Each layer projects its nine current hidden states into Q, K and V. Only K and V get extra rows from the cache. An action query can therefore read the instruction without running the image or text tokens through that layer again.
 
 1. **Read the scene once.** `prefix()` calls the multimodal VLM with QKV LoRA enabled. The vision encoder and text embeddings form prefix $P$. Every decoder layer saves its own keys and values for $P$. The language head is idle.
@@ -64,10 +70,6 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 For `H=8, steps=1` this costs **one multimodal pass and one nine-position decoder pass**. The first call does not produce text. A generated plan is never inserted into `sample()` automatically.
 
 ### Text · one token at a time
-
-[View the full-size text diagram](docs/assets/language.svg)
-
-![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](docs/assets/language.svg)
 
 `generate_text()` turns off action LoRA **before** the multimodal pass by default. The last hidden state of the input predicts the first answer token. To get the second token, the decoder processes only the first token with the cached input. The image is encoded once for this call. No robot state, action noise, time vector or velocity head enters language generation.
 
