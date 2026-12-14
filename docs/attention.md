@@ -4,6 +4,8 @@
 
 [Action passes](#action-generation) · [Text passes](#text-generation) · [Inside the block](#a-complete-decoder-block) · [Mask matrices](#how-the-masks-are-built)
 
+![REI-VLA uses one VLM decoder for actions and text. The diagram shows a single layer, its K/V cache and the two alternative output heads.](assets/rei.svg)
+
 ## Symbols and dimensions
 
 The example uses a batch of $B$ observations, one robot state and a horizon of eight. Each formula below describes a single layer unless stated otherwise. Brackets with a semicolon concatenate positions. Batch and head indices are suppressed in the equations.
@@ -24,8 +26,6 @@ The example uses a batch of $B$ observations, one robot state and a horizon of e
 The image passes through the backbone's native vision encoder and multimodal projector. The VLM handles placement of image features and language embeddings. The prefix length $p$ includes any padding. The language input can use a different template and length $c$.
 
 ## What changes in Q, K and V?
-
-![Frozen projection and an additive low-rank update](assets/projection.svg)
 
 The decoder first applies its usual input normalization. For a normalized hidden vector $x_i$ at position $i$, projection $F$ denotes one of $Q,K,V$. The base projection and the learned change in `LoRAE.forward` are
 
@@ -59,8 +59,6 @@ $$
 The scale $\gamma=1/\sqrt d$ uses the **per-head** width. If the dot products are $[16,8,24]$ and $d=64$, the scaled logits are $[2,1,3]$. Blocking the last position adds $[0,0,-\infty]$. The resulting weights are about $[0.731,0.269,0]$, so the largest raw score contributes nothing in this example.
 
 ## A complete decoder block
-
-![Layer normalization, Q/K/V projections, cache lookup, masked attention, residual paths and the original gated feed-forward network](assets/block.svg)
 
 Let $X^\ell$ be the hidden states of just the new positions entering layer $\ell$. On prefill this is the whole prefix. On an action update it is the state followed by the current noisy actions. On a cached text step it is one token. The projection input is $x=\mathrm{RMSNorm}_1(X^\ell)$. For clarity the equations below omit batch indices.
 
@@ -100,8 +98,6 @@ Attention mixes positions. The FFN processes each position independently. During
 After all $L$ blocks, apply the backbone's final decoder norm. The next sections show how each path uses that output.
 
 ## Action generation
-
-![One image pass supplies each decoder layer with a cached prefix for every Euler step](assets/rei.svg)
 
 ### Build the prefix once
 
@@ -143,8 +139,6 @@ After the final normalization let $h_Z$ be the last $H$ hidden states. The learn
 
 ## Text generation
 
-![Three decoder passes with a growing cache and the native language head](assets/language.svg)
-
 `generate_text` calls the full model's native `generate` with its own image and language inputs. The first pass computes $C$. At $j=0$ the last position of $C$ predicts $y_1$. For $j\ge 1$, the newly supplied $y_j$ adds one key and one value per layer to the text cache. With $T_j=[C;y_1;\ldots;y_j]$,
 
 $$
@@ -168,8 +162,6 @@ $$
 The example uses greedy decoding. Explicit generation settings may further constrain or sample from the logits. The wrapper returns only new token IDs. It disables action LoRA throughout prefill and decoding by default and restores the previous flags afterward. With different projection weights the text cache cannot be assumed equal to the action cache, even when the image and wording match.
 
 ## How the masks are built
-
-![Block masks for continuous actions and autoregressive text](assets/attention.svg)
 
 Each row identifies a query and each column a group of keys. A zero leaves a score unchanged. A blocked score receives $-\infty$ in the equations. In code, `attention_mask` uses the lowest finite value of the attention dtype.
 

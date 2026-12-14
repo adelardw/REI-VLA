@@ -34,7 +34,7 @@ small{color:#596a77;font-size:14px}
 <p><a href="../results/summary.csv">Paired results · CSV</a> &nbsp; / &nbsp; <a href="../results/trajectory.csv">Trajectory · CSV</a> &nbsp; / &nbsp; <a href="assets/demo.mp4">Demo · MP4</a> &nbsp; / &nbsp; <a href="assets/trajectory.mp4">Failure · MP4</a></p>
 <script>
 const views = [
- ['rei','Actions','One image and instruction pass creates a K/V cache for each layer. Every Euler step runs nine new positions through the same decoder.'],
+ ['rei','REI-VLA','One decoder block is shown. Each layer has its own K/V cache. The action and text calls share decoder weights and select different output heads.'],
  ['block','Decoder block','Two residuals preserve the layer input and then the post-attention state. Head normalization applies to Qwen3-VL here.'],
  ['projection','QKV LoRA','Each projection has independent A and B matrices. The base path stays frozen. The LoRA path is on for both action passes.'],
  ['language','Text','The first answer token comes from the input pass. Each following pass consumes just the previous token with the growing text cache.'],

@@ -2,7 +2,7 @@
 
 **One decoder for language and continuous actions.** REI-VLA adapts the vision-language model you already have. A robot state and a noisy action chunk become extra tokens. The VLM's own decoder turns them into a velocity field. Its original language head stays available for questions and short plans.
 
-[Demo](#demo) · [Forward pass](#a-forward-pass-through-rei-vla) · [Equations](docs/attention.md) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Failure replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
+[Demo](#demo) · [Architecture](#architecture) · [Forward pass](#a-forward-pass-through-rei-vla) · [Equations](docs/attention.md) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Failure replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
 
 ```python
 policy = VLARei0(vlm, dict(r=8, alpha=8))
@@ -33,6 +33,14 @@ Two **selected successful rollouts** from the LangGap object-control test, repla
 
 The cabinet episode was the **only success in 25 starts** for this policy on that task. Both replays reached the simulator goal at the same step as the original test. We rendered both cameras from the recorded simulator states at 20 Hz and held each final frame for 0.8 seconds. These are the same two starts already counted in the results.
 
+## Architecture
+
+REI-VLA uses the VLM’s own decoder for actions and text. The diagram shows one of its **L** blocks. Every layer has its own weights and K/V cache. Each call uses one output head.
+
+![One decoder block shared by the action and language calls. Cached keys and values enter attention in the same layer. The velocity head reads action positions and the LM head reads the last text position.](docs/assets/rei.svg)
+
+In `sample()`, the decoder first processes the image and instruction (P). Each Euler step then processes the state (S) and noisy actions (A). The same QKV adapters are active in both passes. In `generate_text()`, the original language head uses a separate history with LoRA off by default.
+
 ## A forward pass through REI-VLA
 
 One **decoder pass** sends a batch of new positions through all $L$ transformer layers. The wrapper calls the same decoder with different inputs, masks and output heads. The two Python calls above run sequentially. They share model weights and build separate caches.
@@ -44,8 +52,6 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 
 ### Actions · one prefix pass and N updates
 
-![One shared decoder. Pass 1 stores layer-wise prefix keys and values. The suffix uses one state and eight action tokens. Each layer reads its own prefix K/V.](docs/assets/rei.svg)
-
 1. **Read the scene once.** `prefix()` calls the multimodal VLM with QKV LoRA enabled. The vision encoder and text embeddings form prefix $P$. Every decoder layer saves its own keys and values for $P$. The language head is idle.
 2. **Form nine new positions.** The state MLP projects one robot state. The action MLP projects eight noisy actions. Add the time embedding only to the actions. Stack the state first, then the eight action tokens.
 3. **Run the decoder on those nine positions.** In layer $\ell$, their queries read the saved prefix K/V from layer $\ell$ and the nine current K/V. Only the nine updated hidden states go to layer $\ell+1$. The original FFN processes them too.
@@ -55,15 +61,11 @@ For `H=8, steps=1` this costs **one multimodal pass and one nine-position decode
 
 ### Text · one token at a time
 
-![Three native text passes. The first reads the image and question. Each later pass accepts just the previous token and extends the cache.](docs/assets/language.svg)
-
 `generate_text()` turns off action LoRA **before** the multimodal pass by default. The last hidden state of the input predicts the first answer token. To get the second token, the decoder processes only the first token with the cached input. The image is encoded once for this call. No robot state, action noise, time vector or velocity head enters language generation.
 
 For ordinary cached greedy decoding, three output tokens take three decoder passes. Asking for an action chunk with one Euler step **and** three text tokens takes five decoder passes in this implementation. Two include vision encoding.
 
 ### Inside the transformer block
-
-![A pre-normalized transformer block with three projections, rotary query and key positions, masked attention, output projection, two residual connections and the native FFN.](docs/assets/block.svg)
 
 The block is the same in all passes. What changes is the set of current tokens, which saved K/V are available, the attention mask and whether LoRA is enabled.
 
@@ -76,8 +78,6 @@ Consider **one head of one decoder layer**. Each token has a normalized hidden v
 | $Q$ · queries | One query per token being updated | Which context is relevant to this action? |
 | $K$ · keys | One key per visible or masked position | How well does each position match the query? |
 | $V$ · values | One value per key | What information does that position contribute? |
-
-![Each QKV projection adds the frozen output to a rank-8 update when LoRA is enabled](docs/assets/projection.svg)
 
 The projections $Q,K,V$ each have their own weights. For a projection $F$, the [LoRA layer](vla_rei0.py) computes
 
@@ -166,8 +166,6 @@ The action cache returns to eight prefix slots before every update. The text cac
 
 ### Which tokens can read each other?
 
-![Two additive masks. The action rows see the entire noisy chunk. Text rows see only the input and answer tokens through their own position.](docs/assets/attention.svg)
-
 | Query | Valid image and instruction | State tokens | Noisy actions | Generated text |
 |:--|:--|:--|:--|:--|
 | State $S$ | All | All | Blocked | Absent |
@@ -177,7 +175,6 @@ The action cache returns to eight prefix slots before every update. The text cac
 Padding is always hidden as a key. The prefix is computed before the suffix, so it cannot read the suffix. SmolVLM2 and Qwen3-VL use causal prefix attention in these tests. PaliGemma allows input tokens to read one another during inference. Generated text remains autoregressive.
 
 [Full masks, shapes, positions and flow training](docs/attention.md) · [Numerical check of both formulas](tests/check_attention.py) · [Interactive diagrams](docs/index.html) (open locally after cloning)
-
 
 ## Why use the VLM itself?
 

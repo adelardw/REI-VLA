@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 859" width="800" height="859" role="img" aria-labelledby="title desc">
-<title id="title">REI-VLA · one decoder, three token groups</title>
-<desc id="desc">Image and instruction tokens form the prefix P. The suffix U contains one state and eight action tokens. At each decoder layer, U queries the cached K/V for P and the new K/V for U. The last eight hidden states predict a velocity field for the action chunk.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 927" width="800" height="927" role="img" aria-labelledby="title desc">
+<title id="title">REI-VLA   /   One shared decoder</title>
+<desc id="desc">The image and text prefix, the robot suffix and generated text tokens use the same decoder. One pre-norm block is shown, with QKV LoRA, rotary positions, a layer-local cache, masked attention, two residual paths and the native FFN. A call selects the velocity head or the original language head.</desc>
 <style>
 svg { --bg:#ffffff; --ink:#18232e; --muted:#586878; --line:#d7dfe7; --edge:#708294; --panel:#f8fafc;
        --blue:#285da8; --blueBg:#edf4ff; --blueLine:#86ace0;
@@ -15,231 +15,123 @@ svg { --bg:#ffffff; --ink:#18232e; --muted:#586878; --line:#d7dfe7; --edge:#7082
 text { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
 .mono { font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; }
 </style>
-<rect x="0" y="0" width="800" height="859" rx="0" fill="var(--bg)" stroke="var(--bg)" stroke-width="1.25"/>
-<rect x="29" y="14" width="247" height="34" rx="7" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<rect x="293" y="14" width="475" height="34" rx="7" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<text x="153" y="37" text-anchor="middle" font-size="17" fill="var(--blue)" font-weight="650" class="label">Pass 1   ·   Prefix</text>
-<text x="531" y="37" text-anchor="middle" font-size="17" fill="var(--green)" font-weight="650" class="label">Passes 2 to N + 1   ·   One per Euler step</text>
-<text x="153" y="82" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Image + instruction</text>
-<text x="373" y="82" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Robot state</text>
-<text x="619" y="82" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Noisy actions + time</text>
-<rect x="30" y="99" width="246" height="49" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<text x="153.0" y="129.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">VLM embeddings</text>
-<rect x="293" y="99" width="160" height="49" rx="8" fill="var(--orangeBg)" stroke="var(--orangeLine)" stroke-width="1.25"/>
-<text x="373.0" y="129.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">State MLP</text>
-<rect x="470" y="99" width="298" height="49" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<text x="619.0" y="129.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Action MLP + time vector</text>
-<polyline points="153,149 153,172" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="157.5,164.0 153,172 148.5,164.0" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="373,149 373,172" stroke="var(--orange)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="377.5,164.0 373,172 368.5,164.0" stroke="var(--orange)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="619,149 619,172" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="623.5,164.0 619,172 614.5,164.0" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="31" y="174" width="26" height="26" rx="3" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<rect x="62" y="174" width="26" height="26" rx="3" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<rect x="93" y="174" width="26" height="26" rx="3" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<text x="144" y="194" text-anchor="middle" font-size="20" fill="var(--blue)" font-weight="600" class="label">…</text>
-<rect x="188" y="174" width="26" height="26" rx="3" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<rect x="219" y="174" width="26" height="26" rx="3" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<rect x="250" y="174" width="26" height="26" rx="3" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<rect x="360" y="174" width="26" height="26" rx="3" fill="var(--orangeBg)" stroke="var(--orangeLine)" stroke-width="1.25"/>
-<rect x="474" y="174" width="26" height="26" rx="3" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<rect x="512" y="174" width="26" height="26" rx="3" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<rect x="550" y="174" width="26" height="26" rx="3" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<rect x="588" y="174" width="26" height="26" rx="3" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<rect x="626" y="174" width="26" height="26" rx="3" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<rect x="664" y="174" width="26" height="26" rx="3" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<rect x="702" y="174" width="26" height="26" rx="3" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<rect x="740" y="174" width="26" height="26" rx="3" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<polyline points="29,214 29,220 276,220 276,214" stroke="var(--edge)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="294,214 294,220 769,220 769,214" stroke="var(--edge)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<text x="153" y="248" text-anchor="middle" font-size="18" fill="var(--blue)" font-weight="600" class="label">Prefix P</text>
-<text x="531" y="248" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Suffix U   ·   1 state + 8 actions</text>
-<rect x="27" y="287" width="755" height="412" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="1.3"/>
-<rect x="23" y="283" width="755" height="412" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="1.3"/>
-<rect x="19" y="279" width="755" height="412" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="1.3"/>
-<polyline points="153,257 153,279" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="157.5,271.0 153,279 148.5,271.0" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="531,257 531,279" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="535.5,271.0 531,279 526.5,271.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<text x="42" y="315" text-anchor="start" font-size="20" fill="var(--ink)" font-weight="650" class="label">Shared VLM decoder block</text>
-<text x="751" y="315" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="450" class="label">Repeat across L layers</text>
-<rect x="42" y="334" width="709" height="55" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="115" y="368" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="550" class="label">Norm</text>
-<polyline points="156,362 202,362" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="194.0,366.5 202,362 194.0,357.5" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<text x="346" y="368" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="600" class="label">Q, K, V projections + LoRA</text>
-<polyline points="485,362 530,362" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="522.0,366.5 530,362 522.0,357.5" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<text x="633" y="368" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="500" class="label">RoPE on Q and K</text>
-<polyline points="153,390 153,423" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="157.5,415.0 153,423 148.5,415.0" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="532,390 532,423" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="536.5,415.0 532,423 527.5,415.0" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="42" y="424" width="223" height="63" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<text x="153.5" y="451.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Prefix Q, K, V</text>
-<text x="153.5" y="474.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">Save K and V per layer</text>
-<rect x="305" y="424" width="446" height="63" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<text x="528.0" y="451.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Suffix Q, K and V</text>
-<text x="528.0" y="474.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">Recomputed each Euler step</text>
-<polyline points="528,488 528,521" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="532.5,513.0 528,521 523.5,513.0" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="229,488 229,565 303,565" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="295.0,569.5 303,565 295.0,560.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<text x="263" y="554" text-anchor="middle" font-size="16" fill="var(--blue)" font-weight="600" class="label">K, V</text>
-<rect x="304" y="522" width="447" height="95" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="326" y="551" text-anchor="start" font-size="18" fill="var(--ink)" font-weight="600" class="label">Masked attention</text>
-<text x="326" y="576" text-anchor="start" font-size="16" fill="var(--muted)" font-weight="450" class="label">9 queries × (p + 9) keys</text>
-<text x="326" y="598" text-anchor="start" font-size="15" fill="var(--muted)" font-weight="450" class="label">p = prefix length</text>
-<rect x="614.0" y="534" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="622.6" y="534" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="631.2" y="534" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="639.8" y="534" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="648.4" y="534" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="657.0" y="534" width="6" height="5" rx="1" fill="var(--orange)" stroke="var(--orange)" stroke-width="0.4"/>
-<rect x="665.6" y="534" width="6" height="5" rx="1" fill="var(--panel)" stroke="var(--line)" stroke-width="0.65"/>
-<rect x="674.2" y="534" width="6" height="5" rx="1" fill="var(--panel)" stroke="var(--line)" stroke-width="0.65"/>
-<rect x="682.8" y="534" width="6" height="5" rx="1" fill="var(--panel)" stroke="var(--line)" stroke-width="0.65"/>
-<rect x="691.4" y="534" width="6" height="5" rx="1" fill="var(--panel)" stroke="var(--line)" stroke-width="0.65"/>
-<rect x="700.0" y="534" width="6" height="5" rx="1" fill="var(--panel)" stroke="var(--line)" stroke-width="0.65"/>
-<rect x="708.6" y="534" width="6" height="5" rx="1" fill="var(--panel)" stroke="var(--line)" stroke-width="0.65"/>
-<rect x="717.2" y="534" width="6" height="5" rx="1" fill="var(--panel)" stroke="var(--line)" stroke-width="0.65"/>
-<rect x="725.8" y="534" width="6" height="5" rx="1" fill="var(--panel)" stroke="var(--line)" stroke-width="0.65"/>
-<rect x="614.0" y="542" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="622.6" y="542" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="631.2" y="542" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="639.8" y="542" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="648.4" y="542" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="657.0" y="542" width="6" height="5" rx="1" fill="var(--orange)" stroke="var(--orange)" stroke-width="0.4"/>
-<rect x="665.6" y="542" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="674.2" y="542" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="682.8" y="542" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="691.4" y="542" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="700.0" y="542" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="708.6" y="542" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="717.2" y="542" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="725.8" y="542" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="614.0" y="550" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="622.6" y="550" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="631.2" y="550" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="639.8" y="550" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="648.4" y="550" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="657.0" y="550" width="6" height="5" rx="1" fill="var(--orange)" stroke="var(--orange)" stroke-width="0.4"/>
-<rect x="665.6" y="550" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="674.2" y="550" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="682.8" y="550" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="691.4" y="550" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="700.0" y="550" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="708.6" y="550" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="717.2" y="550" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="725.8" y="550" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="614.0" y="558" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="622.6" y="558" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="631.2" y="558" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="639.8" y="558" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="648.4" y="558" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="657.0" y="558" width="6" height="5" rx="1" fill="var(--orange)" stroke="var(--orange)" stroke-width="0.4"/>
-<rect x="665.6" y="558" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="674.2" y="558" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="682.8" y="558" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="691.4" y="558" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="700.0" y="558" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="708.6" y="558" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="717.2" y="558" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="725.8" y="558" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="614.0" y="566" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="622.6" y="566" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="631.2" y="566" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="639.8" y="566" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="648.4" y="566" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="657.0" y="566" width="6" height="5" rx="1" fill="var(--orange)" stroke="var(--orange)" stroke-width="0.4"/>
-<rect x="665.6" y="566" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="674.2" y="566" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="682.8" y="566" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="691.4" y="566" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="700.0" y="566" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="708.6" y="566" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="717.2" y="566" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="725.8" y="566" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="614.0" y="574" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="622.6" y="574" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="631.2" y="574" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="639.8" y="574" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="648.4" y="574" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="657.0" y="574" width="6" height="5" rx="1" fill="var(--orange)" stroke="var(--orange)" stroke-width="0.4"/>
-<rect x="665.6" y="574" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="674.2" y="574" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="682.8" y="574" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="691.4" y="574" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="700.0" y="574" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="708.6" y="574" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="717.2" y="574" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="725.8" y="574" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="614.0" y="582" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="622.6" y="582" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="631.2" y="582" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="639.8" y="582" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="648.4" y="582" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="657.0" y="582" width="6" height="5" rx="1" fill="var(--orange)" stroke="var(--orange)" stroke-width="0.4"/>
-<rect x="665.6" y="582" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="674.2" y="582" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="682.8" y="582" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="691.4" y="582" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="700.0" y="582" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="708.6" y="582" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="717.2" y="582" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="725.8" y="582" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="614.0" y="590" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="622.6" y="590" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="631.2" y="590" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="639.8" y="590" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="648.4" y="590" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="657.0" y="590" width="6" height="5" rx="1" fill="var(--orange)" stroke="var(--orange)" stroke-width="0.4"/>
-<rect x="665.6" y="590" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="674.2" y="590" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="682.8" y="590" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="691.4" y="590" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="700.0" y="590" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="708.6" y="590" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="717.2" y="590" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="725.8" y="590" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="614.0" y="598" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="622.6" y="598" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="631.2" y="598" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="639.8" y="598" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="648.4" y="598" width="6" height="5" rx="1" fill="var(--blue)" stroke="var(--blue)" stroke-width="0.4"/>
-<rect x="657.0" y="598" width="6" height="5" rx="1" fill="var(--orange)" stroke="var(--orange)" stroke-width="0.4"/>
-<rect x="665.6" y="598" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="674.2" y="598" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="682.8" y="598" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="691.4" y="598" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="700.0" y="598" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="708.6" y="598" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="717.2" y="598" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="725.8" y="598" width="6" height="5" rx="1" fill="var(--green)" stroke="var(--green)" stroke-width="0.4"/>
-<rect x="42" y="523" width="147" height="94" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<text x="115.5" y="566.0" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Attention</text>
-<text x="115.5" y="589.0" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">Prefix only</text>
-<polyline points="91,488 91,522" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="95.5,514.0 91,522 86.5,514.0" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="528,618 528,635" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="532.5,627.0 528,635 523.5,627.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="115,618 115,635" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="119.5,627.0 115,635 110.5,627.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="42" y="636" width="709" height="40" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="396" y="662" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="550" class="label">Output projection  →  residual  →  norm  →  FFN  →  residual</text>
-<polyline points="528,699 528,720 413,720 413,745" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="417.5,737.0 413,745 408.5,737.0" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<text x="546" y="727" text-anchor="start" font-size="15" fill="var(--muted)" font-weight="450" class="label">Last 8 hidden states</text>
-<text x="39" y="752" text-anchor="start" font-size="17" fill="var(--ink)" font-weight="600" class="label">After the final norm</text>
-<text x="39" y="778" text-anchor="start" font-size="15" fill="var(--muted)" font-weight="450" class="label">Read only action positions.</text>
-<rect x="300" y="746" width="227" height="61" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<text x="413.5" y="772.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Velocity head</text>
-<text x="413.5" y="795.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">D → 7 per action</text>
-<polyline points="528,776 557,776" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="549.0,780.5 557,776 549.0,771.5" stroke="var(--green)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="558" y="746" width="213" height="61" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<text x="664.5" y="772.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Euler update</text>
-<text x="664.5" y="795.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">z ← z + v / N</text>
-<text x="402" y="842" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">After N steps     →     8 actions × 7 values</text>
+<rect x="0" y="0" width="800" height="927" rx="0" fill="var(--bg)" stroke="var(--bg)" stroke-width="1.25"/>
+<text x="22" y="33" text-anchor="start" font-size="24.5" fill="var(--ink)" font-weight="650" class="label">REI-VLA   /   One shared decoder</text>
+<rect x="467" y="18" width="16" height="16" rx="4" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="491" y="32" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="520" class="label">Frozen</text>
+<rect x="635" y="18" width="16" height="16" rx="4" fill="var(--orangeBg)" stroke="var(--orangeLine)" stroke-width="1.25"/>
+<text x="659" y="32" text-anchor="start" font-size="16" fill="var(--ink)" font-weight="520" class="label">Trainable</text>
+<polyline points="21,53 779,53" stroke="var(--line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="171" y="82" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="560" class="label">Image + text</text>
+<polyline points="171,91 171,109" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="175.5,101.0 171,109 166.5,101.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="21.0" y="110" width="300" height="63" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="171.0" y="137.5" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="610" class="label">Vision encoder + embeddings</text>
+<text x="171.0" y="160.5" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="450" class="label">P   ·   prefix</text>
+<text x="434" y="82" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="560" class="label">Robot state</text>
+<polyline points="434,91 434,109" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="438.5,101.0 434,109 429.5,101.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="340.0" y="110" width="188" height="63" rx="8" fill="var(--orangeBg)" stroke="var(--orangeLine)" stroke-width="1.25"/>
+<text x="434.0" y="137.5" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="610" class="label">State MLP</text>
+<text x="434.0" y="160.5" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="450" class="label">S   ·   1 token</text>
+<text x="663" y="82" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="560" class="label">Noisy actions</text>
+<polyline points="663,91 663,109" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="667.5,101.0 663,109 658.5,101.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="547.0" y="110" width="232" height="63" rx="8" fill="var(--orangeBg)" stroke="var(--orangeLine)" stroke-width="1.25"/>
+<text x="663.0" y="137.5" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="610" class="label">Action MLP + e(t)</text>
+<text x="663.0" y="160.5" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="450" class="label">A   ·   8 tokens</text>
+<polyline points="171,174 171,197" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="175.5,189.0 171,197 166.5,189.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="434,174 434,185 663,185 663,174" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="548,185 548,197" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="552.5,189.0 548,197 543.5,189.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="21" y="198" width="758" height="73" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="40" y="225" text-anchor="start" font-size="17.5" fill="var(--ink)" font-weight="610" class="label">Decoder input X</text>
+<text x="40" y="251" text-anchor="start" font-size="15" fill="var(--muted)" font-weight="460" class="label">per pass</text>
+<polyline points="199,210 199,259" stroke="var(--line)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="222" y="225" text-anchor="start" font-size="16.5" fill="var(--green)" font-weight="620" class="label">Actions</text>
+<text x="222" y="252" text-anchor="start" font-size="16.5" fill="var(--blue)" font-weight="620" class="label">Text</text>
+<text x="337" y="225" text-anchor="start" font-size="16.5" fill="var(--ink)" font-weight="460" class="label">P once, then [S, A] at each Euler step</text>
+<text x="337" y="252" text-anchor="start" font-size="16.5" fill="var(--ink)" font-weight="460" class="label">P once, then one answer token at a time</text>
+<polyline points="269,272 269,296" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="273.5,288.0 269,296 264.5,288.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="21" y="297" width="758" height="419" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="42" y="328" text-anchor="start" font-size="20" fill="var(--ink)" font-weight="640" class="label">VLM decoder block</text>
+<text x="753" y="328" text-anchor="end" font-size="18" fill="var(--ink)" font-weight="590" class="label">× L layers</text>
+<polyline points="269,298 269,346" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="273.5,338.0 269,346 264.5,338.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="100" y="347" width="338" height="39" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="269.0" y="372.5" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="610" class="label">RMSNorm</text>
+<polyline points="269,387 269,406" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="273.5,398.0 269,406 264.5,398.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="100" y="407" width="338" height="48" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
+<rect x="106" y="413" width="159" height="36" rx="6" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="185" y="437" text-anchor="middle" font-size="16.5" fill="var(--blue)" font-weight="620" class="label">QKV projections</text>
+<text x="282" y="438" text-anchor="middle" font-size="21" fill="var(--ink)" font-weight="580" class="label">+</text>
+<rect x="300" y="413" width="132" height="36" rx="6" fill="var(--orangeBg)" stroke="var(--orangeLine)" stroke-width="1.25"/>
+<text x="366" y="437" text-anchor="middle" font-size="16" fill="var(--orange)" font-weight="610" class="label">LoRA · r = 8</text>
+<polyline points="269,456 269,474" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="273.5,466.0 269,474 264.5,466.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="100" y="475" width="338" height="39" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="269.0" y="500.5" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="610" class="label">RoPE on Q and K</text>
+<polyline points="269,515 269,535" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="273.5,527.0 269,535 264.5,527.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="100" y="536" width="338" height="59" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="269.0" y="561.5" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="610" class="label">Masked self-attention</text>
+<text x="269.0" y="584.5" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="450" class="label">Merge heads and project</text>
+<polyline points="269,596 269,605" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="273.5,597.0 269,605 264.5,597.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="255" y="606" width="28" height="28" rx="14" fill="var(--bg)" stroke="var(--edge)" stroke-width="1.25"/>
+<text x="269" y="626" text-anchor="middle" font-size="21" fill="var(--ink)" font-weight="580" class="label">+</text>
+<polyline points="269,337 60,337 60,620 254,620" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="246.0,624.5 254,620 246.0,615.5" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="80" y="611" text-anchor="start" font-size="17" fill="var(--muted)" font-weight="580" class="label">X</text>
+<polyline points="269,635 269,645" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="273.5,637.0 269,645 264.5,637.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="100" y="646" width="338" height="39" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="269.0" y="671.5" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="610" class="label">RMSNorm → original FFN</text>
+<polyline points="284,620 469,620 469,699 284,699" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="292.0,694.5 284,699 292.0,703.5" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="456" y="611" text-anchor="end" font-size="17" fill="var(--muted)" font-weight="580" class="label">G</text>
+<polyline points="269,685 269,686" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="255" y="685" width="28" height="28" rx="14" fill="var(--bg)" stroke="var(--edge)" stroke-width="1.25"/>
+<text x="269" y="705" text-anchor="middle" font-size="21" fill="var(--ink)" font-weight="580" class="label">+</text>
+<rect x="557" y="448" width="201" height="125" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
+<text x="657.5" y="506.5" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="610" class="label">Layer KV cache</text>
+<text x="657.5" y="529.5" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="450" class="label">Prefix or history</text>
+<polyline points="439,494 556,494" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="548.0,498.5 556,494 548.0,489.5" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="497" y="484" text-anchor="middle" font-size="14.5" fill="var(--muted)" font-weight="520" class="label">New K, V</text>
+<polyline points="557,553 439,553" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="447.0,548.5 439,553 447.0,557.5" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="498" y="543" text-anchor="middle" font-size="14.5" fill="var(--muted)" font-weight="520" class="label">Past K, V</text>
+<text x="641" y="370" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="595" class="label">QKV LoRA</text>
+<text x="641" y="396" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="480" class="label">Actions · on for P and [S, A]</text>
+<text x="641" y="418" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="480" class="label">Text · off by default</text>
+<text x="639" y="611" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="590" class="label">Visible keys</text>
+<text x="639" y="637" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="500" class="label">State → P, S</text>
+<text x="639" y="660" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="500" class="label">Actions → P, S, A</text>
+<text x="639" y="683" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="500" class="label">Text → history so far</text>
+<polyline points="269,714 269,737" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="273.5,729.0 269,737 264.5,729.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="100" y="738" width="338" height="41" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="269.0" y="764.5" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="610" class="label">Final RMSNorm</text>
+<polyline points="269,780 269,795" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="201,795 599,795" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="201,795 201,810" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="205.5,802.0 201,810 196.5,802.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="21" y="811" width="360" height="61" rx="8" fill="var(--orangeBg)" stroke="var(--orangeLine)" stroke-width="1.25"/>
+<text x="201.0" y="837.5" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="610" class="label">Velocity head · last 8 positions</text>
+<text x="201.0" y="860.5" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="450" class="label">sample()   ·   z ← z + v / N</text>
+<polyline points="201,873 201,889" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="205.5,881.0 201,889 196.5,881.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="201" y="911" text-anchor="middle" font-size="18.5" fill="var(--ink)" font-weight="630" class="label">Action chunk   ·   8 × 7</text>
+<polyline points="599,795 599,810" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="603.5,802.0 599,810 594.5,802.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<rect x="419" y="811" width="360" height="61" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
+<text x="599.0" y="837.5" text-anchor="middle" font-size="17.5" fill="var(--ink)" font-weight="610" class="label">LM head · last position</text>
+<text x="599.0" y="860.5" text-anchor="middle" font-size="15.5" fill="var(--muted)" font-weight="450" class="label">generate_text()</text>
+<polyline points="599,873 599,889" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<polyline points="603.5,881.0 599,889 594.5,881.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
+<text x="599" y="911" text-anchor="middle" font-size="18.5" fill="var(--ink)" font-weight="630" class="label">Next token</text>
 </svg>
