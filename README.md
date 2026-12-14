@@ -35,9 +35,7 @@ The cabinet episode was the **only success in 25 starts** for this policy on tha
 
 ## Architecture
 
-REI-VLA uses the VLM’s own decoder for actions and text. The diagram shows one of its **L** blocks. Every layer has its own weights and K/V cache. Each call uses one output head.
-
-![One decoder block shared by the action and language calls. Cached keys and values enter attention in the same layer. The velocity head reads action positions and the LM head reads the last text position.](docs/assets/rei.svg)
+REI-VLA uses the VLM’s own decoder for actions and text. Each diagram shows one of its **L** blocks and uses an example with eight input positions. The two calls build separate caches.
 
 In `sample()`, the decoder first processes the image and instruction (P). Each Euler step then processes the state (S) and noisy actions (A). The same QKV adapters are active in both passes. In `generate_text()`, the original language head uses a separate history with LoRA off by default.
 
@@ -52,6 +50,8 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 
 ### Actions · one prefix pass and N updates
 
+![Action generation. Prefill saves the image and instruction. Each Euler step updates one state and eight action positions with the same prefix K/V.](docs/assets/rei.svg)
+
 1. **Read the scene once.** `prefix()` calls the multimodal VLM with QKV LoRA enabled. The vision encoder and text embeddings form prefix $P$. Every decoder layer saves its own keys and values for $P$. The language head is idle.
 2. **Form nine new positions.** The state MLP projects one robot state. The action MLP projects eight noisy actions. Add the time embedding only to the actions. Stack the state first, then the eight action tokens.
 3. **Run the decoder on those nine positions.** In layer $\ell$, their queries read the saved prefix K/V from layer $\ell$ and the nine current K/V. Only the nine updated hidden states go to layer $\ell+1$. The original FFN processes them too.
@@ -60,6 +60,8 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 For `H=8, steps=1` this costs **one multimodal pass and one nine-position decoder pass**. The first call does not produce text. A generated plan is never inserted into `sample()` automatically.
 
 ### Text · one token at a time
+
+![Text generation. Prefill predicts the first token. Each subsequent token supplies one query and extends the text cache by one position.](docs/assets/language.svg)
 
 `generate_text()` turns off action LoRA **before** the multimodal pass by default. The last hidden state of the input predicts the first answer token. To get the second token, the decoder processes only the first token with the cached input. The image is encoded once for this call. No robot state, action noise, time vector or velocity head enters language generation.
 

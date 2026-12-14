@@ -1,77 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 487" width="800" height="487" role="img" aria-labelledby="title desc">
-<title id="title">Three text forward passes</title>
-<desc id="desc">The first answer token comes from the input pass. Each later pass adds one new token to the text cache. All passes apply the same decoder blocks and native language head.</desc>
-<style>
-svg { --bg:#ffffff; --ink:#18232e; --muted:#586878; --line:#d7dfe7; --edge:#708294; --panel:#f8fafc;
-       --blue:#285da8; --blueBg:#edf4ff; --blueLine:#86ace0;
-       --green:#087761; --greenBg:#e8f7f1; --greenLine:#76bdab;
-       --orange:#994d10; --orangeBg:#fff3e6; --orangeLine:#ecac6c; }
-@media (prefers-color-scheme:dark) {
- svg { --bg:#0d1117; --ink:#f0f4f8; --muted:#a5b4c3; --line:#334052; --edge:#8998ae; --panel:#151c26;
-        --blue:#9fc9ff; --blueBg:#162b48; --blueLine:#486d9a;
-        --green:#74dec0; --greenBg:#0d302c; --greenLine:#347c70;
-        --orange:#ffbd82; --orangeBg:#37271d; --orangeLine:#915d37; }
-}
-text { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
-.mono { font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace; }
-</style>
-<rect x="0" y="0" width="800" height="487" rx="0" fill="var(--bg)" stroke="var(--bg)" stroke-width="1.25"/>
-<text x="24" y="36" text-anchor="start" font-size="21" fill="var(--ink)" font-weight="650" class="label">Three generated tokens</text>
-<text x="776" y="36" text-anchor="end" font-size="16" fill="var(--muted)" font-weight="450" class="label">Original VLM weights · LoRA off</text>
-<polyline points="24,56 776,56" stroke="var(--line)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<text x="152" y="90" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="550" class="label">New input</text>
-<text x="416" y="90" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="550" class="label">At each decoder layer</text>
-<text x="676" y="90" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="550" class="label">Language head</text>
-<rect x="12" y="132" width="30" height="30" rx="15" fill="var(--panel)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="27" y="153" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="650" class="label">1</text>
-<rect x="53" y="110" width="198" height="75" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="152.0" y="143.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Image + question</text>
-<text x="152.0" y="166.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">c input tokens</text>
-<polyline points="252,148 299,148" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="291.0,152.5 299,148 291.0,143.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="300" y="110" width="232" height="75" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<text x="416.0" y="143.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Build text cache</text>
-<text x="416.0" y="166.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">c queries × c keys</text>
-<polyline points="533,148 577,148" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="569.0,152.5 577,148 569.0,143.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="578" y="110" width="197" height="75" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<text x="676.5" y="143.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">First token</text>
-<text x="676.5" y="166.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">From the last state</text>
-<polyline points="416,186 416,226" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="420.5,218.0 416,226 411.5,218.0" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<text x="436" y="212" text-anchor="start" font-size="15" fill="var(--blue)" font-weight="500" class="label">K/V history</text>
-<rect x="12" y="249" width="30" height="30" rx="15" fill="var(--panel)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="27" y="270" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="650" class="label">2</text>
-<rect x="53" y="227" width="198" height="75" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="152.0" y="260.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">First token</text>
-<text x="152.0" y="283.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">1 new position</text>
-<polyline points="252,265 299,265" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="291.0,269.5 299,265 291.0,260.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="300" y="227" width="232" height="75" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<text x="416.0" y="260.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Append new K and V</text>
-<text x="416.0" y="283.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">1 query × (c + 1) keys</text>
-<polyline points="533,265 577,265" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="569.0,269.5 577,265 569.0,260.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="578" y="227" width="197" height="75" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<text x="676.5" y="260.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Second token</text>
-<text x="676.5" y="283.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">From the last state</text>
-<polyline points="416,303 416,343" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="420.5,335.0 416,343 411.5,335.0" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<text x="436" y="329" text-anchor="start" font-size="15" fill="var(--blue)" font-weight="500" class="label">K/V history</text>
-<rect x="12" y="366" width="30" height="30" rx="15" fill="var(--panel)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="27" y="387" text-anchor="middle" font-size="17" fill="var(--ink)" font-weight="650" class="label">3</text>
-<rect x="53" y="344" width="198" height="75" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="152.0" y="377.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Second token</text>
-<text x="152.0" y="400.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">1 new position</text>
-<polyline points="252,382 299,382" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="291.0,386.5 299,382 291.0,377.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="300" y="344" width="232" height="75" rx="8" fill="var(--blueBg)" stroke="var(--blueLine)" stroke-width="1.25"/>
-<text x="416.0" y="377.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Append new K and V</text>
-<text x="416.0" y="400.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">1 query × (c + 2) keys</text>
-<polyline points="533,382 577,382" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<polyline points="569.0,386.5 577,382 569.0,377.5" stroke="var(--blue)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
-<rect x="578" y="344" width="197" height="75" rx="8" fill="var(--greenBg)" stroke="var(--greenLine)" stroke-width="1.25"/>
-<text x="676.5" y="377.5" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">Third token</text>
-<text x="676.5" y="400.5" text-anchor="middle" font-size="15" fill="var(--muted)" font-weight="400" class="label">From the last state</text>
-<text x="400" y="460" text-anchor="middle" font-size="16" fill="var(--muted)" font-weight="450" class="label">Stop at EOS or the token limit. Otherwise feed the new token back into the decoder.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="925" viewBox="0 0 1000 925" role="img" aria-labelledby="title description">
+<title id="title">REI-VLA · Text generation</title>
+<desc id="description">The prompt predicts the first token. A single query then reads cached history and itself. The decoder appends the new key and value and predicts another token.</desc>
+<style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #191d20; font-size: 20px; font-weight: 500; text-anchor: middle; } .note { fill: #777b7e; font-size: 17px; font-weight: 400; }</style>
+<rect width="100%" height="100%" fill="white"/>
+<text x="26" y="38" style="font-size:26px;text-anchor:start;font-weight:600;">REI-VLA   /   Text generation</text>
+<text x="972" y="37" class="note" style="font-size:19px;text-anchor:end;">generate_text()   ·   LoRA off</text>
+<path d="M27 58 L973 58" stroke="#dededb" stroke-width="1.1" stroke-linejoin="round" fill="none"/>
+<text x="27" y="94" style="font-size:22px;text-anchor:start;font-weight:580;">1. Prefill</text>
+<text x="968" y="94" class="note" style="font-size:17px;text-anchor:end;">Example with 8 valid input positions</text>
+<rect x="34" y="126" width="50" height="50" rx="1.5" fill="#fff5ed" stroke="#ffac7a" stroke-width="1.05"/>
+<path d="M44 126v50M54 126v50M64 126v50M74 126v50M34 136h50M34 146h50M34 156h50M34 166h50" fill="none" stroke="#ffac7a" stroke-width=".8" opacity=".8"/>
+<text x="103" y="147" style="font-size:19px;text-anchor:start;">RGB image</text>
+<text x="103" y="172" class="note" style="font-size:18px;text-anchor:start;">+ question</text>
+<path d="M242 151 L284 151" stroke="#f4873e" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M273 156 L284 151 L273 146" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<rect x="285" y="115" width="349" height="72" rx="7" fill="#fff5ed" stroke="#ffac7a" stroke-width="1.25"/>
+<text x="459.5" y="146.0" style="font-size:20px;">VLM decoder</text>
+<text x="459.5" y="172.0" class="note">Store K and V at each layer</text>
+<path d="M635 151 L710 151" stroke="#356fe1" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M699 156 L710 151 L699 146" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<rect x="719" y="123" width="247" height="72" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
+<rect x="715" y="119" width="247" height="72" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
+<rect x="711" y="115" width="247" height="72" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
+<text x="834.5" y="146.0" style="font-size:20px;">Text K / V</text>
+<text x="834.5" y="172.0" class="note">8 positions to start</text>
+<path d="M459 188 L459 216" stroke="#f4873e" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M464 205 L459 216 L454 205" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<rect x="280" y="217" width="358" height="59" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
+<text x="459.0" y="241.5" style="font-size:19px;">LM head on the last position</text>
+<text x="459.0" y="267.5" class="note">First answer token  y₁</text>
+<text x="27" y="317" style="font-size:22px;text-anchor:start;font-weight:580;">2. Text decoding</text>
+<text x="968" y="317" class="note" style="font-size:17px;text-anchor:end;"></text>
+<text x="744" y="317" class="note" style="font-size:17px;text-anchor:end;">One token per step</text>
+<path d="M459 277 L459 341 L420 341 L420 381" stroke="#356fe1" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M425 370 L420 381 L415 370" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<text x="437" y="368" class="note" style="font-size:17px;text-anchor:start;">First token embedding</text>
+<rect x="24" y="382" width="748" height="349" rx="9" fill="#fcfbf9" stroke="#abaeae" stroke-width="1.25"/>
+<text x="45" y="415" style="font-size:21px;text-anchor:start;font-weight:580;">VLM decoder block</text>
+<text x="750" y="415" class="note" style="font-size:18px;text-anchor:end;">× L layers</text>
+<rect x="51" y="434" width="694" height="64" rx="7" fill="#ffffff" stroke="#cdcecc" stroke-width="1.25"/>
+<text x="398.0" y="461.0" style="font-size:19px;">RMSNorm → original Q, K, V projections</text>
+<text x="398.0" y="487.0" class="note">RoPE on new queries and keys</text>
+<path d="M398 499 L398 524" stroke="#8c8e90" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M403 513 L398 524 L393 513" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<rect x="51" y="525" width="694" height="90" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
+<text x="398" y="561" style="font-family:STIX Two Text, Cambria, Georgia, serif;font-size:24px;font-weight:400">Attention = softmax(QKᵀ / √d + M) V</text>
+<text x="398" y="592" class="note" style="font-size:17px;">1 query   ·   8 cached keys + 1 new key</text>
+<path d="M835 196 L835 570 L746 570" stroke="#356fe1" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M757 565 L746 570 L757 575" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<text x="852" y="501" class="note" style="font-size:17px;text-anchor:start;">Same layer</text>
+<text x="852" y="525" style="font-size:18px;text-anchor:start;">K and V</text>
+<path d="M398 616 L398 640" stroke="#8c8e90" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M403 629 L398 640 L393 629" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<rect x="51" y="641" width="694" height="68" rx="7" fill="#ffffff" stroke="#cdcecc" stroke-width="1.25"/>
+<text x="398.0" y="670.0" style="font-size:19px;">Merge heads → output projection + residual</text>
+<text x="398.0" y="696.0" class="note">RMSNorm → FFN + residual</text>
+<path d="M398 732 L398 755 L192 755 L192 781" stroke="#8c8e90" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M197 770 L192 781 L187 770" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<text x="415" y="760" class="note" style="font-size:16px;text-anchor:start;">After the last layer</text>
+<rect x="25" y="782" width="334" height="70" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
+<text x="192.0" y="812.0" style="font-size:19px;">Final norm → LM head</text>
+<text x="192.0" y="838.0" class="note">Last position</text>
+<path d="M360 817 L412 817" stroke="#356fe1" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M401 822 L412 817 L401 812" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<rect x="413" y="782" width="245" height="70" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
+<text x="535.5" y="812.0" style="font-size:19px;">Next token  y₂</text>
+<text x="535.5" y="838.0" class="note">From vocabulary logits</text>
+<path d="M659 817 L710 817" stroke="#356fe1" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M699 822 L710 817 L699 812" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<text x="842" y="813" style="font-size:19px;">Feed y₂ back in</text>
+<text x="842" y="837" class="note" style="font-size:17px;">to predict y₃</text>
+<text x="398" y="898" class="note" style="font-size:17px;">Each step adds one position to the text cache.</text>
 </svg>

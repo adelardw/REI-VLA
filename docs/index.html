@@ -8,7 +8,7 @@
 body{max-width:1000px;margin:0 auto;padding:24px 18px 56px;background:#fff;color:#1c2329;font:16px/1.5 system-ui,sans-serif}
 header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 header{justify-content:space-between;margin:0 6px 12px}
-h1{font-size:23px;margin:0;font-weight:620}
+details{margin:8px 10px;color:#717477;font-size:15px}summary{cursor:pointer}h1{font-size:23px;margin:0;font-weight:620}
 button{color:#56616d;background:none;border:0;padding:8px 14px;font:inherit;border-radius:32px;cursor:pointer}
 button[aria-pressed=true],button:hover{background:#eaecee;color:#121820}
 button:focus-visible,a:focus-visible{outline:2px solid #386bce}
@@ -23,10 +23,13 @@ small{color:#596a77;font-size:14px}
 @media(max-width:650px){body{padding:16px 8px}button{font-size:14px;padding:7px 10px}nav{gap:4px}small{display:none}}
 </style>
 <header><h1>REI-VLA</h1><small>Model explorer &nbsp; / &nbsp; 3 backbones</small></header>
+<nav aria-label="Generation"></nav>
+<details><summary>More diagrams and experiments</summary>
 <nav aria-label="Architectures"></nav>
 <nav aria-label="Experiments"></nav>
+</details>
 <div id="page">
-<img src="assets/rei.svg" alt="Shared decoder architecture">
+<img src="assets/rei.svg" alt="Action generation">
 <video controls playsinline hidden preload="metadata" src="assets/trajectory.mp4" poster="assets/trajectory.png" aria-label="The black bowl rises while the ramekin stays still"></video>
 </div>
 <p id="note" aria-live="polite"></p>
@@ -34,11 +37,10 @@ small{color:#596a77;font-size:14px}
 <p><a href="../results/summary.csv">Paired results · CSV</a> &nbsp; / &nbsp; <a href="../results/trajectory.csv">Trajectory · CSV</a> &nbsp; / &nbsp; <a href="assets/demo.mp4">Demo · MP4</a> &nbsp; / &nbsp; <a href="assets/trajectory.mp4">Failure · MP4</a></p>
 <script>
 const views = [
- ['rei','REI-VLA','One decoder block is shown. Each layer has its own K/V cache. The action and text calls share decoder weights and select different output heads.'],
+ ['rei','Action generation','Prefill stores the prefix once. Each Euler step uses nine queries and the same prefix keys and values.'],
+ ['language','Text generation','Prefill predicts the first token. Each decoding step adds a single position to the text cache.'],
  ['block','Decoder block','Two residuals preserve the layer input and then the post-attention state. Head normalization applies to Qwen3-VL here.'],
  ['projection','QKV LoRA','Each projection has independent A and B matrices. The base path stays frozen. The LoRA path is on for both action passes.'],
- ['language','Text','The first answer token comes from the input pass. Each following pass consumes just the previous token with the growing text cache.'],
-
  ['projected','ProjectedAE','The baseline in the rollout tables. The same learned linear map projects each layer’s cached keys and values.'],
  ['native','ActionExpert','Native cache, no context projection. Checked against reference attention on small models. No rollout result yet.'],
  ['lele','LELE','AlternatingReiVLA. An L layer updates the prefix and an E layer supplies context to a separate action block. No rollout result yet.'],
@@ -55,6 +57,7 @@ const nav=document.querySelectorAll('nav'), img=document.querySelector('img'), v
 function show(){
  const [id,title,note]=views.find(v=>v[0]===location.hash.slice(1))||views[0]
  for(const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.value===id))
+ document.querySelector('details').open = !['rei','language'].includes(id)
  vid.pause()
  vid.hidden=id!=='trajectory' && id!=='demo'
  if(!vid.hidden){
@@ -63,7 +66,7 @@ function show(){
   vid.setAttribute('aria-label',note)
  }
  img.hidden=!vid.hidden
- if(vid.hidden){img.style.maxWidth=['rei','block','projection','language'].includes(id)?'800px':'100%';img.src='assets/'+id+'.svg'; img.alt=title+'. '+note}
+ if(vid.hidden){img.style.maxWidth=['block','projection'].includes(id)?'800px':'100%';img.src='assets/'+id+'.svg'; img.alt=title+'. '+note}
  document.getElementById('note').textContent=note
 }
 views.forEach(([id,title],i)=>{
@@ -71,7 +74,7 @@ views.forEach(([id,title],i)=>{
  b.textContent=title
  b.value=id
  b.onclick=()=>{location.hash=id}
- nav[i<8?0:1].append(b)
+ nav[i<2?0:i<8?1:2].append(b)
 })
 window.addEventListener('hashchange',show)
 show()

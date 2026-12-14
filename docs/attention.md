@@ -4,8 +4,6 @@
 
 [Action passes](#action-generation) · [Text passes](#text-generation) · [Inside the block](#a-complete-decoder-block) · [Mask matrices](#how-the-masks-are-built)
 
-![REI-VLA uses one VLM decoder for actions and text. The diagram shows a single layer, its K/V cache and the two alternative output heads.](assets/rei.svg)
-
 ## Symbols and dimensions
 
 The example uses a batch of $B$ observations, one robot state and a horizon of eight. Each formula below describes a single layer unless stated otherwise. Brackets with a semicolon concatenate positions. Batch and head indices are suppressed in the equations.
@@ -99,6 +97,8 @@ After all $L$ blocks, apply the backbone's final decoder norm. The next sections
 
 ## Action generation
 
+![Action generation. Prefill saves the image and instruction. Each Euler step updates one state and eight action positions with the same prefix K/V.](assets/rei.svg)
+
 ### Build the prefix once
 
 `prefix()` runs the image and task instruction through the VLM with LoRA active. At layer $\ell$, cache $K_P^\ell,V_P^\ell$ from that layer's normalized input. Prefix queries matter because their attention updates the hidden states used to construct later layers' caches. A prefix key in the cache already contains its rotation. The same layer's cache is read at every Euler step.
@@ -138,6 +138,8 @@ For a single rotary plane at aligned positions, $(R_i q)^\top R_j k=q^\top R_{j-
 After the final normalization let $h_Z$ be the last $H$ hidden states. The learned velocity head returns $v_n=h_Z W_v^\top+b_v$ at $t_n=n/N$. Here $W_v$ belongs to the velocity head, distinct from the attention value matrix $W_V$. See [Flow matching](#flow-matching) for the Euler loop and training target.
 
 ## Text generation
+
+![Text generation. Prefill predicts the first token. Each subsequent token supplies one query and extends the text cache by one position.](assets/language.svg)
 
 `generate_text` calls the full model's native `generate` with its own image and language inputs. The first pass computes $C$. At $j=0$ the last position of $C$ predicts $y_1$. For $j\ge 1$, the newly supplied $y_j$ adds one key and one value per layer to the text cache. With $T_j=[C;y_1;\ldots;y_j]$,
 
