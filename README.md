@@ -35,7 +35,7 @@ The cabinet episode was the **only success in 25 starts** for this policy on tha
 
 ## Architecture
 
-REI-VLA uses the VLM’s own decoder for actions and text. Each diagram shows one of its **L** blocks and uses an example with eight input positions. The two calls build separate caches.
+REI-VLA uses the VLM’s own decoder for actions and text. Each diagram follows the same layer through prefill and decoding, using eight prompt positions as an example. The two calls build separate caches.
 
 **Action prefill uses LoRA on Q, K and V.** The decoder applies those adapters to the image and instruction before it saves each layer’s keys and values. Every Euler step uses the same adapters on the state and noisy action tokens. By default, `generate_text()` disables LoRA before its own prefill and keeps it off through token decoding.
 
@@ -50,7 +50,9 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 
 ### Actions · one prefix pass and N updates
 
-![Action generation. QKV LoRA is on during image and instruction prefill and every Euler step. Each layer reads its own adapted prefix keys and values.](docs/assets/rei.svg)
+[View the full-size action diagram](docs/assets/rei.svg)
+
+![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](docs/assets/rei.svg)
 
 [`predict_velocity()`](vla_rei0.py#L100-L120) passes **two separate inputs** to the decoder. `inputs_embeds` contains the state and noisy actions. `past_key_values` carries the image and instruction. Each layer projects its nine current hidden states into Q, K and V. Only K and V get extra rows from the cache. An action query can therefore read the instruction without running the image or text tokens through that layer again.
 
@@ -62,6 +64,8 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 For `H=8, steps=1` this costs **one multimodal pass and one nine-position decoder pass**. The first call does not produce text. A generated plan is never inserted into `sample()` automatically.
 
 ### Text · one token at a time
+
+[View the full-size text diagram](docs/assets/language.svg)
 
 ![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](docs/assets/language.svg)
 

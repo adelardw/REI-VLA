@@ -12,7 +12,7 @@ REI-VLA использует один декодер для текста и не
 
 ## Архитектура
 
-У [ReiVLA](../vla_rei0.py) один декодер VLM для действий и текста. На каждой схеме показан **один блок из L** на примере восьми входных позиций. У каждого слоя свои веса и свой кэш K/V. За один вызов используется одна из двух выходных голов.
+У [ReiVLA](../vla_rei0.py) один декодер VLM для действий и текста. На каждой схеме один и тот же слой показан во время обработки префикса и во время декодирования. В примере восемь позиций префикса. У каждого слоя свои веса и свой кэш K/V. За один вызов используется одна из двух выходных голов.
 
 В `sample()` сначала через декодер проходит префикс P. На каждом шаге Эйлера декодер получает состояние S и зашумлённые действия A. LoRA работает в обоих случаях. В `generate_text()` используется отдельный кэш, а LoRA по умолчанию выключена.
 
@@ -22,7 +22,7 @@ REI-VLA использует один декодер для текста и не
 
 ### Действия
 
-![Action generation. QKV LoRA is on during image and instruction prefill and every Euler step. Each layer reads its own adapted prefix keys and values.](assets/rei.svg)
+![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](assets/rei.svg)
 
 В [`predict_velocity()`](../vla_rei0.py#L100-L120) у декодера **два отдельных входа**. В `inputs_embeds` идут состояние и зашумлённые действия, а в `past_key_values` — ключи и значения изображения и инструкции. Запрос действия сравнивается в том числе с ключами инструкции. В выход внимания попадает взвешенная сумма значений, включая значения из префикса.
 
