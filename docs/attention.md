@@ -99,6 +99,8 @@ After all $L$ blocks, apply the backbone's final decoder norm. The next sections
 
 ![Action generation. Prefill saves the image and instruction. Each Euler step updates one state and eight action positions with the same prefix K/V.](assets/rei.svg)
 
+The diagram labels the two arguments of [`predict_velocity()`](../vla_rei0.py#L100-L120). `inputs_embeds` supplies nine positions to the decoder. `past_key_values` supplies a different pair of prompt tensors to each layer. In the diagram, U denotes that layer’s normalized state and action rows. The first layer starts from encoded inputs. Later layers receive the previous layer’s updated rows, which already carry information from the prompt.
+
 ### Build the prefix once
 
 `prefix()` runs the image and task instruction through the VLM with LoRA active. At layer $\ell$, cache $K_P^\ell,V_P^\ell$ from that layer's normalized input. Prefix queries matter because their attention updates the hidden states used to construct later layers' caches. A prefix key in the cache already contains its rotation. The same layer's cache is read at every Euler step.

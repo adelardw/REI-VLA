@@ -52,6 +52,8 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 
 ![Action generation. Prefill saves the image and instruction. Each Euler step updates one state and eight action positions with the same prefix K/V.](docs/assets/rei.svg)
 
+[`predict_velocity()`](vla_rei0.py#L100-L120) passes **two separate inputs** to the decoder. `inputs_embeds` contains the state and noisy actions. `past_key_values` carries the image and instruction. Each layer projects its nine current hidden states into Q, K and V. Only K and V get extra rows from the cache. An action query can therefore read the instruction without running the image or text tokens through that layer again.
+
 1. **Read the scene once.** `prefix()` calls the multimodal VLM with QKV LoRA enabled. The vision encoder and text embeddings form prefix $P$. Every decoder layer saves its own keys and values for $P$. The language head is idle.
 2. **Form nine new positions.** The state MLP projects one robot state. The action MLP projects eight noisy actions. Add the time embedding only to the actions. Stack the state first, then the eight action tokens.
 3. **Run the decoder on those nine positions.** In layer $\ell$, their queries read the saved prefix K/V from layer $\ell$ and the nine current K/V. Only the nine updated hidden states go to layer $\ell+1$. The original FFN processes them too.
@@ -73,14 +75,14 @@ The block is the same in all passes. What changes is the set of current tokens, 
 
 #### Queries, keys and values
 
-Take the second action in the chunk. Its hidden vector $h_i$ has width $D$. That layer computes $x_i = \mathrm{RMSNorm}(h_i)$ and sends the **same vector** through three different projections. The state and the other seven actions use the same three projections with their own inputs.
+Take the second action in the chunk. Its hidden vector $h_i$ has width $D$. That layer computes $x_i = \mathrm{RMSNorm}(h_i)$ and sends the **same vector** through three different projections. The state and the other seven actions use the same projections. Stacking the nine normalized rows gives U in the diagram. In later layers these rows already carry information from the prompt.
 
 ```python
-x = layer.input_layernorm(h)
+normalized = layer.input_layernorm(h)
 attn = layer.self_attn
-q = attn.q_proj(x)
-k = attn.k_proj(x)
-v = attn.v_proj(x)
+q = attn.q_proj(normalized)
+k = attn.k_proj(normalized)
+v = attn.v_proj(normalized)
 ```
 
 These are the projections before splitting into heads and applying rotary positions. Each projection already includes its own LoRA branch when enabled.
