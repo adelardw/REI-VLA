@@ -73,7 +73,19 @@ The block is the same in all passes. What changes is the set of current tokens, 
 
 #### Queries, keys and values
 
-Consider **one head of one decoder layer**. Each token has a normalized hidden vector $x_i$ of width $D$. The layer projects it into three vectors of width $d$ per head.
+Take the second action in the chunk. Its hidden vector $h_i$ has width $D$. That layer computes $x_i = \mathrm{RMSNorm}(h_i)$ and sends the **same vector** through three different projections. The state and the other seven actions use the same three projections with their own inputs.
+
+```python
+x = layer.input_layernorm(h)
+attn = layer.self_attn
+q = attn.q_proj(x)
+k = attn.k_proj(x)
+v = attn.v_proj(x)
+```
+
+These are the projections before splitting into heads and applying rotary positions. Each projection already includes its own LoRA branch when enabled.
+
+**Which tokens supply the rows?** During action decoding the state supplies one query and the eight actions supply eight more. The prefix supplies only cached keys and values. With eight prefix slots the score matrix has nine rows and seventeen columns per head. The first text decoding step uses just the first answer token to predict the second, giving one row and nine columns.
 
 | Tensor | What it does | Meaning for a noisy action token |
 |:--|:--|:--|
@@ -87,9 +99,9 @@ $$
 f_F(x) = W_F x + b_F + \lambda\frac{\alpha}{r}\left[B_F(A_F x+b_{A,F})+b_{B,F}\right].
 $$
 
-The base weights are frozen. The LoRA matrices have inner dimension $r=8$ and $\alpha=8$ here. The switch $\lambda=1$ for the action prefix and every suffix evaluation. For text, $\lambda=0$ by default. Bias terms are zero where the base layer has no bias.
+The base weights are frozen. The LoRA matrices have inner dimension $r=8$ and $\alpha=8$ here. The switch $\lambda=1$ for the action prefix and every suffix evaluation. For text, $\lambda=0$ by default. In the diagrams, W, A and B denote linear layers including their biases. A missing base bias is zero. Both LoRA layers in `LoRAE` have their own biases even when the base projection has none.
 
-After splitting into heads, let $N_Q,N_K$ be the backbone's query and key norms, or the identity when absent. $R_i$ is the rotary transform at the token's native position. For clarity, $q_i,k_i,v_i$ below are column vectors and the rows of $Q,K,V$ are their transposes.
+For one query head and its corresponding key/value head of width $d$, let $N_Q,N_K$ be the backbone's query and key norms, or the identity when absent. $R_i$ is the rotary transform at the token's native position. For clarity, $q_i,k_i,v_i$ below are column vectors and the rows of $Q,K,V$ are their transposes.
 
 $$
 q_i=R_i N_Q(f_Q(x_i)),\qquad k_i=R_i N_K(f_K(x_i)),\qquad v_i=f_V(x_i).

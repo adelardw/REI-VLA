@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="925" viewBox="0 0 1000 925" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1065" viewBox="0 0 1000 1065" role="img" aria-labelledby="title description">
 <title id="title">REI-VLA · Action generation</title>
 <desc id="description">One state and eight action queries read eight cached prefix positions and nine new positions. The state cannot read actions. The velocity head updates all eight actions together.</desc>
 <style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #191d20; font-size: 20px; font-weight: 500; text-anchor: middle; } .note { fill: #777b7e; font-size: 17px; font-weight: 400; }</style>
 <rect width="100%" height="100%" fill="white"/>
 <text x="26" y="38" style="font-size:26px;text-anchor:start;font-weight:600;">REI-VLA   /   Action generation</text>
-<text x="972" y="37" class="note" style="font-size:19px;text-anchor:end;">sample()   ·   LoRA on</text>
+<text x="972" y="37" class="note" style="font-size:19px;text-anchor:end;">sample()   ·   LoRA on   ·   α = r = 8</text>
 <path d="M27 58 L973 58" stroke="#dededb" stroke-width="1.1" stroke-linejoin="round" fill="none"/>
 <text x="27" y="94" style="font-size:22px;text-anchor:start;font-weight:580;">1. Prefill</text>
 <text x="968" y="94" class="note" style="font-size:17px;text-anchor:end;">Example with 8 valid input positions</text>
@@ -16,7 +16,7 @@
 <path d="M273 156 L284 151 L273 146" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="285" y="115" width="349" height="72" rx="7" fill="#fff5ed" stroke="#ffac7a" stroke-width="1.25"/>
 <text x="459.5" y="146.0" style="font-size:20px;">VLM decoder</text>
-<text x="459.5" y="172.0" class="note">Store K and V at each layer</text>
+<text x="459.5" y="172.0" class="note">Same projections as in decoding</text>
 <path d="M635 151 L710 151" stroke="#356fe1" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
 <path d="M699 156 L710 151 L699 146" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="719" y="123" width="247" height="72" rx="7" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.25"/>
@@ -36,22 +36,37 @@
 <path d="M221 331 L221 348 L556 348 L556 331" stroke="#39ba68" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
 <path d="M420 348 L420 381" stroke="#39ba68" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
 <path d="M425 370 L420 381 L415 370" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
-<text x="437" y="368" class="note" style="font-size:17px;text-anchor:start;">9 positions</text>
-<rect x="24" y="382" width="748" height="349" rx="9" fill="#fcfbf9" stroke="#abaeae" stroke-width="1.25"/>
+<text x="437" y="368" class="note" style="font-size:17px;text-anchor:start;">1 state + 8 actions</text>
+<rect x="24" y="382" width="748" height="489" rx="9" fill="#fcfbf9" stroke="#abaeae" stroke-width="1.25"/>
 <text x="45" y="415" style="font-size:21px;text-anchor:start;font-weight:580;">VLM decoder block</text>
 <text x="750" y="415" class="note" style="font-size:18px;text-anchor:end;">× L layers</text>
-<rect x="51" y="434" width="694" height="64" rx="7" fill="#ffffff" stroke="#cdcecc" stroke-width="1.25"/>
-<text x="398.0" y="461.0" style="font-size:19px;">RMSNorm → Q, K, V projections + LoRA</text>
-<text x="398.0" y="487.0" class="note">RoPE on new queries and keys</text>
-<path d="M398 499 L398 524" stroke="#8c8e90" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
-<path d="M403 513 L398 524 L393 513" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
-<rect x="51" y="525" width="694" height="90" rx="7" fill="#eff9f2" stroke="#8bdca3" stroke-width="1.25"/>
-<text x="398" y="561" style="font-family:STIX Two Text, Cambria, Georgia, serif;font-size:24px;font-weight:400">Attention = softmax(QKᵀ / √d + M) V</text>
-<text x="398" y="592" class="note" style="font-size:17px;">9 queries   ·   8 cached keys + 9 new keys</text>
-<path d="M835 196 L835 570 L746 570" stroke="#356fe1" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
-<path d="M757 565 L746 570 L757 575" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
-<text x="852" y="501" class="note" style="font-size:17px;text-anchor:start;">Same layer</text>
-<text x="852" y="525" style="font-size:18px;text-anchor:start;">K and V</text>
+<rect x="51" y="434" width="694" height="171" rx="7" fill="#ffffff" stroke="#cdcecc" stroke-width="1.25"/>
+<text x="398" y="465" style="font-family:STIX Two Text, Cambria, Georgia, serif;font-size:22px;font-weight:400">x = RMSNorm(h)</text>
+<path d="M67 478 L729 478" stroke="#dfdfdc" stroke-width="1.1" stroke-linejoin="round" fill="none"/>
+<path d="M282 490 L282 556" stroke="#dfdfdc" stroke-width="1.1" stroke-linejoin="round" fill="none"/>
+<path d="M514 490 L514 556" stroke="#dfdfdc" stroke-width="1.1" stroke-linejoin="round" fill="none"/>
+<text x="166" y="509" style="font-size:17px;font-weight:570;">Query</text>
+<text x="166" y="541" style="font-family:Georgia,serif;font-size:20px;font-weight:400">W<tspan dy="5" style="font-size:13px">Q</tspan><tspan dy="-5">(x) + B<tspan dy="5" style="font-size:13px">Q</tspan><tspan dy="-5">(A<tspan dy="5" style="font-size:13px">Q</tspan><tspan dy="-5">(x))</tspan></tspan></tspan></text>
+<text x="398" y="509" style="font-size:17px;font-weight:570;">Key</text>
+<text x="398" y="541" style="font-family:Georgia,serif;font-size:20px;font-weight:400">W<tspan dy="5" style="font-size:13px">K</tspan><tspan dy="-5">(x) + B<tspan dy="5" style="font-size:13px">K</tspan><tspan dy="-5">(A<tspan dy="5" style="font-size:13px">K</tspan><tspan dy="-5">(x))</tspan></tspan></tspan></text>
+<text x="630" y="509" style="font-size:17px;font-weight:570;">Value</text>
+<text x="630" y="541" style="font-family:Georgia,serif;font-size:20px;font-weight:400">W<tspan dy="5" style="font-size:13px">V</tspan><tspan dy="-5">(x) + B<tspan dy="5" style="font-size:13px">V</tspan><tspan dy="-5">(A<tspan dy="5" style="font-size:13px">V</tspan><tspan dy="-5">(x))</tspan></tspan></tspan></text>
+<text x="398" y="585" class="note" style="font-size:17px;">Split heads → Q/K norm if used → RoPE on state and action Q, K</text>
+<path d="M398 606 L398 627" stroke="#8c8e90" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M403 616 L398 627 L393 616" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<rect x="51" y="628" width="694" height="127" rx="7" fill="#eff9f2" stroke="#8bdca3" stroke-width="1.25"/>
+<text x="155" y="657" style="font-family:Georgia,serif;font-size:20px;font-weight:400">Q = [Q<tspan dy="5" style="font-size:13px">state</tspan><tspan dy="-5">; Q<tspan dy="5" style="font-size:13px">actions</tspan><tspan dy="-5">]</tspan></tspan></text>
+<text x="394" y="657" style="font-family:Georgia,serif;font-size:20px;font-weight:400">K = [K<tspan dy="5" style="font-size:13px">prefix</tspan><tspan dy="-5">; K<tspan dy="5" style="font-size:13px">state</tspan><tspan dy="-5">; K<tspan dy="5" style="font-size:13px">actions</tspan><tspan dy="-5">]</tspan></tspan></tspan></text>
+<text x="627" y="657" style="font-family:Georgia,serif;font-size:20px;font-weight:400">V = [V<tspan dy="5" style="font-size:13px">prefix</tspan><tspan dy="-5">; V<tspan dy="5" style="font-size:13px">state</tspan><tspan dy="-5">; V<tspan dy="5" style="font-size:13px">actions</tspan><tspan dy="-5">]</tspan></tspan></tspan></text>
+<text x="155" y="688" class="note" style="font-size:16px;">1 + 8 queries</text>
+<text x="394" y="688" class="note" style="font-size:16px;">8 + 1 + 8 keys</text>
+<text x="627" y="688" class="note" style="font-size:16px;">8 + 1 + 8 values</text>
+<text x="398" y="732" style="font-family:STIX Two Text, Cambria, Georgia, serif;font-size:24px;font-weight:400">Attention = softmax(QKᵀ / √d + M) V</text>
+<path d="M835 196 L835 651 L746 651" stroke="#356fe1" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
+<path d="M757 646 L746 651 L757 656" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
+<text x="852" y="569" class="note" style="font-size:17px;text-anchor:start;">Same layer</text>
+<text x="852" y="594" style="font-size:18px;text-anchor:start;">K and V</text>
+<g transform="translate(0 140)">
 <path d="M398 616 L398 640" stroke="#8c8e90" stroke-width="1.65" stroke-linejoin="round" fill="none"/>
 <path d="M403 629 L398 640 L393 629" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="51" y="641" width="694" height="68" rx="7" fill="#ffffff" stroke="#cdcecc" stroke-width="1.25"/>
@@ -88,4 +103,5 @@
 <path d="M932 797h21M932 804h21M932 811h21M932 818h21M932 825h21M932 832h21" fill="none" stroke="#8bdca3" stroke-width=".8" opacity=".8"/>
 <text x="842" y="865" style="font-size:17px;">8 actions × 7 values</text>
 <text x="398" y="898" class="note" style="font-size:17px;">Repeat for N steps with the same prefix cache.</text>
+</g>
 </svg>
