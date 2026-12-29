@@ -211,6 +211,57 @@ A separate action expert learns its own transformer blocks. REI-VLA reuses the a
 
 [Actions as Language (VLM2VLA)](https://vlm2vla.github.io/) represents movements in natural language. REI-VLA predicts continuous chunks using flow matching. The [π₀](https://arxiv.org/abs/2410.24164) action expert motivates the comparison. ProjectedAE is our own matched-budget baseline. [Attention equations and RoPE details →](docs/attention.md)
 
+## Joint LIBERO · Dense AE and LoRA comparisons
+
+Each policy used seed 401, a batch of 8 and 229,637 training examples per epoch. Each test used the same 2,000 initial states across 40 tasks, with 50 episodes per task. The action horizon was 8, with one Euler step and six actions executed before replanning.
+
+### Test success at each run's minimum validation loss
+
+We selected each checkpoint by its lowest recorded validation flow matching loss. Validation SR covers 80 episodes. Test columns show percentages over 500 episodes per suite and 2,000 overall.
+
+| Backbone | Policy | Step | Val FM | Val SR | Spatial | Object | Goal | Long | Test SR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| SmolVLM2 | Dense AE | 143,524 | 0.39792 | 66.25% | 75.40% | 85.80% | 82.80% | 38.60% | 70.65% |
+| SmolVLM2 | ReiVLA r64 | 287,047 | 0.48723 | 45.00% | 37.80% | 55.60% | 63.60% | 17.80% | 43.70% |
+| SmolVLM2 | LELE | 215,285 | 0.42902 | 62.50% | 60.40% | 74.20% | 78.20% | 21.20% | 58.50% |
+| SmolVLM2 | ReiVLA + FFN | 114,819 | 0.42254 | 68.75% | 70.80% | 91.60% | 88.80% | 25.40% | 69.15% |
+| Qwen3-VL | Dense AE | 157,876 | 0.39263 | 73.75% | 82.60% | 90.80% | 86.20% | 43.00% | 75.65% |
+| Qwen3-VL | ReiVLA r64 | 229,637 | 0.44501 | 63.75% | 76.80% | 77.00% | 81.80% | 21.80% | 64.35% |
+| Qwen3-VL | LELE | 129,171 | 0.43514 | 46.25% | 72.80% | 23.60% | 67.40% | 23.60% | 46.85% |
+| Qwen3-VL | ReiVLA + FFN | 86,114 | 0.40942 | 65.00% | 52.20% | 92.40% | 79.00% | 28.20% | 62.95% |
+| PaliGemma | Dense AE | 143,524 | 0.39813 | 66.25% | 72.40% | 74.00% | 78.00% | 39.40% | 65.95% |
+| PaliGemma | ReiVLA r64 | 287,047 | 0.46873 | 60.00% | 44.40% | 70.00% | 59.60% | 25.60% | 49.90% |
+| PaliGemma | LELE | 287,047 | 0.41123 | 42.50% | 55.80% | 58.20% | 44.60% | 26.40% | 46.25% |
+| PaliGemma | ReiVLA + FFN | 86,114 | 0.42669 | 65.00% | 72.60% | 74.40% | 77.40% | 17.80% | 60.55% |
+
+### Later checkpoints
+
+These six additional tests use available checkpoints after the minimum, targeting a 4.5% relative increase in validation loss. They use the same test starts. The primary comparison above keeps the original selection rule.
+
+| Backbone | Policy | Step | Val FM | Val SR | Spatial | Object | Goal | Long | Test SR |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| SmolVLM2 | Dense AE | 229,637 | 0.41308 | 75.00% | 79.80% | 86.40% | 89.80% | 41.80% | 74.45% |
+| SmolVLM2 | ReiVLA + FFN | 172,228 | 0.44313 | 75.00% | 76.20% | 76.40% | 89.80% | 43.00% | 71.35% |
+| Qwen3-VL | Dense AE | 229,637 | 0.41044 | 71.25% | 86.40% | 85.60% | 87.40% | 51.00% | 77.60% |
+| Qwen3-VL | ReiVLA + FFN | 129,171 | 0.43169 | 70.00% | 78.00% | 64.60% | 83.20% | 40.00% | 66.45% |
+| PaliGemma | Dense AE | 200,933 | 0.41597 | 72.50% | 77.40% | 77.80% | 83.20% | 45.80% | 71.05% |
+| PaliGemma | ReiVLA + FFN | 129,171 | 0.44485 | 58.75% | 69.20% | 45.80% | 72.00% | 43.00% | 57.50% |
+
+### Training conditions and limitations
+
+| Policy | Peak LR | Warmup steps | SmolVLM2 params | Qwen3-VL params | PaliGemma params |
+|---|---:|---:|---:|---:|---:|
+| Dense AE | 2.5e-5 | 45,927 | 11.64M | 32.42M | 17.66M |
+| ReiVLA r64 | 1e-5 | 45,927 | 9.74M | 19.54M | 11.15M |
+| LELE | 1e-5 | 45,927 | 9.76M | 19.56M | 11.17M |
+| ReiVLA + FFN | 7e-5 | 34,446 | 12.31M | 24.99M | 29.39M |
+
+Dense AE achieved the highest primary test SR on all three backbones in this series. The runs used one seed and differed in trainable parameter counts, optimization schedules and stopping times. The FFN runs also changed LoRA rank from 64 to 24 and zeroed the output bias. These comparisons cannot isolate the effect of FFN adaptation or architecture alone. The trainer left convergence unresolved for Qwen3-VL ReiVLA r64 and SmolVLM2 LELE.
+
+[All 18 tests and weight hashes](results/libero-401/tests.csv) · [Training and validation losses by checkpoint](results/libero-401/history.csv) · [Stopping and validation summaries](results/libero-401/runs.csv) · [36,000 episode outcomes](results/libero-401/episodes.csv)
+
+CSV success rates are fractions. Suite columns in the loss history count successes out of 20 validation episodes each. The 10-step Euler diagnostic in the run summaries applies to validation only.
+
 ## Joint LIBERO results
 
 **Rank 8 · Seed 401 · 18,000 test episodes**

@@ -1,0 +1,13 @@
+backbone,model,final_step,trainer_status,best_val_sr_step,best_val_sr,min_fm_val_sr_euler10
+PaliGemma,ReiVLA + FFN,172228,overfitting,143524,0.8125,0.5125
+SmolVLM2,Dense AE,229637,overfitting,215285,0.8,0.6
+PaliGemma,Dense AE,229637,overfitting,229637,0.75,0.525
+Qwen3-VL,ReiVLA + FFN,185006,overfitting,172228,0.825,0.5125
+Qwen3-VL,Dense AE,229637,overfitting,172228,0.8125,0.55
+Qwen3-VL,LELE,229637,overfitting,200933,0.75,0.575
+SmolVLM2,LELE,344456,unresolved,272694,0.675,0.45
+SmolVLM2,ReiVLA + FFN,226688,overfitting,186581,0.8,0.45
+PaliGemma,LELE,287047,plateau,229637,0.475,0.425
+Qwen3-VL,ReiVLA r64,344456,unresolved,215285,0.725,0.475
+SmolVLM2,ReiVLA r64,287047,plateau,157876,0.5625,0.2375
+PaliGemma,ReiVLA r64,287047,plateau,229637,0.6125,0.35
