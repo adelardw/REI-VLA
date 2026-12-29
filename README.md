@@ -216,6 +216,18 @@ A separate action expert learns its own transformer blocks. REI-VLA reuses the a
 
 [Actions as Language (VLM2VLA)](https://vlm2vla.github.io/) represents movements in natural language. REI-VLA predicts continuous chunks using flow matching. The [π₀](https://arxiv.org/abs/2410.24164) action expert motivates the comparison. ProjectedAE is our own matched-budget baseline. [Attention equations and RoPE details →](docs/attention.md)
 
+## Merged inference
+
+Load the trained adapter before merging. With reverse LoRA, actions use the merged weights and text uses an approximate inverse correction. [Timings and paired text outputs](results/inference/) include the observed BF16 differences.
+
+```python
+policy = policy.eval().merged_for_inference(reverse_lora=True)
+prefix = policy.prepare_prefix(inputs)
+actions = policy.sample_from_prefix(state, prefix, H=8, steps=1)
+```
+
+Recompute the prefix whenever the image or instruction changes. Reuse it only for unchanged inputs.
+
 ## Joint LIBERO · repeat validation
 
 Snapshot from 2026-12-29 UTC. Each row uses the last completed validation for one run. Steps differ across runs. Each SR uses 80 validation episodes, 20 per suite. The [seed 401 test data](results/libero-401/) remain separate.

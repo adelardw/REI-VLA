@@ -1,0 +1,21 @@
+index,question,exact,first,kl,mae,base,reverse
+1,First action,True,True,0.0024344795383512974,0.08003965020179749,pick up the black bowl,pick up the black bowl
+41,First action,True,True,0.004235355649143457,0.12087462097406387,pick up the black bowl,pick up the black bowl
+81,First action,True,True,0.0021561256144195795,0.07128764688968658,pick up the black bowl from table center,pick up the black bowl from table center
+131,First action,True,True,0.0038697412237524986,0.07150433957576752,pick up the orange juice,pick up the orange juice
+171,First action,True,True,0.00019300816347822547,0.08269305527210236,pick up the ketchup,pick up the ketchup
+211,First action,True,True,0.0002374434843659401,0.07133087515830994,pick up the wine bottle,pick up the wine bottle
+261,First action,False,False,0.014432229101657867,0.0985400602221489,pick up the stove,move to the stove
+301,First action,True,True,0.00017169582133647054,0.07115816324949265,turn on the stove,turn on the stove
+341,First action,True,True,0.02116984687745571,0.0967058539390564,pick up the book,pick up the book
+391,First action,True,True,0.002529345452785492,0.07093008607625961,pick up the alphabet soup,pick up the alphabet soup
+1,Scene description,True,True,1.797238837752957e-06,0.059308528900146484,"A robotic arm is positioned on a wooden floor, interacting with a small bowl, a plate, and a black drawer.","A robotic arm is positioned on a wooden floor, interacting with a small bowl, a plate, and a black drawer."
+41,Scene description,False,True,4.494277527555823e-05,0.07120679318904877,"A robotic arm is positioned over a table with a plate, a small packet, a bowl, and a black box, suggesting a setup for a task like food preparation or assembly.","A robotic arm is positioned over a table with a plate, a small packet, a bowl, and a black box."
+81,Scene description,False,True,1.914982931339182e-06,0.076266810297966,"A robotic arm is positioned over a table with a small box, a circular object, and a black box with a drawer.","A robotic arm is positioned on a wooden table, holding a small, round object, with a small box and a black drawer nearby."
+131,Scene description,False,True,1.0581210290183662e-06,0.0609077513217926,"A robotic arm is picking up a bottle of sauce from a wicker basket, while several other bottles are scattered on a tiled floor.","A robotic arm is picking up a bottle of dressing and placing it into a wicker basket, while several other bottles are scattered on the floor."
+171,Scene description,True,True,1.6225749277509749e-06,0.1933411955833435,"A robotic arm is positioned over a collection of various bottles, a basket, and a small blue box on a tiled floor.","A robotic arm is positioned over a collection of various bottles, a basket, and a small blue box on a tiled floor."
+211,Scene description,False,True,8.047144547163043e-06,0.06493686884641647,"A robotic arm is positioned over a table with various kitchen items, including a plate, a bowl, a bottle, and a small blue box.","A robotic arm is positioned over a table with various kitchen items, including a bowl, a plate, a bottle, and a small blue box."
+261,Scene description,True,True,6.766241858713329e-05,0.06118926778435707,"A cluttered kitchen counter with a microscope, a bottle, a plate, a bowl, a small box, and a wooden block.","A cluttered kitchen counter with a microscope, a bottle, a plate, a bowl, a small box, and a wooden block."
+301,Scene description,True,True,0.00015857174003031105,0.06893321871757507,"A robotic arm is positioned above a kitchen counter with a coffee maker, a frying pan, and a stovetop.","A robotic arm is positioned above a kitchen counter with a coffee maker, a frying pan, and a stovetop."
+341,Scene description,True,True,1.3910103007219732e-06,0.10230286419391632,"A robotic arm is placing a black object into a brown tray on a wooden table, next to a white mug and a potted plant.","A robotic arm is placing a black object into a brown tray on a wooden table, next to a white mug and a potted plant."
+391,Scene description,True,True,0.00014124560402706265,0.0912790521979332,"A robotic arm is positioned over a wooden table, next to a wicker basket, two cans, and a small blue object.","A robotic arm is positioned over a wooden table, next to a wicker basket, two cans, and a small blue object."
