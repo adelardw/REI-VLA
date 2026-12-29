@@ -32,7 +32,7 @@ f_F^0(x_i)=W_Fx_i+b_F,\qquad
 \Delta_F(x_i)=\frac{\alpha}{r}\left[B_F(A_Fx_i+b_{A,F})+b_{B,F}\right].
 $$
 
-Here $A_F$ maps $D$ inputs to $r$ features, and $B_F$ maps those features to $h_q d$ outputs for queries or $h_{kv}d$ for keys and values. The reported rank and scale are $r=\alpha=8$. A base bias is zero if absent. Each layer and projection has separate parameters.
+Here $A_F$ maps $D$ inputs to $r$ features, and $B_F$ maps those features to $h_q d$ outputs for queries or $h_{kv}d$ for keys and values. The main configuration uses $r=\alpha=24$. Archived attention-only experiments include rank 8. A base bias is zero if absent. Each layer and projection has separate parameters.
 
 | Call | Prefix projections | New token projections | What is retained |
 |:--|:--|:--|:--|
@@ -90,6 +90,8 @@ $$
 $$
 X^{\ell+1}=G^\ell+\mathrm{Down}^\ell(F^\ell).
 $$
+
+Gate, Up and Down use the same LoRA formula as Q, K and V, each with its own input and output dimensions. For merged action inference every projection uses $W_F^\prime=W_F+(\alpha/r) B_F A_F$ and $b_F^\prime=b_F+(\alpha/r)(B_F b_{A,F}+b_{B,F})$. Reverse LoRA subtracts the update for text. Rounding can affect the result.
 
 Attention mixes positions. The FFN processes each position independently. During the prefix pass these updated states feed the next layer, which creates its own K/V. During a suffix pass only the new hidden states continue through the decoder. Native model-specific operations stay active, including Gemma input scaling and Qwen3-VL's extra visual features at selected image-input layers.
 

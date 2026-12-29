@@ -46,9 +46,8 @@ class ActionBlock(nn.Module):
         # Как в контрольном AE, остаток бюджета — активные смещения FFN.
         self.bias = nn.Parameter(torch.zeros(bias_count)) if bias_count else None
 
-    def forward(self, x, kv, mask, cos, sin):
-        B, T, D = x.shape
-        y = self.norm(x)
+    def attention(self, y, kv, mask, cos, sin):
+        B, T, _ = y.shape
         shape = (B, T, -1, self.head_dim)
         q = self.q_norm(self.q_proj(y).view(shape)).transpose(1, 2)
         k = self.k_norm(self.k_proj(y).view(shape)).transpose(1, 2)
@@ -66,13 +65,46 @@ class ActionBlock(nn.Module):
             k = k.repeat_interleave(self.groups, dim=1)
             v = v.repeat_interleave(self.groups, dim=1)
         h = F.scaled_dot_product_attention(q, k, v, attn_mask=mask, scale=self.scale)
-        x = x + self.o_proj(h.transpose(1, 2).flatten(2).to(x.dtype))
+        return self.o_proj(h.transpose(1, 2).flatten(2).to(y.dtype))
 
-        y = self.ffn_norm(x)
+    def feed_forward(self, y):
         gate = self.w(y)
         if self.bias is not None:
             gate = gate + F.pad(self.bias, (0, gate.shape[-1] - self.bias.numel()))
-        return x + self.v(F.silu(gate) * self.u(y))
+        return self.v(F.silu(gate) * self.u(y))
+
+    def forward(self, x, kv, mask, cos, sin):
+        x = x + self.attention(self.norm(x), kv, mask, cos, sin)
+        return x + self.feed_forward(self.ffn_norm(x))
+
+
+class AdaptiveRMSNorm(nn.Module):
+    def __init__(self, width, gated=True):
+        super().__init__()
+        self.parts = 3 if gated else 2
+        self.modulation = nn.Linear(width, self.parts * width)
+        nn.init.zeros_(self.modulation.weight)
+        nn.init.zeros_(self.modulation.bias)
+
+    def forward(self, x, condition):
+        parts = self.modulation(condition).chunk(self.parts, dim=-1)
+        y = F.rms_norm(x.float(), (x.shape[-1],), eps=1e-6)
+        normalized = (y * (1 + parts[0].float()) + parts[1].float()).to(x.dtype)
+        return normalized, parts[2] if self.parts == 3 else None
+
+
+class AdaptiveActionBlock(ActionBlock):
+    def __init__(self, attn, width):
+        super().__init__(attn, width, rank=None)
+        self.norm = AdaptiveRMSNorm(width)
+        self.ffn_norm = AdaptiveRMSNorm(width)
+
+    def forward(self, x, kv, mask, cos, sin, condition):
+        y, gate = self.norm(x, condition)
+        x = x + gate * self.attention(y, kv, mask, cos, sin)
+        y, gate = self.ffn_norm(x, condition)
+        return x + gate * self.feed_forward(y)
+
 
 
 class AlternatingReiVLA(VLARei0):
@@ -149,6 +181,8 @@ class AlternatingReiVLA(VLARei0):
 class ActionExpert(nn.Module):
     """Dense action attention at every VLM layer, with the original SwiGLU FFNs."""
 
+    adaptive = False
+
     def __init__(self, vlm_model, state_dim=8, action_dim=7, ae_dim=None):
         super().__init__()
         vlm = getattr(vlm_model, 'model', vlm_model)
@@ -180,16 +214,26 @@ class ActionExpert(nn.Module):
         self.blocks = nn.ModuleList()
         for i, layer in enumerate(layers):
             # Каждая проекция — один nn.Linear без промежуточного слоя.
-            block = ActionBlock(layer.self_attn, ae_dim, rank=None)
+            if self.adaptive:
+                block = AdaptiveActionBlock(layer.self_attn, ae_dim)
+            else:
+                block = ActionBlock(layer.self_attn, ae_dim, rank=None)
             block.init_ffn(ae_dim, hidden + int(i < extra), bias if i == 0 else 0)
             self.blocks.append(block)
 
         self.state_encoder = nn.Linear(state_dim, ae_dim)
         self.action_encoder = nn.Linear(action_dim, ae_dim)
-        self.t_pe = TimePosEncoder(ae_dim)
-        self.time_mlp = nn.Sequential(nn.Linear(2 * ae_dim, ae_dim), nn.SiLU(),
-                                      nn.Linear(ae_dim, ae_dim))
-        self.norm = nn.RMSNorm(ae_dim, eps=1e-6)
+        if self.adaptive:
+            periods = 0.004 * 1000 ** torch.linspace(0, 1, ae_dim // 2)
+            self.register_buffer('time_periods', periods)
+            self.time_mlp = nn.Sequential(nn.Linear(ae_dim, ae_dim), nn.SiLU(),
+                                          nn.Linear(ae_dim, ae_dim), nn.SiLU())
+            self.norm = AdaptiveRMSNorm(ae_dim, gated=False)
+        else:
+            self.t_pe = TimePosEncoder(ae_dim)
+            self.time_mlp = nn.Sequential(nn.Linear(2 * ae_dim, ae_dim), nn.SiLU(),
+                                          nn.Linear(ae_dim, ae_dim))
+            self.norm = nn.RMSNorm(ae_dim, eps=1e-6)
         self.vel_head = nn.Linear(ae_dim, action_dim)
         self.tau_sampler = torch.distributions.Beta(1, 1.5)
         self.to(device=next(vlm.parameters()).device)
@@ -250,3 +294,20 @@ class ActionExpert(nn.Module):
             tau = z.new_full((z.shape[0],), step / steps)
             z = z + self.predict_velocity(z, tau, context) / steps
         return z
+
+
+class DenseAE(ActionExpert):
+    """Time-conditioned dense expert used for LIBERO pi05-state checkpoints."""
+    adaptive = True
+
+    def predict_velocity(self, noise_chunk, tau, context):
+        state, kv, mask, cos, sin = context
+        H = noise_chunk.shape[1]
+        # The local flow runs noise -> actions; OpenPI conditions on the remaining noise time.
+        phase = (1 - tau.reshape(-1, 1).float()) * (2 * torch.pi / self.time_periods)
+        condition = self.time_mlp(torch.cat([phase.sin(), phase.cos()], dim=-1))[:, None, :]
+        x = torch.cat((state, self.action_encoder(noise_chunk)), dim=1)
+        for block, pair in zip(self.blocks, kv, strict=True):
+            x = block(x, pair, mask, cos, sin, condition)
+        x, _ = self.norm(x[:, -H:], condition)
+        return self.vel_head(x)

@@ -37,7 +37,7 @@
 <rect x="100" y="652" width="800" height="62" rx="9" fill="#fff5ed" stroke="#ffac7a" stroke-width="1.5"/>
 <text x="500" y="692" style="font-family:Georgia,serif;font-size:29px;font-weight:400;fill:#1c2127">Attention = softmax(Q<tspan dy="6" style="font-size:21px">P</tspan><tspan dy="-6"> K</tspan><tspan dy="6" style="font-size:21px">P</tspan><tspan dy="-6">ᵀ / √d + M</tspan><tspan dy="6" style="font-size:21px">P</tspan><tspan dy="-6">) V</tspan><tspan dy="6" style="font-size:21px">P</tspan></text>
 <text x="500" y="753" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Merge heads → output projection + residual</text>
-<text x="500" y="785" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">RMSNorm → FFN + residual</text>
+<text x="500" y="785" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">RMSNorm → FFN (Gate, Up, Down + LoRA) + residual</text>
 <text x="500" y="839" style="font-size:24px;text-anchor:middle;font-weight:420;fill:#565e66;">Queries stay in prefill. Only keys and values pass to decoding.</text>
 <path d="M901 589 L966 589 L966 876 L835 876 L835 898" stroke="#356fe1" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
 <path d="M840 887 L835 898 L830 887" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
@@ -87,7 +87,7 @@
 <text x="500" y="1750" style="font-family:Georgia,serif;font-size:29px;font-weight:400;fill:#1c2127">Attention = softmax(QKᵀ / √d + M) V</text>
 <text x="500" y="1783" style="font-size:23px;text-anchor:middle;font-weight:420;fill:#565e66;">9 queries × 17 keys   ·   State cannot read actions</text>
 <text x="500" y="1836" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Merge heads → output projection + residual</text>
-<text x="500" y="1868" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">RMSNorm → FFN + residual</text>
+<text x="500" y="1868" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">RMSNorm → FFN (Gate, Up, Down + LoRA) + residual</text>
 <path d="M910 974 L966 974 L966 1695 L901 1695" stroke="#356fe1" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
 <path d="M912 1690 L901 1695 L912 1700" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <path d="M500 1884 L500 1920" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
