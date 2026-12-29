@@ -59,7 +59,7 @@ REI-VLA uses the VLM’s own decoder for actions and text. Each diagram follows 
 
 ### Text generation
 
-[![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](docs/assets/language.svg)](docs/assets/language.svg)
+[![Text generation using the base projections or their Reverse LoRA approximation. Prefill produces the first token. Each decoding step extends the cache by one position.](docs/assets/language.svg)](docs/assets/language.svg)
 
 ## A forward pass through REI-VLA
 
@@ -248,6 +248,8 @@ Recompute the prefix whenever the image or instruction changes. Reuse it only fo
 ### Action latency
 
 SmolVLM2-500M on a shared RTX 4090, BF16, batch 1, eight actions and one Euler step. Each call includes a fresh prefill. The benchmark rotates the four methods over the same ten LIBERO scenes and measures 40 calls per method after warmup. Lower is faster.
+
+[![SmolVLM2 action latency for 160 calls. Merging reduces median REI-VLA latency from 125.15 to 79.72 ms.](docs/assets/smol-latency.svg)](docs/assets/smol-latency.svg)
 
 | Policy | Median ms per chunk | Middle 50% (ms) |
 |---|---:|---:|
@@ -627,7 +629,7 @@ Columns 0–9 give successful episodes out of 50 for each LIBERO task ID. Each r
 
 At one Euler step on familiar tasks, REI-VLA completed **292/606 (48.2%)** paired starts versus **220/606 (36.3%)** for ProjectedAE. It led in four of six backbone–suite comparisons. At this setting the median relative increase in chunk latency across the six comparisons was **6.6%**.
 
-![Success across the six one-step comparisons. REI-VLA leads on both Qwen3-VL suites, SmolVLM2 LIBERO-Goal and PaliGemma LangGap](docs/assets/success.svg)
+![Archived REI-VLA versus ProjectedAE success across the six one-step comparisons. REI-VLA leads on both Qwen3-VL suites, SmolVLM2 LIBERO-Goal and PaliGemma LangGap](docs/assets/success.svg)
 
 | Backbone | Trainable per method | LIBERO-Goal · REI / AE | LangGap · REI / AE |
 |:--|--:|--:|--:|

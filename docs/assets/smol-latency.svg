@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="title description">
+<title id="title">SmolVLM2 action latency</title><desc id="description">40 calls per policy. Dots show individual calls. Bars show the middle half and white markers identify medians. Fewer milliseconds is faster.</desc>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial,sans-serif" fill="#192935">
+<text x="32" y="44" font-size="31" font-weight="700" text-anchor="start" fill="#192935">Action latency per chunk</text>
+<text x="968" y="43" font-size="21" font-weight="600" text-anchor="end" fill="#192935">SmolVLM2   /   RTX 4090</text>
+<text x="32" y="79" font-size="20" font-weight="400" text-anchor="start" fill="#506375">Fresh prefill + 8 actions   ·   BF16   ·   1 Euler step   ·   40 calls per policy</text>
+<text x="968" y="127" font-size="19" font-weight="600" text-anchor="end" fill="#192935">Median</text>
+<path d="M248 141v268" stroke="#dee6eb"/>
+<text x="248" y="127" font-size="17" font-weight="400" text-anchor="middle" fill="#192935">40</text>
+<path d="M332 141v268" stroke="#dee6eb"/>
+<text x="332" y="127" font-size="17" font-weight="400" text-anchor="middle" fill="#192935">60</text>
+<path d="M416 141v268" stroke="#dee6eb"/>
+<text x="416" y="127" font-size="17" font-weight="400" text-anchor="middle" fill="#192935">80</text>
+<path d="M500 141v268" stroke="#dee6eb"/>
+<text x="500" y="127" font-size="17" font-weight="400" text-anchor="middle" fill="#192935">100</text>
+<path d="M584 141v268" stroke="#dee6eb"/>
+<text x="584" y="127" font-size="17" font-weight="400" text-anchor="middle" fill="#192935">120</text>
+<path d="M668 141v268" stroke="#dee6eb"/>
+<text x="668" y="127" font-size="17" font-weight="400" text-anchor="middle" fill="#192935">140</text>
+<path d="M752 141v268" stroke="#dee6eb"/>
+<text x="752" y="127" font-size="17" font-weight="400" text-anchor="middle" fill="#192935">160</text>
+<path d="M836 141v268" stroke="#dee6eb"/>
+<text x="836" y="127" font-size="17" font-weight="400" text-anchor="middle" fill="#192935">180</text>
+<text x="32" y="180" font-size="22" font-weight="600" text-anchor="start" fill="#375991">REI-VLA</text>
+<text x="968" y="180" font-size="22" font-weight="600" text-anchor="end" fill="#375991">125.15</text>
+<circle cx="582.35" cy="155" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="582.71" cy="180.2" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="586.64" cy="165.8" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="588.43" cy="191" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="588.5" cy="176.6" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="590.88" cy="162.2" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="591.27" cy="187.4" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="594.3" cy="173" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="596.14" cy="158.6" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="596.69" cy="183.8" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="597.94" cy="169.4" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="599.23" cy="155" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="599.36" cy="180.2" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="600.06" cy="165.8" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="600.6" cy="191" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="603.05" cy="176.6" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="603.69" cy="162.2" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="603.86" cy="187.4" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="604.88" cy="173" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="605.14" cy="158.6" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="606.14" cy="183.8" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="608.07" cy="169.4" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="610.03" cy="155" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="610.58" cy="180.2" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="611.55" cy="165.8" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="612.31" cy="191" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="614.29" cy="176.6" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="622.24" cy="162.2" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="622.48" cy="187.4" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="622.58" cy="173" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="628.49" cy="158.6" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="630.78" cy="183.8" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="631.8" cy="169.4" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="634.62" cy="155" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="637.15" cy="180.2" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="675" cy="165.8" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="683.81" cy="191" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="687.77" cy="176.6" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="692.86" cy="162.2" r="3.3" fill="#375991" opacity=".42"/>
+<circle cx="727.45" cy="187.4" r="3.3" fill="#375991" opacity=".42"/>
+<path d="M597.63 173H624.06" stroke="#375991" stroke-width="10" stroke-linecap="round"/><circle cx="605.64" cy="173" r="6.5" stroke="#375991" stroke-width="3" fill="white"/>
+<text x="32" y="248" font-size="22" font-weight="600" text-anchor="start" fill="#067664">REI-VLA merged</text>
+<text x="968" y="248" font-size="22" font-weight="600" text-anchor="end" fill="#067664">79.72</text>
+<circle cx="372.12" cy="223" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="373.31" cy="248.2" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="375.01" cy="233.8" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="379.3" cy="259" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="382.72" cy="244.6" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="383.87" cy="230.2" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="385.4" cy="255.4" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="385.54" cy="241" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="385.75" cy="226.6" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="387.45" cy="251.8" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="389.45" cy="237.4" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="390.02" cy="223" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="392.41" cy="248.2" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="392.58" cy="233.8" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="392.63" cy="259" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="392.9" cy="244.6" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="394.69" cy="230.2" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="397.96" cy="255.4" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="410.32" cy="241" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="414.12" cy="226.6" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="415.5" cy="251.8" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="419.12" cy="237.4" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="425.19" cy="223" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="425.9" cy="248.2" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="431.83" cy="233.8" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="433.71" cy="259" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="442.82" cy="244.6" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="446.55" cy="230.2" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="451.27" cy="255.4" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="454.33" cy="241" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="455.22" cy="226.6" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="460.86" cy="251.8" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="462.63" cy="237.4" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="462.79" cy="223" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="464.32" cy="248.2" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="477.86" cy="233.8" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="485.82" cy="259" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="492.2" cy="244.6" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="501.82" cy="230.2" r="3.3" fill="#067664" opacity=".42"/>
+<circle cx="511.14" cy="255.4" r="3.3" fill="#067664" opacity=".42"/>
+<path d="M388.95 241H454.55" stroke="#067664" stroke-width="10" stroke-linecap="round"/><circle cx="414.81" cy="241" r="6.5" stroke="#067664" stroke-width="3" fill="white"/>
+<text x="32" y="316" font-size="22" font-weight="600" text-anchor="start" fill="#ac5112">Dense AE</text>
+<text x="968" y="316" font-size="22" font-weight="600" text-anchor="end" fill="#ac5112">80.82</text>
+<circle cx="397.63" cy="291" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="399.53" cy="316.2" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="400.53" cy="301.8" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="403.43" cy="327" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="403.59" cy="312.6" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="404.05" cy="298.2" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="404.07" cy="323.4" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="405.65" cy="309" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="408.86" cy="294.6" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="408.92" cy="319.8" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="409.28" cy="305.4" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="410.63" cy="291" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="410.65" cy="316.2" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="411.12" cy="301.8" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="411.13" cy="327" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="412.11" cy="312.6" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="412.97" cy="298.2" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="417.04" cy="323.4" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="417.2" cy="309" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="418.23" cy="294.6" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="420.65" cy="319.8" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="420.74" cy="305.4" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="422.13" cy="291" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="422.33" cy="316.2" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="422.76" cy="301.8" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="425.74" cy="327" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="433.27" cy="312.6" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="438.95" cy="298.2" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="439.56" cy="323.4" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="440.29" cy="309" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="442.36" cy="294.6" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="451.27" cy="319.8" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="453.36" cy="305.4" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="458.95" cy="291" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="472.06" cy="316.2" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="488.2" cy="301.8" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="489.48" cy="327" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="489.51" cy="312.6" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="508.6" cy="298.2" r="3.3" fill="#ac5112" opacity=".42"/>
+<circle cx="508.72" cy="323.4" r="3.3" fill="#ac5112" opacity=".42"/>
+<path d="M409.19 309H440.8" stroke="#ac5112" stroke-width="10" stroke-linecap="round"/><circle cx="419.44" cy="309" r="6.5" stroke="#ac5112" stroke-width="3" fill="white"/>
+<text x="32" y="384" font-size="22" font-weight="600" text-anchor="start" fill="#744da5">LELE</text>
+<text x="968" y="384" font-size="22" font-weight="600" text-anchor="end" fill="#744da5">71.73</text>
+<circle cx="352.49" cy="359" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="352.88" cy="384.2" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="353.52" cy="369.8" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="356.33" cy="395" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="357.59" cy="380.6" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="358.45" cy="366.2" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="363.9" cy="391.4" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="363.94" cy="377" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="365.28" cy="362.6" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="365.62" cy="387.8" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="366.98" cy="373.4" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="367.88" cy="359" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="368.15" cy="384.2" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="370.9" cy="369.8" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="373.7" cy="395" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="374.07" cy="380.6" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="374.51" cy="366.2" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="379.57" cy="391.4" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="380.46" cy="377" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="380.81" cy="362.6" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="381.72" cy="387.8" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="383.11" cy="373.4" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="383.67" cy="359" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="385.11" cy="384.2" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="392.68" cy="369.8" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="394.72" cy="395" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="395.83" cy="380.6" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="399.49" cy="366.2" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="406.04" cy="391.4" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="412.11" cy="377" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="414.49" cy="362.6" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="416.44" cy="387.8" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="419.08" cy="373.4" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="423.2" cy="359" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="425.04" cy="384.2" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="435.63" cy="369.8" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="436.23" cy="395" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="437.03" cy="380.6" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="456.59" cy="366.2" r="3.3" fill="#744da5" opacity=".42"/>
+<circle cx="459.1" cy="391.4" r="3.3" fill="#744da5" opacity=".42"/>
+<path d="M366.64 377H412.71" stroke="#744da5" stroke-width="10" stroke-linecap="round"/><circle cx="381.27" cy="377" r="6.5" stroke="#744da5" stroke-width="3" fill="white"/>
+<text x="32" y="448" font-size="19" font-weight="400" text-anchor="start" fill="#192935">Dots show calls. Thick lines span the middle 50%. Rings mark medians.</text>
+<text x="32" y="478" font-size="19" font-weight="400" text-anchor="start" fill="#506375">Time in milliseconds   ·   Lower is faster   ·   GPU shared with training</text>
+</g></svg>

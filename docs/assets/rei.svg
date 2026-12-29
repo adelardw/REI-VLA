@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="2273" viewBox="0 0 1000 2273" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="2421" viewBox="0 0 1000 2421" role="img" aria-labelledby="title description">
 <title id="title">REI-VLA · Action generation</title>
-<desc id="description">Action prefill applies a learned low-rank update to the image and instruction queries, keys and values. Each layer stores its rotated keys and unrotated values. The same layer uses them during every action update.</desc>
+<desc id="description">The unmerged policy adapts Q, K, V, Gate, Up and Down on both passes. Each layer stores its rotated keys and unrotated values. The same layer uses them during every action update.</desc>
 <style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #191d20; font-size: 20px; font-weight: 500; text-anchor: middle; } .note { fill: #777b7e; font-size: 17px; font-weight: 400; }</style>
 <rect width="100%" height="100%" fill="white"/>
 <text x="40" y="50" style="font-size:34px;text-anchor:start;font-weight:600;fill:#191d20;">REI-VLA  /  Action generation</text>
-<text x="960" y="49" style="font-size:26px;text-anchor:end;font-weight:420;fill:#565e66;">sample()   ·   α = r = 8</text>
+<text x="960" y="49" style="font-size:26px;text-anchor:end;font-weight:420;fill:#565e66;">sample()   ·   α = r = 24</text>
 <path d="M40 76 L960 76" stroke="#d6d9db" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
 <text x="49" y="128" style="font-size:31px;text-anchor:start;font-weight:600;fill:#191d20;">1. Prefill</text>
 <text x="920" y="128" style="font-size:24px;text-anchor:end;font-weight:420;fill:#565e66;">Once per observation</text>
@@ -19,7 +19,7 @@
 <text x="902" y="310" style="font-size:25px;text-anchor:end;font-weight:420;fill:#565e66;">× L layers</text>
 <rect x="100" y="333" width="800" height="193" rx="9" fill="#ffffff" stroke="#cdcecc" stroke-width="1.4"/>
 <text x="500" y="372" style="font-size:27px;text-anchor:middle;font-weight:510;fill:#191d20;">P = RMSNorm(image and text positions)</text>
-<text x="500" y="409" style="font-size:24px;text-anchor:middle;font-weight:510;fill:#984612;">W is frozen. LoRA learns A and B for each projection.</text>
+<text x="500" y="409" style="font-size:24px;text-anchor:middle;font-weight:510;fill:#984612;">Before merge, each projection adds its own LoRA update.</text>
 <path d="M365 426 L365 510" stroke="#dadbdd" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <path d="M635 426 L635 510" stroke="#dadbdd" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <text x="232" y="455" style="font-size:25px;text-anchor:middle;font-weight:600;fill:#191d20;">Query</text>
@@ -31,13 +31,13 @@
 <path d="M500 527 L500 555" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
 <path d="M505 544 L500 555 L495 544" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="100" y="556" width="800" height="66" rx="8" fill="#ffffff" stroke="#cdcecc" stroke-width="1.4"/>
-<text x="500" y="598" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Rotate the image and text queries and keys with RoPE</text>
+<text x="500" y="598" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Apply Q/K norms where used, then RoPE on queries and keys</text>
 <path d="M500 623 L500 651" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
 <path d="M505 640 L500 651 L495 640" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="100" y="652" width="800" height="62" rx="9" fill="#fff5ed" stroke="#ffac7a" stroke-width="1.5"/>
 <text x="500" y="692" style="font-family:Georgia,serif;font-size:29px;font-weight:400;fill:#1c2127">Attention = softmax(Q<tspan dy="6" style="font-size:21px">P</tspan><tspan dy="-6"> K</tspan><tspan dy="6" style="font-size:21px">P</tspan><tspan dy="-6">ᵀ / √d + M</tspan><tspan dy="6" style="font-size:21px">P</tspan><tspan dy="-6">) V</tspan><tspan dy="6" style="font-size:21px">P</tspan></text>
 <text x="500" y="753" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Merge heads → output projection + residual</text>
-<text x="500" y="785" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">RMSNorm → FFN (Gate, Up, Down + LoRA) + residual</text>
+<text x="500" y="785" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">RMSNorm → FFN with LoRA on Gate, Up, Down → add residual</text>
 <text x="500" y="839" style="font-size:24px;text-anchor:middle;font-weight:420;fill:#565e66;">Queries stay in prefill. Only keys and values pass to decoding.</text>
 <path d="M901 589 L966 589 L966 876 L835 876 L835 898" stroke="#356fe1" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
 <path d="M840 887 L835 898 L830 887" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
@@ -65,7 +65,7 @@
 <text x="902" y="1327" style="font-size:25px;text-anchor:end;font-weight:420;fill:#565e66;">× L layers</text>
 <rect x="100" y="1350" width="800" height="193" rx="9" fill="#ffffff" stroke="#cdcecc" stroke-width="1.4"/>
 <text x="500" y="1389" style="font-size:27px;text-anchor:middle;font-weight:510;fill:#191d20;">U = RMSNorm([state; action₁; …; action₈])</text>
-<text x="500" y="1426" style="font-size:24px;text-anchor:middle;font-weight:510;fill:#984612;">Apply the same LoRA weights used in prefill.</text>
+<text x="500" y="1426" style="font-size:24px;text-anchor:middle;font-weight:510;fill:#984612;">Use the same adapted projections as in prefill.</text>
 <path d="M365 1443 L365 1527" stroke="#dadbdd" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <path d="M635 1443 L635 1527" stroke="#dadbdd" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <text x="232" y="1472" style="font-size:25px;text-anchor:middle;font-weight:600;fill:#191d20;">Query</text>
@@ -77,7 +77,7 @@
 <path d="M500 1544 L500 1572" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
 <path d="M505 1561 L500 1572 L495 1561" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="100" y="1573" width="800" height="66" rx="8" fill="#ffffff" stroke="#cdcecc" stroke-width="1.4"/>
-<text x="500" y="1615" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Apply RoPE only to the state and action queries and keys</text>
+<text x="500" y="1615" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Normalize Q/K where used. Rotate only the new Q and K.</text>
 <path d="M500 1640 L500 1668" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
 <path d="M505 1657 L500 1668 L495 1657" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="100" y="1669" width="800" height="128" rx="9" fill="#eff9f2" stroke="#8bdca3" stroke-width="1.5"/>
@@ -87,7 +87,7 @@
 <text x="500" y="1750" style="font-family:Georgia,serif;font-size:29px;font-weight:400;fill:#1c2127">Attention = softmax(QKᵀ / √d + M) V</text>
 <text x="500" y="1783" style="font-size:23px;text-anchor:middle;font-weight:420;fill:#565e66;">9 queries × 17 keys   ·   State cannot read actions</text>
 <text x="500" y="1836" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Merge heads → output projection + residual</text>
-<text x="500" y="1868" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">RMSNorm → FFN (Gate, Up, Down + LoRA) + residual</text>
+<text x="500" y="1868" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">RMSNorm → FFN with LoRA on Gate, Up, Down → add residual</text>
 <path d="M910 974 L966 974 L966 1695 L901 1695" stroke="#356fe1" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
 <path d="M912 1690 L901 1695 L912 1700" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <path d="M500 1884 L500 1920" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
@@ -118,4 +118,7 @@
 <rect x="651" y="2136" width="40" height="63" rx="1.5" fill="#eff9f2" stroke="#8bdca3" stroke-width="1.05"/>
 <path d="M651 2145h40M651 2154h40M651 2163h40M651 2172h40M651 2181h40M651 2190h40" fill="none" stroke="#8bdca3" stroke-width=".8" opacity=".8"/>
 <text x="500" y="2238" style="font-size:28px;text-anchor:middle;font-weight:510;fill:#191d20;">8 actions × 7 values after N steps</text>
+<rect x="50" y="2273" width="900" height="118" rx="10" fill="#eff5fc" stroke="#a2c2e0"/>
+<text x="500" y="2318" style="font-size:27px;font-weight:600;fill:#214a76">Merged action path   ·   Q, K, V, Gate, Up, Down</text>
+<text x="500" y="2360" style="font-size:25px;fill:#253847">Merge W′ = W + BA once. Use W′x + b′ in prefill and decoding.</text>
 </svg>

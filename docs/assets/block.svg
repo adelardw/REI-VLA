@@ -86,7 +86,7 @@ text { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
 <polyline points="400,605 400,627" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
 <polyline points="404.5,619.0 400,627 395.5,619.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
 <rect x="187" y="628" width="426" height="46" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.25"/>
-<text x="400.0" y="657.0" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">RMSNorm → original gated FFN</text>
+<text x="400.0" y="657.0" text-anchor="middle" font-size="18" fill="var(--ink)" font-weight="600" class="label">RMSNorm → gated FFN with optional LoRA</text>
 <polyline points="400,675 400,696" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
 <polyline points="404.5,688.0 400,696 395.5,688.0" stroke="var(--edge)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="none"/>
 <rect x="384" y="697" width="32" height="32" rx="16" fill="var(--bg)" stroke="var(--edge)" stroke-width="1.25"/>

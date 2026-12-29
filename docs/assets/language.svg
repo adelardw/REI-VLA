@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="2155" viewBox="0 0 1000 2155" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="2303" viewBox="0 0 1000 2303" role="img" aria-labelledby="title description">
 <title id="title">REI-VLA · Text generation</title>
-<desc id="description">The native decoder reads the image and question without LoRA. The first token comes from prefill. Each text step reads the growing cache and predicts one more token.</desc>
+<desc id="description">The diagram shows the original text projections. Reverse LoRA approximates them after merging. The first token comes from prefill. Each text step reads the growing cache and predicts one more token.</desc>
 <style>text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #191d20; font-size: 20px; font-weight: 500; text-anchor: middle; } .note { fill: #777b7e; font-size: 17px; font-weight: 400; }</style>
 <rect width="100%" height="100%" fill="white"/>
 <text x="40" y="50" style="font-size:34px;text-anchor:start;font-weight:600;fill:#191d20;">REI-VLA  /  Text generation</text>
@@ -19,7 +19,7 @@
 <text x="902" y="310" style="font-size:25px;text-anchor:end;font-weight:420;fill:#565e66;">× L layers</text>
 <rect x="100" y="333" width="800" height="193" rx="9" fill="#ffffff" stroke="#cdcecc" stroke-width="1.4"/>
 <text x="500" y="372" style="font-size:27px;text-anchor:middle;font-weight:510;fill:#191d20;">P = RMSNorm(image and text positions)</text>
-<text x="500" y="409" style="font-size:24px;text-anchor:middle;font-weight:420;fill:#565e66;">Use the original projections without LoRA.</text>
+<text x="500" y="409" style="font-size:24px;text-anchor:middle;font-weight:420;fill:#565e66;">Original weights or Reverse LoRA after merging</text>
 <path d="M365 426 L365 510" stroke="#dadbdd" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <path d="M635 426 L635 510" stroke="#dadbdd" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <text x="232" y="455" style="font-size:25px;text-anchor:middle;font-weight:600;fill:#191d20;">Query</text>
@@ -31,7 +31,7 @@
 <path d="M500 527 L500 555" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
 <path d="M505 544 L500 555 L495 544" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="100" y="556" width="800" height="66" rx="8" fill="#ffffff" stroke="#cdcecc" stroke-width="1.4"/>
-<text x="500" y="598" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Rotate the image and text queries and keys with RoPE</text>
+<text x="500" y="598" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Apply Q/K norms where used, then RoPE on queries and keys</text>
 <path d="M500 623 L500 651" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
 <path d="M505 640 L500 651 L495 640" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="100" y="652" width="800" height="62" rx="9" fill="#fff5ed" stroke="#ffac7a" stroke-width="1.5"/>
@@ -69,7 +69,7 @@
 <text x="902" y="1326" style="font-size:25px;text-anchor:end;font-weight:420;fill:#565e66;">× L layers</text>
 <rect x="100" y="1349" width="800" height="193" rx="9" fill="#ffffff" stroke="#cdcecc" stroke-width="1.4"/>
 <text x="500" y="1388" style="font-size:27px;text-anchor:middle;font-weight:510;fill:#191d20;">T = RMSNorm(current token position)</text>
-<text x="500" y="1425" style="font-size:24px;text-anchor:middle;font-weight:420;fill:#565e66;">Use the original projections without LoRA.</text>
+<text x="500" y="1425" style="font-size:24px;text-anchor:middle;font-weight:420;fill:#565e66;">Original weights or Reverse LoRA after merging</text>
 <path d="M365 1442 L365 1526" stroke="#dadbdd" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <path d="M635 1442 L635 1526" stroke="#dadbdd" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <text x="232" y="1471" style="font-size:25px;text-anchor:middle;font-weight:600;fill:#191d20;">Query</text>
@@ -81,7 +81,7 @@
 <path d="M500 1543 L500 1571" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
 <path d="M505 1560 L500 1571 L495 1560" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="100" y="1572" width="800" height="66" rx="8" fill="#ffffff" stroke="#cdcecc" stroke-width="1.4"/>
-<text x="500" y="1614" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Apply RoPE only to this token’s query and key</text>
+<text x="500" y="1614" style="font-size:25px;text-anchor:middle;font-weight:510;fill:#191d20;">Normalize Q/K where used. Rotate only the new Q and K.</text>
 <path d="M500 1639 L500 1667" stroke="#8c8e90" stroke-width="2" stroke-linejoin="round" fill="none"/>
 <path d="M505 1656 L500 1667 L495 1656" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <rect x="100" y="1668" width="800" height="128" rx="9" fill="#eef3fd" stroke="#83a9f6" stroke-width="1.5"/>
@@ -103,4 +103,7 @@
 <path d="M505 2028 L500 2039 L495 2028" stroke="#8b8d8e" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 <text x="500" y="2077" style="font-size:26px;text-anchor:middle;font-weight:510;fill:#191d20;">The cache now includes the key and value of y₁.</text>
 <text x="500" y="2116" style="font-size:24px;text-anchor:middle;font-weight:420;fill:#565e66;">Feed y₂ back to predict y₃. Repeat until EOS or the token limit.</text>
+<rect x="50" y="2155" width="900" height="118" rx="10" fill="#eff5fc" stroke="#a2c2e0"/>
+<text x="500" y="2200" style="font-size:27px;font-weight:600;fill:#214a76">Reverse LoRA   ·   text with use_lora=False</text>
+<text x="500" y="2242" style="font-size:25px;fill:#253847">For α = r, W′x − B(Ax) ≈ Wx. Biases omitted for clarity.</text>
 </svg>
