@@ -6,7 +6,27 @@ These are archived engineering and offline experiments. The earlier prototypes d
 
 ## Parameter counts
 
-Counts below use the original full-size model configurations, eight state dimensions, seven action dimensions and rank 8. The projected comparison used the exact REI-VLA budget. The native-key and alternating columns are **configuration checks**. Low-rank expert projections plus adjusted FFN widths can match the budget, while dense projections are larger.
+The current `ActionExpert(vlm)` uses dense attention and keeps the previous rank-64 expert's SwiGLU shapes, including the first layer's gate biases. These are trainable parameter counts for eight state dimensions and seven action dimensions.
+
+| Backbone | Expert width | SwiGLU hidden width | First-layer gate biases | Trainable parameters |
+|:--|--:|:--|--:|--:|
+| SmolVLM2-500M | 80 | 497 for 12 layers, then 496 | 16 | 10,392,263 |
+| Qwen3-VL-2B | 128 | 702 for 25 layers, then 701 | 256 | 29,634,055 |
+| PaliGemma-3B | 128 | 752 for 4 layers, then 751 | 0 | 15,866,503 |
+
+### Matched ranks
+
+[LIBERO configurations](../examples/matched.py) use one rank for all LoRA layers in both methods and all factorized LELE expert projections. The scale is fixed at `alpha / r = 1`. Dense AE has no attention rank. The LELE constructor uses its own parameter count to retain the FFN shapes from the r64 reference. The percentages below give deviations from Dense AE.
+
+| Backbone | Rank | ReiVLA | LELE | Dense AE |
+|:--|--:|--:|--:|--:|
+| SmolVLM2-500M | 64 | 9,736,903 (−6.31%) | 9,761,655 (−6.07%) | 10,392,263 |
+| Qwen3-VL-2B | 96 | 28,719,239 (−3.09%) | 27,130,823 (−8.45%) | 29,634,055 |
+| PaliGemma-3B | 96 | 16,163,143 (+1.87%) | 15,148,647 (−4.52%) | 15,866,503 |
+
+### Archived configurations
+
+The original comparison below uses rank 8 for REI-VLA. The archived dense native AE used a SwiGLU width of four times the expert width. The projected comparison used the exact REI-VLA budget. The native-key and alternating columns are **configuration checks**. Low-rank expert projections plus adjusted FFN widths can match the budget, while dense projections are larger.
 
 | Backbone | Depth | REI / ProjectedAE | Dense native AE | Dense LELE | Matched native / LELE | LELE expert layers |
 |:--|--:|--:|--:|--:|--:|--:|

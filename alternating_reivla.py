@@ -75,39 +75,114 @@ class ActionBlock(nn.Module):
         return x + self.v(F.silu(gate) * self.u(y))
 
 
-class AlternatingReiVLA(nn.Module):
-    def __init__(self, vlm_model, pattern='LELE', lora_cfg=None,
-                 state_dim=8, action_dim=7, ae_dim=128,
+class AlternatingReiVLA(VLARei0):
+    """L adapts the prefix. E reads the corresponding VLM cache for actions."""
+
+    def __init__(self, vlm_model, lora_cfg, decoder_name=None, vlm_dim=None,
+                 state_dim=8, action_dim=7, ae_dim=128, pattern='LELE',
                  attention_rank=None, budget=None):
+        vlm = getattr(vlm_model, 'model', vlm_model)
+        kind = vlm.config.model_type
+        decoder_name = decoder_name or ('text_model' if kind == 'smolvlm' else 'language_model')
+        layers = getattr(vlm, decoder_name).layers
+        if pattern != 'LELE' or len(layers) % 2:
+            raise ValueError('LELE needs an even number of layers')
+        if ae_dim < 2 or ae_dim % 2:
+            raise ValueError('Use a positive even expert width')
+        if any(isinstance(m, LoRAE) for m in vlm.modules()):
+            raise ValueError('Pass a fresh VLM without LoRA')
+
+        # Входы и голова из ReiVLA работают в ширине эксперта.
+        super().__init__(vlm, lora_cfg, decoder_name=decoder_name, vlm_dim=ae_dim, ffn_name=None,
+                         state_dim=state_dim, action_dim=action_dim)
+        self.kind = kind
+        self.decoder_name = decoder_name
+        self.pattern = 'LE' * (len(layers) // 2)
+        self.ae_layers = list(range(1, len(layers), 2))
+        self.blocks = nn.ModuleList()
+        for i in self.ae_layers:
+            attn = layers[i].self_attn
+            # В E оставляем исходные проекции префикса. LoRA остаётся только в L.
+            for name in ('q_proj', 'k_proj', 'v_proj'):
+                setattr(attn, name, getattr(attn, name).layer)
+            self.blocks.append(ActionBlock(attn, ae_dim, attention_rank))
+
+        self.norm = nn.RMSNorm(ae_dim, eps=1e-6)
+        hidden, extra, bias = 4 * ae_dim, 0, 0
+        if budget is not None:
+            units, bias = divmod(budget - trainable(self), 3 * ae_dim)
+            hidden, extra = divmod(units, len(self.blocks))
+            if hidden < 1 or bias > units:
+                raise ValueError('Insufficient budget for LELE')
+        for i, block in enumerate(self.blocks):
+            size = hidden + int(i < extra)
+            block.init_ffn(ae_dim, size, min(size, bias))
+            bias -= min(size, bias)
+        self.to(self.device)
+
+    def predict_velocity(self, noise_chunk, state, tau, cache, attention_mask):
+        t = self.t_pe(tau.to(self.device))
+        H = noise_chunk.shape[1]
+        state_embed = self.state_encoder(state.to(self.device))
+        action_embed = self.action_encoder(noise_chunk.to(self.device)) + t
+        x = torch.cat([state_embed, action_embed], dim=1)
+
+        pos = cache.get_seq_length() + torch.arange(x.shape[1], device=x.device)[None, :]
+        if self.kind == 'qwen3_vl':
+            pos = pos + self.vlm.rope_deltas
+        elif self.kind == 'paligemma':
+            pos = pos + 1
+        cos, sin = self.decoder.rotary_emb(cache[0][0], pos)
+        for i, block in zip(self.ae_layers, self.blocks, strict=True):
+            x = block(x, cache[i], attention_mask, cos[:, None], sin[:, None])
+        return self.vel_head(self.norm(x))[:, -H:, :]
+
+    def forward(self, inputs, state, noise_chunk, tau):
+        if state.ndim == 2:
+            state = state[:, None]
+        cache = self.prefix(inputs)
+        mask = self.attention_mask(inputs['attention_mask'], state.shape[1],
+                                   noise_chunk.shape[1], cache[0][0].dtype)
+        return self.predict_velocity(noise_chunk, state, tau, cache, mask)
+
+
+class ActionExpert(nn.Module):
+    """Dense action attention at every VLM layer, with the original SwiGLU FFNs."""
+
+    def __init__(self, vlm_model, state_dim=8, action_dim=7, ae_dim=None):
         super().__init__()
         vlm = getattr(vlm_model, 'model', vlm_model)
         self.kind = vlm.config.model_type
         if self.kind not in ('qwen3_vl', 'smolvlm', 'paligemma'):
             raise ValueError(f'Unsupported backbone: {self.kind}')
+        if any(isinstance(m, LoRAE) for m in vlm.modules()):
+            raise ValueError('Pass a fresh VLM instance for ActionExpert')
         self.decoder_name = 'text_model' if self.kind == 'smolvlm' else 'language_model'
         layers = getattr(vlm, self.decoder_name).layers
-        if not pattern or set(pattern) - {'L', 'E'} or ae_dim % 2:
-            raise ValueError('Use an L/E pattern and even ae_dim')
-        self.pattern = (pattern * len(layers))[:len(layers)]
-        if self.pattern[-1] != 'E':
-            raise ValueError('The last layer must be E so every LoRA can affect the actions')
-        if any(isinstance(m, LoRAE) for m in vlm.modules()):
-            raise ValueError('Pass a fresh VLM instance for each policy')
-        if attention_rank is not None and attention_rank < 1:
-            raise ValueError('attention_rank must be positive or None')
-        self.vlm = vlm.requires_grad_(False).eval()
+        if ae_dim is None:
+            ae_dim = 80 if self.kind == 'smolvlm' else 128
+        if ae_dim <= 0 or ae_dim % 2:
+            raise ValueError('ae_dim must be positive and even')
+
+        # Сохраняем FFN из экспериментов r=64, независимо от размера новых Q/K/V/O.
+        # (модель, число слоёв, ширина AE) -> (ширина FFN, слоёв с +1 каналом, смещения)
+        hidden, extra, bias = {
+            ('smolvlm', 32, 80): (496, 12, 16),
+            ('qwen3_vl', 28, 128): (701, 25, 256),
+            ('paligemma', 18, 128): (751, 4, 0),
+        }.get((self.kind, len(layers), ae_dim), (4 * ae_dim, 0, 0))
+
+        self.vlm = vlm
         self.text_model = vlm_model.requires_grad_(False).eval()
-        self.ae_layers = []
+        self.adapted_model = self.text_model
+        self.pattern = 'E' * len(layers)
+        self.ae_layers = list(range(len(layers)))
         self.blocks = nn.ModuleList()
-        lora_cfg = lora_cfg or dict(r=8, alpha=8)
         for i, layer in enumerate(layers):
-            attn = layer.self_attn
-            if self.pattern[i] == 'L':
-                for name in ('q_proj', 'k_proj', 'v_proj'):
-                    setattr(attn, name, LoRAE(getattr(attn, name), **lora_cfg))
-            else:
-                self.ae_layers.append(i)
-                self.blocks.append(ActionBlock(attn, ae_dim, attention_rank))
+            # Каждая проекция — один nn.Linear без промежуточного слоя.
+            block = ActionBlock(layer.self_attn, ae_dim, rank=None)
+            block.init_ffn(ae_dim, hidden + int(i < extra), bias if i == 0 else 0)
+            self.blocks.append(block)
 
         self.state_encoder = nn.Linear(state_dim, ae_dim)
         self.action_encoder = nn.Linear(action_dim, ae_dim)
@@ -117,21 +192,6 @@ class AlternatingReiVLA(nn.Module):
         self.norm = nn.RMSNorm(ae_dim, eps=1e-6)
         self.vel_head = nn.Linear(ae_dim, action_dim)
         self.tau_sampler = torch.distributions.Beta(1, 1.5)
-
-        # SwiGLU: один скрытый канал стоит 3 * ae_dim весов.
-        depth = len(self.blocks)
-        hidden, extra, bias = 4 * ae_dim, 0, 0
-        if budget is not None:
-            units, bias = divmod(budget - trainable(self), 3 * ae_dim)
-            hidden, extra = divmod(units, depth)
-            if hidden < 1 or bias > units:
-                raise ValueError('Insufficient budget. Reduce ae_dim or specify attention_rank.')
-        for i, block in enumerate(self.blocks):
-            size = hidden + int(i < extra)
-            block.init_ffn(ae_dim, size, min(size, bias))
-            bias -= min(size, bias)
-        if budget is not None:
-            assert trainable(self) == budget
         self.to(device=next(vlm.parameters()).device)
 
     apply_noise = VLARei0.apply_noise
@@ -190,8 +250,3 @@ class AlternatingReiVLA(nn.Module):
             tau = z.new_full((z.shape[0],), step / steps)
             z = z + self.predict_velocity(z, tau, context) / steps
         return z
-
-
-class ActionExpert(AlternatingReiVLA):
-    def __init__(self, vlm_model, **kwargs):
-        super().__init__(vlm_model, pattern='E', **kwargs)

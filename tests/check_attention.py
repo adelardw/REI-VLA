@@ -8,7 +8,7 @@ from alternating_reivla import rotate
 @torch.no_grad()
 def check(kind, actions):
     vlm, inputs = tiny(kind)
-    policy = VLARei0(vlm, ae_dim=32).eval()
+    policy = VLARei0.from_vlm(vlm, dict(r=8, alpha=8), ae_dim=32).eval()
     for module in policy.modules():
         if isinstance(module, LoRAE):
             module.B.weight.normal_(std=0.1)  # make LoRA on/off observable
@@ -27,8 +27,8 @@ def check(kind, actions):
         i = attn.layer_idx
         projections = []
         for proj in (attn.q_proj, attn.k_proj, attn.v_proj):
-            assert proj.enabled == actions
-            y = proj.layer(x)
+            assert isinstance(proj, LoRAE) == actions
+            y = proj.layer(x) if actions else proj(x)
             if actions:
                 y = y + proj.scale * proj.B(proj.A(x))
             projections.append(y.view(shape))
@@ -91,18 +91,19 @@ def check(kind, actions):
         torch.testing.assert_close(expected, actual[valid], rtol=1e-5, atol=2e-6)
         block_errors.append((actual[valid] - expected).abs().max().item())
 
+    decoder = policy.decoder if actions else getattr(policy.text_model.model, 'text_model' if kind=='smolvlm' else 'language_model')
     handles = [layer.self_attn.register_forward_hook(compare, with_kwargs=True)
-               for layer in policy.decoder.layers]
+               for layer in decoder.layers]
     handles += [layer.register_forward_hook(check_block, with_kwargs=True)
-                for layer in policy.decoder.layers]
+                for layer in decoder.layers]
     handles.append(policy.vel_head.register_forward_hook(lambda m, x, y: velocities.append(y.shape)))
-    handles.append(vlm.lm_head.register_forward_hook(lambda m, x, y: logits.append(y.shape)))
+    handles.append((vlm if actions else policy.text_model).lm_head.register_forward_hook(lambda m, x, y: logits.append(y.shape)))
     try:
         p = inputs['input_ids'].shape[1]
         if actions:
-            policy.sample(torch.randn(2, 8), inputs, H=8, steps=2)
+            policy.sample(torch.randn(2, 1, 8), inputs, H=8, steps=2)
             assert shapes == [(p, p), (9, p+9), (9, p+9)]
-            assert not logits and velocities == [(2, 8, 7)] * 2
+            assert not logits and velocities == [(2, 9, 7)] * 2
         else:
             policy.generate_text(inputs, do_sample=False, min_new_tokens=3,
                                  max_new_tokens=3, pad_token_id=0)

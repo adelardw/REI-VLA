@@ -49,6 +49,8 @@ def train_step(policy, optimizer, inputs, state, actions):
     # Feed normalized states [B, S] and normalized action chunks [B, H, A].
     policy.train()
     optimizer.zero_grad(set_to_none=True)
+    if state.ndim == 2:
+        state = state[:, None]
     velocity, target = policy.velocity(actions, state, inputs)
     loss = F.mse_loss(velocity.float(), target.float())
     loss.backward()

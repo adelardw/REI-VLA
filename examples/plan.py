@@ -15,6 +15,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     processor = AutoProcessor.from_pretrained(args.model)
     vlm = AutoModelForImageTextToText.from_pretrained(args.model, attn_implementation='sdpa')
-    policy = VLARei0(vlm).to(torch.device(args.device)).eval()
+    policy = VLARei0.from_vlm(vlm.to(args.device), dict(r=8, alpha=8)).eval()
     image = Image.open(args.image).convert('RGB')
     print(plan(policy, processor, image, args.instruction))

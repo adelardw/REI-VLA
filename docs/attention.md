@@ -99,7 +99,7 @@ After all $L$ blocks, apply the backbone's final decoder norm. The next sections
 
 ![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](assets/rei.svg)
 
-Two arguments carry the diagram’s inputs into the decoder in [`predict_velocity()`](../vla_rei0.py#L100-L120). `inputs_embeds` supplies nine positions to the decoder. `past_key_values` supplies a different pair of prompt tensors to each layer. In the diagram, U denotes that layer’s normalized state and action rows. The first layer starts from encoded inputs. Later layers receive the previous layer’s updated rows, which already carry information from the prompt.
+Two arguments carry the diagram’s inputs into the decoder in [`predict_velocity()`](../vla_rei0.py#L182-L236). `inputs_embeds` supplies nine positions to the decoder. `past_key_values` supplies a different pair of prompt tensors to each layer. In the diagram, U denotes that layer’s normalized state and action rows. The first layer starts from encoded inputs. Later layers receive the previous layer’s updated rows, which already carry information from the prompt.
 
 ### Build the prefix once
 
@@ -165,7 +165,7 @@ $$
 p(y_{j+1}\mid C,y_{1:j})=\mathrm{softmax}_{\mathrm{vocab}}\left(\mathrm{LMHead}(h_{\mathrm{last}})\right).
 $$
 
-The example uses greedy decoding. Explicit generation settings may further constrain or sample from the logits. The wrapper returns only new token IDs. It disables action LoRA throughout prefill and decoding by default and restores the previous flags afterward. With different projection weights the text cache cannot be assumed equal to the action cache, even when the image and wording match.
+The example uses greedy decoding. Explicit generation settings may further constrain or sample from the logits. The wrapper returns only new token IDs. By default, the text model shares the backbone parameters and uses its own unadapted projections and cache. With different projection weights the text cache cannot be assumed equal to the action cache, even when the image and wording match.
 
 ## How the masks are built
 
@@ -197,9 +197,9 @@ After verifying attention, the test recomputes both residual additions and the g
 
 | Tiny CPU configuration | Actions · attention | Actions · full block | Text · attention | Text · full block |
 |:--|--:|--:|--:|--:|
-| SmolVLM2 | 2.24e−8 | 1.19e−7 | 7.45e−9 | 2.98e−8 |
-| Qwen3-VL | 2.98e−8 | 1.19e−7 | 1.30e−8 | 1.49e−8 |
-| PaliGemma | 1.86e−8 | 9.54e−7 | 1.12e−8 | 2.98e−8 |
+| SmolVLM2 | 3.35e−8 | 2.38e−7 | 9.31e−9 | 2.98e−8 |
+| Qwen3-VL | 5.22e−8 | 1.19e−7 | 1.12e−8 | 1.49e−8 |
+| PaliGemma | 3.73e−8 | 9.54e−7 | 1.12e−8 | 4.47e−8 |
 
 The three implementations produced the same per-head shapes with eight input slots, including padding. Two Euler steps gave 8 × 8 → 9 × 17 → 9 × 17. Three generated text tokens gave 8 × 8 → 1 × 9 → 1 × 10. The action call ran the velocity head twice. The language call ran the LM head three times. These checks measure numerical agreement. Rollout performance is reported separately.
 
@@ -227,7 +227,7 @@ The [native expert](../alternating_reivla.py) emits queries and suffix keys in t
 
 ![Alternating LoRA and expert layers](assets/lele.svg)
 
-The VLM still computes every prefix layer. For a repeating `LELE` pattern, the odd layers (1-based) adapt QKV on the prefix and the even layers expose K/V to an expert block. The suffix traverses only the expert blocks. The last layer must be E so that every earlier L can influence the action loss. The pattern is an architectural hypothesis. The archived trials do not establish its success rate.
+LELE inherits the ReiVLA encoders, additive time embedding, mask, noise sampler and Euler loop. The encoder outputs and velocity head use the expert width. The VLM still computes every prefix layer. For a repeating `LELE` pattern, the odd layers (1-based) adapt QKV on the prefix and the even layers expose K/V to an expert block. The suffix traverses only the expert blocks. The last layer must be E so that every earlier L can influence the action loss. The pattern is an architectural hypothesis. The archived trials do not establish its success rate.
 
 ## Flow matching
 
@@ -241,7 +241,7 @@ $$
 \mathcal L=\mathbb E\left[\Vert v_\theta(z_t,s,p,t)-u_t\Vert_2^2/(H d_a)\right].
 $$
 
-The velocity head reads the final $H$ suffix states. At inference, Euler integration starts at noise. For $n=0,\ldots,N-1$,
+ReiVLA and LELE apply the velocity head to the suffix and keep the last $H$ outputs. At inference, Euler integration starts at noise. For $n=0,\ldots,N-1$,
 
 $$
 z_{n+1}=z_n+\frac{1}{N} v_\theta(z_n,s,p,n/N).

@@ -2,7 +2,7 @@
 import torch
 from torch import nn
 from torch.nn import functional as F
-from vla_rei0 import LoRAE, TimePosEncoder, VLARei0
+from legacy.vla_rei0 import LoRAE, TimePosEncoder, VLARei0
 
 HORIZON = 8
 
