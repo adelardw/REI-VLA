@@ -1,0 +1,225 @@
+{
+  "sha": "e5907374380b8f96511957e6ba5582be52a1e179",
+  "siblings": [
+    {
+      "rfilename": "libero_10/data/chunk-000/file-000.parquet",
+      "blobId": "37e88ddabc629f379c9e288b89d568cc230c1d2f",
+      "size": 4750130,
+      "lfs": {
+        "sha256": "daa1a9c1de7a2ea41ca5c80272e52cd534906c8956db818815fcec4581f942e0",
+        "size": 4750130,
+        "pointerSize": 132
+      }
+    },
+    {
+      "rfilename": "libero_10/data/chunk-000/file-001.parquet",
+      "blobId": "3c7c45e8e9fc9ea39c990245ad9bc4d41d346396",
+      "size": 1057050,
+      "lfs": {
+        "sha256": "f5c0c203a06d12adc033928438f585f4d18c576f60a77264ba6dce3f738b151e",
+        "size": 1057050,
+        "pointerSize": 132
+      }
+    },
+    {
+      "rfilename": "libero_10/meta/episodes/chunk-000/file-000.parquet",
+      "blobId": "125ee60bb07ce2cf40bf0f527c106d08d4b5a534",
+      "size": 253054,
+      "lfs": {
+        "sha256": "3f28bdd48bf28bbc3183f601113acc6c616c1add1ef49bb3d359d4a3ab75f73a",
+        "size": 253054,
+        "pointerSize": 131
+      }
+    },
+    {
+      "rfilename": "libero_10/meta/episodes/chunk-000/file-001.parquet",
+      "blobId": "5ee28b6dd3b6f8fe188102c48f5c0bac81b0c7df",
+      "size": 93757,
+      "lfs": {
+        "sha256": "8ad134a64c05a676129da1da58c0c99d3199b3eb6db95a43ece1b076e69dab5f",
+        "size": 93757,
+        "pointerSize": 130
+      }
+    },
+    {
+      "rfilename": "libero_10/meta/tasks.parquet",
+      "blobId": "9d6dc4e539b46393010f6359cb45221865533a48",
+      "size": 2766,
+      "lfs": {
+        "sha256": "27571e721a87eea9965467e1d45a5ba39b98bd2259449574800ed144969c1311",
+        "size": 2766,
+        "pointerSize": 129
+      }
+    },
+    {
+      "rfilename": "libero_10/videos/observation.images.image/chunk-000/file-000.mp4",
+      "blobId": "7648316ad821f17d9caf756d0b9c07203f867d1e",
+      "size": 209342973,
+      "lfs": {
+        "sha256": "d35b45aaeac289af110e6c4e6f1187a1502734794ea6a3401fcca094a3a3b501",
+        "size": 209342973,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "libero_10/videos/observation.images.image/chunk-000/file-001.mp4",
+      "blobId": "2d6e49103323dae426656f4d2d9a1eea65132db2",
+      "size": 166566395,
+      "lfs": {
+        "sha256": "650c95d703d0e7c9565488be339d6d5e4d3c8b6043ec2e665504b0cdb63e4d73",
+        "size": 166566395,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "libero_goal/data/chunk-000/file-000.parquet",
+      "blobId": "c41fe20788fd590ab7f67583bde2d880bd98b50f",
+      "size": 3137937,
+      "lfs": {
+        "sha256": "a819b61c4184b464da4609f43f172c5924c3668c248f651bfaa2f69cde3ccd54",
+        "size": 3137937,
+        "pointerSize": 132
+      }
+    },
+    {
+      "rfilename": "libero_goal/meta/episodes/chunk-000/file-000.parquet",
+      "blobId": "ac83368265a58341a0b4682dafd8c704245495a7",
+      "size": 305288,
+      "lfs": {
+        "sha256": "059f3a154b13904e8da61568b3b3fcb66160f35f5dc4f60de936b963309a6c82",
+        "size": 305288,
+        "pointerSize": 131
+      }
+    },
+    {
+      "rfilename": "libero_goal/meta/tasks.parquet",
+      "blobId": "846f1ff590f1c173c3117802401c111d8e790ba3",
+      "size": 2473,
+      "lfs": {
+        "sha256": "2c514a6977a79e5655d8a562dd289068b64535e36d4bedaaacf3296a09ba938e",
+        "size": 2473,
+        "pointerSize": 129
+      }
+    },
+    {
+      "rfilename": "libero_goal/videos/observation.images.image/chunk-000/file-000.mp4",
+      "blobId": "0ab20a577b6bda09b9150b67ca5c40bf33d82ca5",
+      "size": 177125809,
+      "lfs": {
+        "sha256": "477f644fa3d9103c4bb6ee2383155fce7bd8159c85fa2593b49ef4dfe39cc478",
+        "size": 177125809,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "libero_object/data/chunk-000/file-000.parquet",
+      "blobId": "7616a5a5dc844f38b973ff88172cf765b3359095",
+      "size": 3328387,
+      "lfs": {
+        "sha256": "5b11680d99d155bfdce8c1630d1f33d24cac24fd0d9667463249becab229b7b2",
+        "size": 3328387,
+        "pointerSize": 132
+      }
+    },
+    {
+      "rfilename": "libero_object/data/chunk-000/file-001.parquet",
+      "blobId": "d3c14a563ec39e5f1b85deffd101f61b7c13a68a",
+      "size": 678477,
+      "lfs": {
+        "sha256": "d52b974939dcc5149cfd21ee4c862f5d567d34c3f4e2c9e2357028d35437e670",
+        "size": 678477,
+        "pointerSize": 131
+      }
+    },
+    {
+      "rfilename": "libero_object/meta/episodes/chunk-000/file-000.parquet",
+      "blobId": "01b05dc5a158f1057f94c2b9de37d76c9b0fae32",
+      "size": 280812,
+      "lfs": {
+        "sha256": "25097291857a4ed37dbf136a4cebf40a9b27a0d0adcf2f89fb37c2fc05be9813",
+        "size": 280812,
+        "pointerSize": 131
+      }
+    },
+    {
+      "rfilename": "libero_object/meta/episodes/chunk-000/file-001.parquet",
+      "blobId": "f8a124dba0d0588636f37e721793d4d776cadccf",
+      "size": 98770,
+      "lfs": {
+        "sha256": "8e1d80ce56a124c703cd21ca3ec97f71987f9120664342e4d8bc94e8e3e92d00",
+        "size": 98770,
+        "pointerSize": 130
+      }
+    },
+    {
+      "rfilename": "libero_object/meta/tasks.parquet",
+      "blobId": "31b9e760d69548247842ea82a8d48d2750cc74b2",
+      "size": 2564,
+      "lfs": {
+        "sha256": "57b13fe30df9417eacc9ea8b0198f5a2f0ad44b1d89a5b656d5ad0012776ad4c",
+        "size": 2564,
+        "pointerSize": 129
+      }
+    },
+    {
+      "rfilename": "libero_object/videos/observation.images.image/chunk-000/file-000.mp4",
+      "blobId": "3eb8987a4d55fa8c0df204f7aa0095179a7b4537",
+      "size": 209312912,
+      "lfs": {
+        "sha256": "11a549a2b46eeeadada537b18e1be57f1210641754d25529eb302d1fecf97c8d",
+        "size": 209312912,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "libero_object/videos/observation.images.image/chunk-000/file-001.mp4",
+      "blobId": "1438ea91e960fa37c12f50093d2dc597f6be6b45",
+      "size": 75567975,
+      "lfs": {
+        "sha256": "ed26e906c104dde3e7fea8820b9ae1d806c1ec38da139c8917c9dedb355e81a3",
+        "size": 75567975,
+        "pointerSize": 133
+      }
+    },
+    {
+      "rfilename": "libero_spatial/data/chunk-000/file-000.parquet",
+      "blobId": "4c0e36d332271006b8d1c88b1e63eb15a8c96655",
+      "size": 3175677,
+      "lfs": {
+        "sha256": "941360a9d6e07215253a7b0dc3f36bbb58de1505fc42df79362c392c181a6480",
+        "size": 3175677,
+        "pointerSize": 132
+      }
+    },
+    {
+      "rfilename": "libero_spatial/meta/episodes/chunk-000/file-000.parquet",
+      "blobId": "9166d52e253d373233f345dd3859af1806436d1e",
+      "size": 302144,
+      "lfs": {
+        "sha256": "cc48e038d2f840a49aa3a3557b2708bffa4eea18cb74399259049cabdd19b4a1",
+        "size": 302144,
+        "pointerSize": 131
+      }
+    },
+    {
+      "rfilename": "libero_spatial/meta/tasks.parquet",
+      "blobId": "65db66ce9e54c200dbcdef8cdd92496f44d911c6",
+      "size": 2691,
+      "lfs": {
+        "sha256": "272418b7063e8ea1784bbac6fceb880247e321a85a8d0096a9dc9378c92c502c",
+        "size": 2691,
+        "pointerSize": 129
+      }
+    },
+    {
+      "rfilename": "libero_spatial/videos/observation.images.image/chunk-000/file-000.mp4",
+      "blobId": "2f280d070aa77d7bbcd9ef45d52f9bbdd90dcd2d",
+      "size": 179391660,
+      "lfs": {
+        "sha256": "f065c8289979d0db7b5e451b2e7b3c7d61585f33d0482ada1e307310a8f30954",
+        "size": 179391660,
+        "pointerSize": 134
+      }
+    }
+  ]
+}

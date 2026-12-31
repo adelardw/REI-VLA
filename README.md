@@ -2,7 +2,7 @@
 
 **One decoder for language and continuous actions.** REI-VLA adapts the vision-language model you already have. A robot state and a noisy action chunk become extra tokens. The VLM's own decoder turns them into a velocity field. Its original language head stays available for questions and short plans.
 
-[Inference and speed](#merged-inference) · [Demo](#demo) · [Architecture](#architecture) · [Forward pass](#a-forward-pass-through-rei-vla) · [Equations](docs/attention.md) · [LIBERO tests](#test-success-at-each-runs-minimum-validation-loss) · [Repeat validation](#repeat-validation) · [Rank-8 archive](#joint-libero-results) · [Quick start](#quick-start) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Failure replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
+[Reproduce Joint LIBERO](reproduction/README.md) · [Inference and speed](#merged-inference) · [Demo](#demo) · [Architecture](#architecture) · [Forward pass](#a-forward-pass-through-rei-vla) · [Equations](docs/attention.md) · [LIBERO tests](#test-success-at-each-runs-minimum-validation-loss) · [Repeat validation](#repeat-validation) · [Rank-8 archive](#joint-libero-results) · [Quick start](#quick-start) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Failure replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
 
 ```python
 from vla_rei0 import VLARei0
@@ -28,7 +28,7 @@ tokens = policy.generate_text(
 
 The rank-24 configuration adds 12.31M, 24.99M and 29.39M trainable parameters on SmolVLM2, Qwen3-VL and PaliGemma respectively. Historical tables label this configuration **ReiVLA + FFN**. For older attention-only checkpoints, set `ffn_name=None` and use their original rank and alpha. Weights and datasets are separate.
 
-**Which results apply?** The [LIBERO tests](#test-success-at-each-runs-minimum-validation-loss) report rollout success for trained checkpoints before merging. The [inference benchmark](#action-latency) measures latency. We have not measured rollout success after merging. The [rank-8 archive](#joint-libero-results) uses an [earlier implementation](legacy/vla_rei0.py) with different position handling and mixed-precision casts.
+**Which results apply?** The [LIBERO tests](#test-success-at-each-runs-minimum-validation-loss) report rollout success for trained checkpoints before merging. The [inference benchmark](#action-latency) measures latency. Eight [merged validation checks](results/joint-libero/merge-validation.csv) cover 80 episodes each. The 2,000-episode tests use unmerged policies. The [rank-8 archive](#joint-libero-results) uses an [earlier implementation](legacy/vla_rei0.py) with different position handling and mixed-precision casts.
 
 ## Demo
 
@@ -262,9 +262,30 @@ Merging reduced median latency by 36.3%. The 1.10 ms gap between merged REI-VLA 
 
 <a id="joint-libero--repeat-validation"></a>
 
+## Reproduce the Joint LIBERO comparison
+
+Run `bash reproduction/run.sh verify` from the repository root with Python 3.11+ to recalculate the tables offline. The [training and evaluation guide](reproduction/README.md) covers the pinned data, 24 trial configurations, model revisions, early stopping, checkpoint selection, simulator and text replay.
+
+**Results through 2026-12-31 08:27 UTC.** There are 27 complete tests from 21 runs. Each test uses 2,000 initial states. Each run contributes its own minimum validation FM checkpoint to the rows below. The six additional checkpoints are reported separately in the [full export](results/joint-libero/tests.csv).
+
+| Backbone | Seed | Dense AE | ReiVLA + FFN | Difference (pp) |
+|---|---:|---:|---:|---:|
+| SmolVLM2 | 401 | 70.65% | 69.15% | −1.50 |
+| SmolVLM2 | 503 | 74.10% | 63.55% | −10.55 |
+| SmolVLM2 | 607 | 67.85% | 54.00% | −13.85 |
+| Qwen3-VL | 401 | 75.65% | 62.95% | −12.70 |
+| Qwen3-VL | 503 | 67.25% | 61.25% | −6.00 |
+| PaliGemma | 401 | 65.95% | 60.55% | −5.40 |
+| PaliGemma | 503 | 67.90% | 61.30% | −6.60 |
+| PaliGemma | 607 | 57.35% | — | — |
+
+The difference is ReiVLA + FFN minus Dense AE. Dense AE scored higher in all seven complete comparisons. Seed 401 used no LoRA dropout. Seeds 503 and 607 used 5%. The export lacks both Qwen3-VL tests and the PaliGemma ReiVLA test for seed 607. Parameter counts, schedules and stopping times differ. These results compare complete training recipes.
+
+[Paired outcomes and units](results/joint-libero/README.md) · [Train FM, validation FM and SR at 343 checkpoints](results/joint-libero/curves.csv) · [Text generation comparisons](results/inference/README.md)
+
 ## Repeat validation
 
-Snapshot from 2026-12-29 UTC. Each row uses the last completed validation for one run. Steps differ across runs. Each SR uses 80 validation episodes, 20 per suite. The [seed 401 test data](results/libero-401/) remain separate.
+Earlier snapshot from 2026-12-29 UTC. Each row uses the last completed validation for one run. Steps differ across runs. Each SR uses 80 validation episodes, 20 per suite. The [seed 401 test data](results/libero-401/) remain separate.
 
 Dense means Dense Action Expert. Drop05 means ReiVLA with rank 24 on Q, K, V and all three FFN projections, with 5% dropout on the adapter input during training. The last number in each run is the training seed.
 
@@ -716,7 +737,7 @@ for step, (inputs, state, actions) in enumerate(train_loader, start=1):
 save_adapter(policy, 'adapter.pt')
 ```
 
-`train_loader` is dataset-specific and should supply the full number of updates across epochs. Fit normalization statistics on the training split and keep the same units, state order, action convention, base revision, LoRA scale and processor settings at inference. The adapter file contains trainable tensors only.
+The generic `train_loader` example expects batches across epochs. For the Joint LIBERO study, use the [complete loader](reproduction/full/batches.py) and [training commands](reproduction/README.md). Fit normalization statistics on the training split and keep the same units, state order, action convention, base revision, LoRA scale and processor settings at inference. The adapter file contains trainable tensors only.
 
 This minimal loop illustrates the learning-rate schedule and saves the last adapter. The schedule spans 229,637 updates, with 15% linear warmup followed by cosine decay. The reported experiments used separate validation and stopping logic. To follow the primary selection rule, save the adapter whenever validation FM reaches a new minimum for that run and evaluate that checkpoint on the test set. Keep test episodes out of selection. With gradient accumulation, set the rate once per optimizer update. To resume, restore the model, AdamW state and completed update count, then compute the rate for the next update.
 

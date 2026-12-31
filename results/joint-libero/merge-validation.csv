@@ -1,0 +1,9 @@
+backbone,seed,step,selection,original_success,merged_success,n,original_minus_merged_pp,sha256,trial
+SmolVLM2,503,114819,min,57,54,80,3.75,743dc283052fced53bce0ea7f17b109fbe37f6aca92f16de9fb110ff1bbfa79f,libero-joint/smol/lora/503-r24-ffn24-drop05
+SmolVLM2,503,157876,additional,59,58,80,1.25,a13c21ff8741653387d03b0a6664a2dcc4c7930b70c34559ff864d24ea1bf039,libero-joint/smol/lora/503-r24-ffn24-drop05
+SmolVLM2,607,114819,min,51,49,80,2.5,1929fc084a73c7ee45c0af8da8b27aa58f845cdc7754f1608380c389316a5b2d,libero-joint/smol/lora/607-r24-ffn24-drop05
+SmolVLM2,607,129171,additional,59,57,80,2.5,2098f5dd0a6b5b8ee5b5f374b814a2fb6edbff446dd339ebe33c646862d2e018,libero-joint/smol/lora/607-r24-ffn24-drop05
+Qwen3-VL,503,114819,additional,62,58,80,5.0,b5ee48bbdf7005ff0b482635f0456fe4d62641d59245a5781f58498608aae3ed,libero-joint/qwen/lora/503-r24-ffn24-drop05
+Qwen3-VL,503,86114,min,52,53,80,-1.25,a934e33012bc1fb7843357452b7619423134c7bc29fe3c766f1ebbc0a0395fc2,libero-joint/qwen/lora/503-r24-ffn24-drop05
+PaliGemma,503,114819,min,53,56,80,-3.75,ac0ade718ecff1d68aae40842a63d6c8ec809c98c4cabbc903cc877345ba65ed,libero-joint/pali/lora/503-r24-ffn24-drop05
+PaliGemma,503,129171,additional,56,54,80,2.5,393ea4bfa7da2b617711492472f92b230bad9eddae02bad1713d230d65911aee,libero-joint/pali/lora/503-r24-ffn24-drop05

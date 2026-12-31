@@ -2,7 +2,7 @@
 
 ## Qwen3-VL
 
-Qwen3-VL-2B with the seed 401 ReiVLA + FFN adapter at step 86,114. Measurements used BF16, batch size one and ten LIBERO validation scenes on an RTX 4090 shared with training. The two comparisons were separate runs. Task success after merging has not been measured here.
+Qwen3-VL-2B with the seed 401 ReiVLA + FFN adapter at step 86,114. Measurements used BF16, batch size one and ten LIBERO validation scenes on an RTX 4090 shared with training. The two comparisons were separate runs. The [separate merged validation measurements](../joint-libero/merge-validation.csv) use later seeds and 80 starts per snapshot.
 
 | Action path | Unmerged (ms) | Merged (ms) |
 |---|---:|---:|
@@ -23,6 +23,14 @@ The unmerged policy used 4.056 GiB of parameter storage. These figures exclude c
 
 The two merged policies gave identical actions on this check. Reverse LoRA approximates the original text projections after rounding. Greedy generations matched on 15 of 20 prompts and first tokens matched on 19 of 20. [Inspect the paired generations](reverse-lora.csv).
 
+### What changed in the generated text?
+
+On the ten first-action prompts, reverse LoRA preserved 9/10 full responses. It preserved 6/10 scene descriptions. This measures agreement with the original text path. Accuracy requires a separate target or a human rating.
+
+In a [second comparison](action-text.json), enabling the action adapters on the text path produced different outputs from the original in all ten decoded strings. Merged and unmerged action adapters agreed with each other on 9/10. Both reached an end token in 7/10, compared with 10/10 for the original path. For example, when asked for the first action in the ketchup task, the original text path named ketchup. Both action-adapted paths named a green bottle. This ten-item probe used batches of two and a limit of 40 generated tokens. `*_first` is the first token ID and `*_end` indicates whether generation reached EOS.
+
+[Recreate the prompts, outputs, memory and timings](../../reproduction/README.md#text-and-inference) · [Earlier noun and color probes on all three backbones](../../docs/results.md#action-lora-during-text-generation)
+
 ## SmolVLM2-500M
 
 [Full measurements](smol.csv) · [Summary](../../README.md#action-latency) · [Code](../../examples/benchmark.py)
@@ -32,6 +40,8 @@ Run from the root with a local SmolVLM2 checkpoint, the LIBERO probe archive (im
 ```bash
 python -m examples.benchmark --model "$MODEL" --data "$DATA" --dense "$DENSE" --lele "$LELE" --rei "$REI" --output speed.csv
 ```
+
+The [data preparation command](../../reproduction/README.md#3-rebuild-the-inputs) creates `reproduction/full/libero-joint-loss.npz` for `DATA`. Use the pinned SmolVLM2 snapshot directory for `MODEL` and compatible local adapter files for the other three paths. The original timing weights below are separate from the test selections. The repository excludes adapter binaries. Freshly trained weights allow repeating the protocol with new checkpoints.
 
 The benchmark uses a shared RTX 4090, PyTorch SDPA, BF16 autocast and synchronized wall time. It discards four calls per policy and rotates call order across the next 40 rounds. Each round uses the same scene for all policies. The first input is a preprocessed image and instruction plus one robot state. Each call rebuilds the prefix and produces eight actions with one Euler step. Different policies draw their own noise. No task success is inferred from this measurement.
 

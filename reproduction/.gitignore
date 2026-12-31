@@ -1,0 +1,10 @@
+/libero/
+/data/
+/epochs/starts/
+/full/runs/
+/full/*.npz
+!/fixtures/*.npz
+/PAUSE
+/YIELD
+/local/
+/evaluation/

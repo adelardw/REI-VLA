@@ -2,6 +2,8 @@
 
 [Results and protocols](../docs/results.md) · [Supplement](../docs/supplement.md) · [Back to REI-VLA](../README.md)
 
+For the [Joint LIBERO comparison](joint-libero/README.md), use `bash reproduction/run.sh verify` to check the original paired losses and rollouts. See the [reproduction guide](../reproduction/README.md) for a new training or evaluation run.
+
 Run `python results/summarize.py` from the repository root to regenerate [summary.csv](summary.csv) with Python's standard library. The export contains numerical observations and task identifiers. It excludes model weights, training samples, raw camera frames and machine logs.
 
 ## Paired evaluations

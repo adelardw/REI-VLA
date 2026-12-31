@@ -30,7 +30,8 @@ class TimePosEncoder(nn.Module):
 class LoRAE(nn.Module):
     def __init__(self, layer: nn.Linear,
                        r:int = 16,
-                       alpha: int = 32):
+                       alpha: int = 32,
+                       zero_b_bias: bool = True):
         super().__init__()
 
         self.B = nn.Linear(r, layer.out_features, bias=True)
@@ -38,13 +39,15 @@ class LoRAE(nn.Module):
         self.scale = alpha / r
         self.layer = layer
         self.enabled = True
+        self.dropout = nn.Dropout(0.0)
         nn.init.kaiming_uniform_(self.A.weight, a=5**0.5)
         nn.init.zeros_(self.B.weight)
-        nn.init.zeros_(self.B.bias)
+        if zero_b_bias:
+            nn.init.zeros_(self.B.bias)
 
     def forward(self, x):
         if self.enabled:
-            return self.layer(x) + self.scale * (self.B(self.A(x)))
+            return self.layer(x) + self.scale * self.B(self.A(self.dropout(x)))
         else:
             return self.layer(x)
 
