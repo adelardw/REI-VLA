@@ -11,7 +11,7 @@ export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:T
 export PYTHONDONTWRITEBYTECODE=1
 python="${PYTHON:-python3}"
 if [ "$#" -eq 0 ]; then
-    echo "Usage: bash reproduction/run.sh {list|fetch|prepare|inputs|backbone|train|evaluate|verify|stops|paired|smoke} [args...]" >&2
+    echo "Usage: bash reproduction/run.sh {list|fetch|prepare|inputs|backbone|train|evaluate|verify|stops|paired|euler|endpoint|smoke} [args...]" >&2
     exit 2
 fi
 command=$1
@@ -23,6 +23,8 @@ case "$command" in
     backbone) exec "$python" -u backbone.py "$@" ;;
     verify) exec "$python" -u verify_results.py "$@" ;;
     paired) exec "$python" -u paired.py "$@" ;;
+    euler) exec "$python" -u euler.py "$@" ;;
+    endpoint) exec "$python" -u endpoint.py "$@" ;;
     stops) exec "$python" -u stops.py "$@" ;;
     smoke) exec "$python" -u smoke.py "$@" ;;
     inputs|train|evaluate)

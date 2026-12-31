@@ -8,6 +8,8 @@ From the repository root, run `bash reproduction/run.sh verify` for the raw outc
 
 ## Reading the comparison
 
+The [Euler comparison](euler.md) holds each checkpoint fixed and varies the number of integration steps per predicted chunk. The steps in the tables below count optimizer updates.
+
 - Each step uses eight observations. The same 80 simulation starts are used at every validation for every policy. A row aggregates 7 × 80 outcomes. For example, 172,228 updates give 1,377,824 observations, approximately six passes over 229,637 examples. Dense AE had 395 successes, ReiVLA had 422. The denominator of 560 includes repeated starts. Equal steps control sample exposure. The optimizer schedules, parameter counts and runtime still differ.
 - The 12 shared steps include measurements after the observed minimum. The last shared step at or before **every** run's minimum is 86,114. At that step, the difference is 21 successes out of 560 in favor of ReiVLA. On the primary held-out tests selected separately at the minima, Dense AE had 9,787/14,000 and ReiVLA 8,655/14,000. These compare different checkpoints on a different set of starts.
 - Train and validation FM are velocity MSE on 200 matched demonstration pairs with fixed inputs, four phases and four shared noise and time draws per phase. Online train FM averages the preceding optimizer interval. The paired CSV keeps all three series and the validation minus training gap.

@@ -6,6 +6,8 @@ From the repository root, `bash reproduction/run.sh verify` recomputes the numbe
 
 [**Matched training curves and overfitting**](paired.md) · [All 204 checkpoints for the seven complete pairs](paired-history.csv). Run `bash reproduction/run.sh paired` to reproduce the equal-step averages, individual losses, peak validation SR, test SR and overfitting flags.
 
+[**Euler integration and validation error**](euler.md) compares one and ten steps in the simulator for the same 14 minimum-loss checkpoints. It also measures action error at one, two, four and ten steps on held-out demonstrations. Run `bash reproduction/run.sh euler` to reproduce the tables.
+
 ## Primary comparison
 
 Each run contributes the checkpoint with the lowest validation flow matching MSE. Each test covers 40 tasks and 50 initial states per task. The difference is ReiVLA + FFN minus Dense AE. A win means exactly one policy succeeded on that initial state. The remaining paired outcomes are ties.
