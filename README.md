@@ -2,7 +2,7 @@
 
 **One decoder for language and continuous actions.** REI-VLA adapts the vision-language model you already have. A robot state and a noisy action chunk become extra tokens. The VLM's own decoder turns them into a velocity field. Its original language head stays available for questions and short plans.
 
-[Reproduce Joint LIBERO](reproduction/README.md) · [Inference and speed](#merged-inference) · [Demo](#demo) · [Architecture](#architecture) · [Forward pass](#a-forward-pass-through-rei-vla) · [Equations](docs/attention.md) · [LIBERO tests](#test-success-at-each-runs-minimum-validation-loss) · [Repeat validation](#repeat-validation) · [Rank-8 archive](#joint-libero-results) · [Quick start](#quick-start) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Failure replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
+[Reproduce Joint LIBERO](reproduction/README.md) · [Equal training exposure and inference](results/joint-libero/followup/README.md) · [Inference and speed](#merged-inference) · [Demo](#demo) · [Architecture](#architecture) · [Forward pass](#a-forward-pass-through-rei-vla) · [Equations](docs/attention.md) · [LIBERO tests](#test-success-at-each-runs-minimum-validation-loss) · [Repeat validation](#repeat-validation) · [Rank-8 archive](#joint-libero-results) · [Quick start](#quick-start) · [Results](docs/results.md) · [More measurements](docs/supplement.md) · [Data](results/README.md) · [Failure replay](docs/assets/trajectory.mp4) · [По-русски](docs/ru.md)
 
 ```python
 from vla_rei0 import VLARei0

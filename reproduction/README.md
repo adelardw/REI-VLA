@@ -113,3 +113,39 @@ Use the Qwen backbone and its trained adapter first. The text test compares ten 
 ### Limits of a rerun
 
 The repository includes observations, recipes and hashes. Original adapter binaries are excluded. If you have an original tested file, append `--published /absolute/path/to/adapter.pt` to the corresponding evaluation command. This validates the hash against the public results, checks the configuration, step, trainable names, tensor dimensions and input fingerprint, and requires no previous local run. Otherwise train from the pinned backbone. Fresh runs can differ across GPU kernels, simulator versions and microbatch schedules. An exact historic speed measurement also depends on the original hardware load. Historical weight hashes are identifiers, not expected outputs of retraining.
+
+## Follow-up at equal training exposure
+
+Run these commands from the repository root with Python 3.11 and NumPy. The first command checks the original export. The second recomputes [the follow-up tables](../results/joint-libero/followup/README.md) from that export and the additional compressed records. Neither command needs a GPU.
+
+```bash
+bash reproduction/run.sh verify
+bash reproduction/run.sh followup
+```
+
+The two rules answer different questions. One chooses the lowest validation flow matching loss separately for each run. The other fixes 114,819 updates of eight examples, or 918,552 observations. If the two rules choose the same snapshot, both tables use one set of outcomes. A fixed checkpoint can precede or follow a run's loss minimum. Seed 401 has no LoRA dropout. Seeds 503 and 607 use 5%. Differences in learning rate, warmup and trainable parameters remain.
+
+A fresh simulation requires a trained adapter, its matching backbone and the prepared data from sections 2–4. The repository contains numeric observations and checkpoint digests. The authors' checkpoint binaries are separate. To replay your own step 114,819 on 2,000 official starts, use the training key and archive created by the trainer. For example, run the following for the Qwen3-VL pair.
+
+```bash
+bash reproduction/run.sh evaluate libero-joint/qwen/dense/503-pi05-state --split test --step 114819
+bash reproduction/run.sh evaluate libero-joint/qwen/lora/503-r24-ffn24-drop05 --split test --step 114819
+```
+
+For an original snapshot held outside the archive, append `--published /absolute/path/to/epoch_114819.pt`. The evaluator checks the SHA-256 against the recorded history. Full tests use one Euler update. The trainer's separate ten-update diagnostic uses only 80 validation starts.
+
+### Inference and repeatability
+
+Run the five modes in separate processes on a single visible CUDA GPU. The following example uses locally trained seed 503 checkpoints and validates their digests against the corresponding training records. Replace `qwen` with `pali` or `smol` for the other backbones.
+
+```bash
+bash reproduction/run.sh profile_policy qwen dense --local
+for mode in original repeat merged reverse
+do
+    bash reproduction/run.sh profile_policy qwen "$mode" --local --validation
+done
+```
+
+Omit `--local` for an original snapshot with a published digest. Use `--weights` to specify its path. New measurements go under `reproduction/evaluation/profile`. Use a new `--output` directory for an independent rerun. `repeat` is a second unmerged run. `merged` and `reverse` call the public `merged_for_inference` method. All modes preserve text generation. The four REI modes also run on the 80 fixed validation starts when `--validation` is present.
+
+Action latency includes prefill and one Euler update, with inputs already on the GPU. Separate calls measure prefill and reuse of the unchanged prefix. The script warms up on four calls, then measures three passes over ten held-out scenes. Greedy generation uses two prompts per scene and a limit of 40 new tokens. It times the first logits and successive tokens with CUDA synchronization. The memory report separates PyTorch allocations at load, merge, action and text generation. Other processes on the device can affect latency. The compressed records contain token IDs and normalized actions. They omit raw camera frames and decoded answers.

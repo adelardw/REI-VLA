@@ -1,0 +1,23 @@
+trial,backbone,seed,policy,step,selection,at_equal_step,libero-spatial,libero-object,libero-goal,libero-10,test_sr_pct,correct,sha256
+libero-joint/smol/dense/401-pi05-state,SmolVLM2,401,Dense AE,143524,min,0,75.4,85.8,82.8,38.6,70.65,1413,5784e552ec61f1507cb9cb63bb425c799b0a860c7af1cc1b8ee1ab26d5eb3c62
+libero-joint/smol/lora/401-r24-ffn24,SmolVLM2,401,REI-VLA + FFN,114819,min,1,70.8,91.6,88.8,25.4,69.15,1383,e757e57f1b3be333d631b04b5d08da03c537319da241cac0219dfef2800eff07
+libero-joint/smol/dense/503-pi05-state,SmolVLM2,503,Dense AE,157876,min,0,85.0,91.0,83.2,37.2,74.1,1482,075666eac03dc5b67f2b351d70069aaf8b066b155de02aa0f507f4cd2b20399a
+libero-joint/smol/lora/503-r24-ffn24-drop05,SmolVLM2,503,REI-VLA + FFN,114819,min,1,74.0,68.6,82.2,29.4,63.55,1271,743dc283052fced53bce0ea7f17b109fbe37f6aca92f16de9fb110ff1bbfa79f
+libero-joint/smol/dense/607-pi05-state,SmolVLM2,607,Dense AE,129171,min,0,73.2,82.0,89.2,27.0,67.85,1357,f3cf80f45d51547e3cd4e2989fbbcb829114e8f66a8ca0397b8128f8932735ba
+libero-joint/smol/lora/607-r24-ffn24-drop05,SmolVLM2,607,REI-VLA + FFN,114819,min,1,65.4,54.0,69.8,26.8,54.0,1080,1929fc084a73c7ee45c0af8da8b27aa58f845cdc7754f1608380c389316a5b2d
+libero-joint/qwen/dense/401-pi05-state,Qwen3-VL,401,Dense AE,157876,min,0,82.6,90.8,86.2,43.0,75.65,1513,bd5f45b140193d62bd16b034ded92d19f202f13b08adf318469423a3b80d5585
+libero-joint/qwen/lora/401-r24-ffn24,Qwen3-VL,401,REI-VLA + FFN,86114,min,0,52.2,92.4,79.0,28.2,62.95,1259,29affd189ba16ca6d4f96daa4af74049c3551be07e01dead91ad017eed266bfb
+libero-joint/qwen/dense/503-pi05-state,Qwen3-VL,503,Dense AE,172228,min,0,68.2,83.0,73.0,44.8,67.25,1345,d50076196c8f05e46a263f6e3dae0acac72f05e73cb1767abab5e04cd5e83be8
+libero-joint/qwen/lora/503-r24-ffn24-drop05,Qwen3-VL,503,REI-VLA + FFN,86114,min,0,70.8,65.4,84.0,24.8,61.25,1225,a934e33012bc1fb7843357452b7619423134c7bc29fe3c766f1ebbc0a0395fc2
+libero-joint/qwen/dense/607-pi05-state,Qwen3-VL,607,Dense AE,129171,min,0,71.2,55.2,81.2,22.8,57.6,1152,c8c517b1d1091133da5350aa0f2bf397ddf96a307a6f8c942c70c76721814e21
+libero-joint/pali/dense/401-pi05-state,PaliGemma,401,Dense AE,143524,min,0,72.4,74.0,78.0,39.4,65.95,1319,e40c475164fdebb77c60aa0d30f1363e9dbc49d410301c869a2551164fd049ae
+libero-joint/pali/lora/401-r24-ffn24,PaliGemma,401,REI-VLA + FFN,86114,min,0,72.6,74.4,77.4,17.8,60.55,1211,b6d137cc4adb00476b0e49fc7f6a63c6baf6599f179aa4f9ea38acbf742cbd7d
+libero-joint/pali/dense/503-pi05-state,PaliGemma,503,Dense AE,143524,min,0,68.8,86.8,78.6,37.4,67.9,1358,1deb572422de506618037c8ab53244da68b0a330252406d07c363f7f9ad5a608
+libero-joint/pali/lora/503-r24-ffn24-drop05,PaliGemma,503,REI-VLA + FFN,114819,min,1,65.4,78.4,73.2,28.2,61.3,1226,ac0ade718ecff1d68aae40842a63d6c8ec809c98c4cabbc903cc877345ba65ed
+libero-joint/pali/dense/607-pi05-state,PaliGemma,607,Dense AE,114819,min,1,68.0,72.4,61.0,28.0,57.35,1147,f15a3b2abd1ba8b4371360bd343c2404edb709d0c2d4410c9e7e53e1d7c603e0
+libero-joint/smol/dense/401-pi05-state,SmolVLM2,401,Dense AE,114819,equal_114819,1,67.8,91.2,78.4,30.0,66.85,1337,0bb539356819930f6d711445be1478282e0169dfa23a7de64f00d7f6a668b73d
+libero-joint/smol/dense/503-pi05-state,SmolVLM2,503,Dense AE,114819,equal_114819,1,78.8,68.4,79.8,26.8,63.45,1269,172b1688e9a51cb9ed8cc5bad46f71443e0db5236b0ec38405a6526fb5e0125e
+libero-joint/smol/dense/607-pi05-state,SmolVLM2,607,Dense AE,114819,equal_114819,1,66.4,74.2,81.6,28.6,62.7,1254,64980dc7f3321fec2e11524176d494a68091fc00c084aa3ad6592af0916edbd7
+libero-joint/qwen/dense/503-pi05-state,Qwen3-VL,503,Dense AE,114819,equal_114819,1,68.0,61.4,63.2,21.4,53.5,1070,a4dc75dad4134859931d276ff5167ab8450ca36eb9e7d46931555d3910c3a724
+libero-joint/qwen/lora/503-r24-ffn24-drop05,Qwen3-VL,503,REI-VLA + FFN,114819,equal_114819,1,78.2,80.0,88.6,31.0,69.45,1389,b5ee48bbdf7005ff0b482635f0456fe4d62641d59245a5781f58498608aae3ed
+libero-joint/pali/dense/503-pi05-state,PaliGemma,503,Dense AE,114819,equal_114819,1,64.8,66.0,73.4,21.0,56.3,1126,9b13cca35bc95f70485465830e3c9967494ea2f9428419cfe6ea76b6354c7fe6

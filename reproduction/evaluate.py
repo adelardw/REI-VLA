@@ -21,6 +21,9 @@ def checkpoint(args):
         # External files are accepted only if the hash is in the public results.
         tables = Path('../results/joint-libero')
         names = ('curves.csv',) if args.step else ('tests.csv',)
+        additional = 'followup/history.csv' if args.step else 'followup/tests.csv'
+        if (tables / additional).exists():
+            names += (additional,)
         matches = set()
         for name in names:
             with (tables / name).open() as stream:

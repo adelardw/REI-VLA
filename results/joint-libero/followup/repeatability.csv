@@ -1,0 +1,3 @@
+backbone,mode,successes,sr_pct,changed_vs_first,gained,lost
+Qwen3-VL,original,62,77.5,0,0,0
+PaliGemma,original,53,66.25,0,0,0
