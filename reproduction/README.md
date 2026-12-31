@@ -134,6 +134,8 @@ bash reproduction/run.sh evaluate libero-joint/qwen/lora/503-r24-ffn24-drop05 --
 
 For an original snapshot held outside the archive, append `--published /absolute/path/to/epoch_114819.pt`. The evaluator checks the SHA-256 against the recorded history. Full tests use one Euler update. The trainer's separate ten-update diagnostic uses only 80 validation starts.
 
+For part of the fixed-step evaluation we ran several independent LIBERO environments on the same GPU. Each process took a different task, reused the same read-only CUDA weights and processed one observation at a time. Each new helper had to match all 56 action values from the parent process on a fixed validation frame with the same noise before taking a task. This check covers one input. The original evaluator checked the completed records against the checkpoint digest, initial state and action seed for each episode. The commands above replay the tasks sequentially.
+
 ### Inference and repeatability
 
 Run the five modes in separate processes on a single visible CUDA GPU. The following example uses locally trained seed 503 checkpoints and validates their digests against the corresponding training records. Replace `qwen` with `pali` or `smol` for the other backbones.

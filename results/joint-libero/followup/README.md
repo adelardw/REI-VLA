@@ -4,7 +4,7 @@ The two comparisons use the same trained policies. Each complete pair uses the s
 
 Each difference is REI-VLA + FFN minus Dense AE in percentage points. The two win counts are successes exclusive to that policy on paired starts. Dashes mark results that have not completed verification.
 
-The [test table](tests.csv) contains 23 distinct checkpoints and 46,000 test episodes. Spatial, Object, Goal and Long (libero-10) each contribute 500 starts per checkpoint. Suite scores are percentages. The at_equal_step column identifies all checkpoints at 114,819 updates, including those also selected by minimum loss.
+The [test table](tests.csv) contains 25 distinct checkpoints and 50,000 test episodes. Spatial, Object, Goal and Long (libero-10) each contribute 500 starts per checkpoint. Suite scores are percentages. The at_equal_step column identifies all checkpoints at 114,819 updates, including those also selected by minimum loss.
 
 ## Minimum validation flow matching loss
 
@@ -36,9 +36,9 @@ Both policies saw 918,552 examples. This comparison was added after the initial 
 | SmolVLM2 | 401 | 114819 | 114819 | 66.85 | 69.15 | 2.30 | 268 | 222 |
 | SmolVLM2 | 503 | 114819 | 114819 | 63.45 | 63.55 | 0.10 | 277 | 275 |
 | SmolVLM2 | 607 | 114819 | 114819 | 62.70 | 54.00 | -8.70 | 194 | 368 |
-| Qwen3-VL | 401 | 114819 | 114819 | — | — | — | — | — |
+| Qwen3-VL | 401 | 114819 | 114819 | — | 69.95 | — | — | — |
 | Qwen3-VL | 503 | 114819 | 114819 | 53.50 | 69.45 | 15.95 | 530 | 211 |
-| Qwen3-VL | 607 | 114819 | 114819 | — | — | — | — | — |
+| Qwen3-VL | 607 | 114819 | 114819 | 60.65 | — | — | — | — |
 | PaliGemma | 401 | 114819 | 114819 | — | — | — | — | — |
 | PaliGemma | 503 | 114819 | 114819 | 56.30 | 61.30 | 5.00 | 355 | 255 |
 | PaliGemma | 607 | 114819 | — | 57.35 | — | — | — | — |
