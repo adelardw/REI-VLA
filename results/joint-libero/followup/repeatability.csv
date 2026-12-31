@@ -1,3 +1,11 @@
 backbone,mode,successes,sr_pct,changed_vs_first,gained,lost
+SmolVLM2,original,57,71.25,0,0,0
+SmolVLM2,repeat,57,71.25,0,0,0
+SmolVLM2,merged,54,67.5,3,0,3
+SmolVLM2,reverse,54,67.5,3,0,3
 Qwen3-VL,original,62,77.5,0,0,0
+Qwen3-VL,repeat,62,77.5,0,0,0
+Qwen3-VL,merged,58,72.5,4,0,4
+Qwen3-VL,reverse,58,72.5,4,0,4
 PaliGemma,original,53,66.25,0,0,0
+PaliGemma,repeat,53,66.25,0,0,0

@@ -4,7 +4,7 @@ The two comparisons use the same trained policies. Each complete pair uses the s
 
 Each difference is REI-VLA + FFN minus Dense AE in percentage points. The two win counts are successes exclusive to that policy on paired starts. Dashes mark results that have not completed verification.
 
-The [test table](tests.csv) contains 22 distinct checkpoints and 44,000 test episodes. Spatial, Object, Goal and Long (libero-10) each contribute 500 starts per checkpoint. Suite scores are percentages. The at_equal_step column identifies all checkpoints at 114,819 updates, including those also selected by minimum loss.
+The [test table](tests.csv) contains 23 distinct checkpoints and 46,000 test episodes. Spatial, Object, Goal and Long (libero-10) each contribute 500 starts per checkpoint. Suite scores are percentages. The at_equal_step column identifies all checkpoints at 114,819 updates, including those also selected by minimum loss.
 
 ## Minimum validation flow matching loss
 
@@ -17,14 +17,15 @@ Each policy uses its own lowest recorded validation FM. The selection excludes t
 | SmolVLM2 | 607 | 129171 | 114819 | 67.85 | 54.00 | -13.85 | 203 | 480 |
 | Qwen3-VL | 401 | 157876 | 86114 | 75.65 | 62.95 | -12.70 | 166 | 420 |
 | Qwen3-VL | 503 | 172228 | 86114 | 67.25 | 61.25 | -6.00 | 261 | 381 |
-| Qwen3-VL | 607 | 129171 | 86114 | 57.60 | — | — | — | — |
+| Qwen3-VL | 607 | 129171 | 86114 | 57.60 | 62.25 | 4.65 | 400 | 307 |
 | PaliGemma | 401 | 143524 | 86114 | 65.95 | 60.55 | -5.40 | 286 | 394 |
 | PaliGemma | 503 | 143524 | 114819 | 67.90 | 61.30 | -6.60 | 241 | 373 |
-| PaliGemma | 607 | 114819 | 86114 | 57.35 | — | — | — | — |
+| PaliGemma | 607 | 114819 | 100467 | 57.35 | — | — | — | — |
 
-Verified 7 of 9 pairs. For policies still training, the minimum refers to the latest available history.
+Verified 8 of 9 pairs. For policies still training, the minimum refers to the latest available history.
 
 - SmolVLM2 averaged 70.87% for Dense AE and 62.23% for REI-VLA over three seeds.
+- Qwen3-VL averaged 66.83% for Dense AE and 62.15% for REI-VLA over three seeds.
 
 ## Equal exposure at 114,819 updates
 
@@ -57,7 +58,7 @@ Loss uses 200 fixed demonstration pairs. Each pair contributes four phases and f
 | PaliGemma | 503 | Dense AE | 143524 | 229637 | 0.32488 → 0.27551 | 0.39421 → 0.41349 | 67.50% → 71.25% | overfitting 229637 |
 | PaliGemma | 503 | REI-VLA + FFN | 114819 | 186581 | 0.30892 → 0.20270 | 0.43799 → 0.52179 | 66.25% → 80.00% | overfitting 186581 |
 | PaliGemma | 607 | Dense AE | 114819 | 215285 | 0.34191 → 0.26443 | 0.39462 → 0.42381 | 58.75% → 67.50% | overfitting 215285 |
-| PaliGemma | 607 | REI-VLA + FFN | 86114 | 86114 | 0.35877 → 0.35877 | 0.42794 → 0.42794 | 61.25% → 61.25% | — |
+| PaliGemma | 607 | REI-VLA + FFN | 100467 | 100467 | 0.33049 → 0.33049 | 0.42517 → 0.42517 | 62.50% → 62.50% | — |
 | Qwen3-VL | 401 | Dense AE | 157876 | 229637 | 0.30839 → 0.27083 | 0.39263 → 0.41044 | 73.75% → 73.75% | overfitting 229637 |
 | Qwen3-VL | 401 | REI-VLA + FFN | 86114 | 172228 | 0.35844 → 0.20874 | 0.40942 → 0.50228 | 65.00% → 82.50% | overfitting 143524 |
 | Qwen3-VL | 503 | Dense AE | 172228 | 229637 | 0.30014 → 0.27342 | 0.38959 → 0.40906 | 65.00% → 77.50% | overfitting 229637 |
@@ -85,6 +86,11 @@ Peak memory is the per-process PyTorch CUDA allocation, including model paramete
 
 | Backbone | Mode | Full action (ms) | Prefill (ms) | Cached (ms) | First text token (ms) | Action peak (GiB) | Merge peak (GiB) | Same text / 20 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
+| SmolVLM2 | original | 127.05 | 90.32 | 54.70 | 53.85 | 1.029 | — | 20 |
+| SmolVLM2 | repeat | 126.92 | 90.10 | 54.54 | 45.28 | 1.029 | — | 20 |
+| SmolVLM2 | dense | 93.75 | 56.63 | 32.36 | 58.68 | 1.026 | — | 20 |
+| SmolVLM2 | merged | 90.36 | 50.44 | 28.99 | 66.11 | 1.516 | 1.544 | 20 |
+| SmolVLM2 | reverse | 77.32 | 54.97 | 27.99 | 90.16 | 1.029 | 1.544 | 15 |
 | Qwen3-VL | original | 208.97 | 145.72 | 61.73 | 120.95 | 4.118 | — | 20 |
 | Qwen3-VL | repeat | 200.98 | 149.57 | 58.96 | 113.17 | 4.118 | — | 20 |
 | Qwen3-VL | dense | 150.32 | 112.82 | 34.90 | 107.80 | 4.132 | — | 20 |
@@ -96,6 +102,8 @@ Peak memory is the per-process PyTorch CUDA allocation, including model paramete
 | PaliGemma | merged | 50.20 | 38.72 | 18.01 | 40.14 | 9.051 | 9.302 | 20 |
 | PaliGemma | reverse | 50.86 | 37.95 | 18.22 | 54.15 | 5.606 | 9.302 | 18 |
 
+On SmolVLM2, 30/30 normalized action sequences matched the ordinary merge exactly. The reverse text correction matched the unmerged output on 15/20 prompts. These comparisons measure agreement.
+
 On Qwen3-VL, 30/30 normalized action sequences matched the ordinary merge exactly. The reverse text correction matched the unmerged output on 19/20 prompts. These comparisons measure agreement.
 
 On PaliGemma, 30/30 normalized action sequences matched the ordinary merge exactly. The reverse text correction matched the unmerged output on 18/20 prompts. These comparisons measure agreement.
@@ -106,8 +114,16 @@ Each row replays 80 fixed validation starts. Repeat is a second unmerged run. Me
 
 | Backbone | Mode | Successes / 80 | SR (%) | Changed | Gained | Lost |
 |---|---|---:|---:|---:|---:|---:|
+| SmolVLM2 | original | 57 | 71.25 | 0 | 0 | 0 |
+| SmolVLM2 | repeat | 57 | 71.25 | 0 | 0 | 0 |
+| SmolVLM2 | merged | 54 | 67.50 | 3 | 0 | 3 |
+| SmolVLM2 | reverse | 54 | 67.50 | 3 | 0 | 3 |
 | Qwen3-VL | original | 62 | 77.50 | 0 | 0 | 0 |
+| Qwen3-VL | repeat | 62 | 77.50 | 0 | 0 | 0 |
+| Qwen3-VL | merged | 58 | 72.50 | 4 | 0 | 4 |
+| Qwen3-VL | reverse | 58 | 72.50 | 4 | 0 | 4 |
 | PaliGemma | original | 53 | 66.25 | 0 | 0 | 0 |
+| PaliGemma | repeat | 53 | 66.25 | 0 | 0 | 0 |
 
 ## Reproduce
 

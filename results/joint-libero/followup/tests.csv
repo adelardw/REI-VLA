@@ -10,6 +10,7 @@ libero-joint/qwen/lora/401-r24-ffn24,Qwen3-VL,401,REI-VLA + FFN,86114,min,0,52.2
 libero-joint/qwen/dense/503-pi05-state,Qwen3-VL,503,Dense AE,172228,min,0,68.2,83.0,73.0,44.8,67.25,1345,d50076196c8f05e46a263f6e3dae0acac72f05e73cb1767abab5e04cd5e83be8
 libero-joint/qwen/lora/503-r24-ffn24-drop05,Qwen3-VL,503,REI-VLA + FFN,86114,min,0,70.8,65.4,84.0,24.8,61.25,1225,a934e33012bc1fb7843357452b7619423134c7bc29fe3c766f1ebbc0a0395fc2
 libero-joint/qwen/dense/607-pi05-state,Qwen3-VL,607,Dense AE,129171,min,0,71.2,55.2,81.2,22.8,57.6,1152,c8c517b1d1091133da5350aa0f2bf397ddf96a307a6f8c942c70c76721814e21
+libero-joint/qwen/lora/607-r24-ffn24-drop05,Qwen3-VL,607,REI-VLA + FFN,86114,min,0,74.0,72.0,80.2,22.8,62.25,1245,46753484fa8db237ca7ae31d3fd5102fa7f7274e0c4d2ba6c0afb6dd3a4200da
 libero-joint/pali/dense/401-pi05-state,PaliGemma,401,Dense AE,143524,min,0,72.4,74.0,78.0,39.4,65.95,1319,e40c475164fdebb77c60aa0d30f1363e9dbc49d410301c869a2551164fd049ae
 libero-joint/pali/lora/401-r24-ffn24,PaliGemma,401,REI-VLA + FFN,86114,min,0,72.6,74.4,77.4,17.8,60.55,1211,b6d137cc4adb00476b0e49fc7f6a63c6baf6599f179aa4f9ea38acbf742cbd7d
 libero-joint/pali/dense/503-pi05-state,PaliGemma,503,Dense AE,143524,min,0,68.8,86.8,78.6,37.4,67.9,1358,1deb572422de506618037c8ab53244da68b0a330252406d07c363f7f9ad5a608
