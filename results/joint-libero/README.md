@@ -4,6 +4,8 @@ This is a fixed export through 2026-12-31 08:27 UTC. It covers the 21 runs with 
 
 From the repository root, `bash reproduction/run.sh verify` recomputes the numbers with the Python standard library. See [training and replay](../../reproduction/README.md) for all 24 configurations, including three without a completed test in this export.
 
+[**Matched training curves and overfitting**](paired.md) · [All 204 checkpoints for the seven complete pairs](paired-history.csv). Run `bash reproduction/run.sh paired` to reproduce the equal-step averages, individual losses, peak validation SR, test SR and overfitting flags.
+
 ## Primary comparison
 
 Each run contributes the checkpoint with the lowest validation flow matching MSE. Each test covers 40 tasks and 50 initial states per task. The difference is ReiVLA + FFN minus Dense AE. A win means exactly one policy succeeded on that initial state. The remaining paired outcomes are ties.

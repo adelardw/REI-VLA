@@ -281,7 +281,7 @@ Run `bash reproduction/run.sh verify` from the repository root with Python 3.11+
 
 The difference is ReiVLA + FFN minus Dense AE. Dense AE scored higher in all seven complete comparisons. Seed 401 used no LoRA dropout. Seeds 503 and 607 used 5%. The export lacks both Qwen3-VL tests and the PaliGemma ReiVLA test for seed 607. Parameter counts, schedules and stopping times differ. These results compare complete training recipes.
 
-[Paired outcomes and units](results/joint-libero/README.md) · [Train FM, validation FM and SR at 343 checkpoints](results/joint-libero/curves.csv) · [Text generation comparisons](results/inference/README.md)
+[Equal steps, loss history and overfitting](results/joint-libero/paired.md) · [Paired outcomes and units](results/joint-libero/README.md) · [Train FM, validation FM and SR at 343 checkpoints](results/joint-libero/curves.csv) · [Text generation comparisons](results/inference/README.md)
 
 ## Repeat validation
 
