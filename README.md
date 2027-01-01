@@ -2,7 +2,15 @@
 
 **REI-VLA uses one VLM decoder for continuous actions and text.** It adapts the attention and feed-forward projections with LoRA. A state encoder, an action encoder and a velocity head let the model predict a chunk of robot actions. The original vocabulary head remains available for text.
 
-[Results](#joint-libero-results) · [Architecture](#architecture) · [Forward pass](#a-forward-pass-through-rei-vla) · [Merged inference](#merged-inference) · [Speed and memory](#action-latency) · [Quick start](#quick-start) · [Reproduction](reproduction/README.md)
+[Robot demo](#robot-demo) · [Results](#joint-libero-results) · [Architecture](#architecture) · [Forward pass](#a-forward-pass-through-rei-vla) · [Merged inference](#merged-inference) · [Speed and memory](#action-latency) · [Quick start](#quick-start) · [Reproduction](reproduction/README.md)
+
+## Robot demo
+
+[![A simulated robot places the ramekin on the cabinet, then moves a black bowl onto the stove in a second episode. The left panel shows the policy input and the right panel shows the wrist view.](docs/assets/demo.gif)](docs/assets/demo.mp4)
+
+[Watch both episodes in MP4](docs/assets/demo.mp4) · [Watch a failed attempt](docs/assets/trajectory.mp4)
+
+These are two selected successes from an earlier SmolVLM2 run on LangGap at update 8,192. The policy saw the scene camera on the left, the instruction and the robot state. The wrist camera on the right is for viewing only. The first clip was the only success in 25 starts on the cabinet task. The Joint LIBERO results below come from separate evaluations.
 
 ## REI-VLA and Action Expert
 
