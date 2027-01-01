@@ -6,6 +6,7 @@ import json
 from statistics import median
 
 import followup as f
+import numpy as np
 from isolated import MODES as PROFILE_MODES
 from scene_pairs import MODES as CONDITIONS
 from scene_pairs import N, validate
@@ -54,6 +55,7 @@ def scores(curves, picks, tests, more):
         outputs[key, step] = ep
     selection = []
     pairs = []
+    per_task = []
     for b, title in f.BACKBONES.items():
         for seed in f.SEEDS:
             results = []
@@ -79,6 +81,16 @@ def scores(curves, picks, tests, more):
                 )
             if all(results):
                 d, l = results
+                per_task.append(
+                    [
+                        [
+                            sum(ep[domain, t, i] for i in range(50)) * 2
+                            for domain in f.SUITES
+                            for t in range(10)
+                        ]
+                        for ep in (d, l)
+                    ]
+                )
                 wins = sum(l[s] > d[s] for s in d)
                 losses = sum(l[s] < d[s] for s in d)
                 pairs.append(
@@ -95,6 +107,37 @@ def scores(curves, picks, tests, more):
                 )
     save("best_val_sr.csv", selection)
     save("val_sr_pairs.csv", pairs)
+    if len(pairs) == 9:
+        # Draw the same tasks in every pair, stratified by suite. Weights stay fixed.
+        rng = np.random.default_rng(8149)
+        draws = rng.integers(10, size=(50000, 4, 10)) + 10 * np.arange(4)[None, :, None]
+        draws = draws.reshape(-1, 40)
+        summaries = []
+        for name in [*f.BACKBONES.values(), "all", "without_401"]:
+            a = np.asarray(
+                [
+                    v
+                    for p, v in zip(pairs, per_task, strict=True)
+                    if name in ("all", p["backbone"])
+                    or (name == "without_401" and p["seed"] != 401)
+                ]
+            )
+            gap = a[:, 1] - a[:, 0]
+            lo, hi = np.quantile(gap.mean(axis=0)[draws].mean(axis=1), [0.025, 0.975])
+            summaries.append(
+                {
+                    "group": name,
+                    "pairs": len(a),
+                    "dense_pct": a[:, 0].mean(),
+                    "rei_pct": a[:, 1].mean(),
+                    "delta_pp": gap.mean(),
+                    "task_ci95_low": lo,
+                    "task_ci95_high": hi,
+                    "pairs_rei_wins": int((gap.mean(axis=1) > 0).sum()),
+                    "tasks_rei_wins": int((gap.mean(axis=0) > 0).sum()),
+                }
+            )
+        save("val_sr_summary.csv", summaries)
     print(
         "Best Val SR:",
         sum(bool(r["test_sr_pct"] != "") for r in selection),

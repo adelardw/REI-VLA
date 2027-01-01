@@ -7,6 +7,19 @@ These evaluations reuse existing policies. The [training histories](../followup/
 1. **Minimum validation FM.** Complete the existing PaliGemma 607 run under its original stopping rule. Keep the weights with the lowest validation FM over all recorded checks. A rise in FM and a change in simulator success are separate observations.
 2. **Highest validation success within four epochs.** Compare all 18 policies. Within each training run, choose the highest success rate on the same 80 validation starts across the first eight checks through 114,819 updates. Break ties in favor of the earliest step. Evaluate the selected weights on the same 2,000 official starts in four suites, 50 per task. The [selection table](best_val_sr.csv) records the inputs to this decision. The [pair table](val_sr_pairs.csv) includes complete pairs only. Use the existing test whenever the checkpoint matches. This is a retrospective alternative selection rule.
 
+### Test success after selection by validation SR
+
+All nine pairs have finished. The 18 policies used 15 existing evaluations and three additional tests. Each row for a backbone averages three seeds. Values in the last column count pairs with higher REI-VLA success.
+
+| Backbone | Dense AE | REI-VLA + FFN | Difference (pp) | REI wins |
+|---|---:|---:|---:|---:|
+| SmolVLM2 | 64.33% | 62.23% | −2.10 | 2/3 |
+| Qwen3-VL | 61.90% | 67.22% | +5.32 | 3/3 |
+| PaliGemma | 54.97% | 65.88% | +10.92 | 3/3 |
+| All | 60.40% | 65.11% | +4.71 | 8/9 |
+
+The [paired task bootstrap](val_sr_summary.csv) gives a 95% interval of +1.52 to +8.08 pp. The 50,000 draws resample ten tasks per suite and keep all starts and policies together. This interval conditions on the fitted policies. Seed 401 used zero LoRA dropout. For seeds 503 and 607 alone, the difference was +2.91 pp (−0.80 to +6.75). Different learning rate schedules and parameter counts limit attribution to the architecture.
+
 ## Scene changes
 
 This separate diagnostic uses seed 503, unmerged policies at step 114,819. Each of the three backbones uses the same scene manifest for Dense AE and REI-VLA. Ten fresh starts for each of the ten LIBERO-Object tasks give 100 sets. Each set includes four conditions.
