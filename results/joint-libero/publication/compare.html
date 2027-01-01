@@ -1,0 +1,74 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REI-VLA · Сравнение на Joint LIBERO</title>
+<style>
+*{box-sizing:border-box}body{max-width:1020px;margin:auto;background:#f6f7f5;color:#142d37;font:16px/1.48 -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:4vw}
+h1{font-size:clamp(28px,5vw,43px);line-height:1.13;margin:14px 0;letter-spacing:-.03em}p{margin:8px 0 16px}
+.tag,small{font-size:13px;color:#51636a}article{padding:clamp(12px,3vw,26px);background:white;border:1px solid #dce5e3;border-radius:16px;margin:20px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;font-weight:600;cursor:pointer;background:white;padding:8px 13px;border:1px solid #ccd7d7;border-radius:8px;color:#244351}
+button[aria-pressed=true]{color:white;background:#163e49;border-color:#163e49}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-top:1px solid #e5e9e9;padding:7px 4px;white-space:nowrap}th{font-size:13px;color:#51636a}td:first-child, th:first-child{text-align:left}
+td:nth-child(3),.a{color:#175fa0}td:nth-child(4),.b{color:#00725c}
+.spark{width:32%;background:linear-gradient(to right,transparent 49.6%,#809396 49.6% 50.4%,transparent 50.4%);position:relative}
+i{background:currentColor;position:absolute;top:31%;height:38%;border-radius:1px}.note{font-weight:600;font-size:20px;margin-top:20px}h2{font-size:22px;margin:0 0 10px}
+.charts{display:flex;gap:1em}.charts>div{flex:1;min-width:0}svg{display:block;width:100%;font-size:13px}text{fill:#4a636e}.wrap{overflow-x:auto}
+@media(max-width:680px){.charts{display:block}.spark{display:none}body{font-size:14px}td{padding:7px 3px}button{font-size:13px}.note{font-size:17px}}
+</style>
+<main><b class="tag">JOINT LIBERO &nbsp; / &nbsp; 18 ОБУЧЕНИЙ &nbsp; / &nbsp; 40 ЗАДАЧ</b>
+<h1>Как выбор весов меняет результат</h1>
+<p>В каждой паре совпадают бэкбон, seed и 2 000 тестовых стартов. Переключите правило. Для каждой модели выбираются веса из её собственной истории обучения.</p>
+<article><nav id="controls"></nav><div aria-live="polite"><div id="summary" class="note"></div><p id="desc"></p></div>
+<div class="wrap"><table><thead><tr><th>Бэкбон</th><th>Seed</th><th class="a">Dense AE</th><th class="b">REI-VLA</th><th>Δ, п. п.</th><th class="spark"> </th></tr></thead><tbody id="scores"></tbody></table></div>
+<p><small>Δ = REI-VLA − Dense AE. Разница рассчитана до округления. Синий отрезок показывает преимущество Dense AE, зелёный — REI-VLA. Всего 34 разных чекпойнта, результаты некоторых используются повторно.</small></p></article>
+<article><h2>Проверки на протяжении шести эпох</h2>
+<p>Среднее по девяти парам на всех 12 общих проверках. <b class="a">Dense AE</b> и <b class="b">REI-VLA + FFN</b>.</p>
+<div class="charts"><div><b>Val FM · пунктиром Train FM</b><svg id="fm" viewBox="0 0 410 242"></svg></div>
+<div><b>Val SR, % · больше лучше</b><svg id="sr" viewBox="0 0 410 242"></svg></div></div>
+<p>Начиная с 2,5 эпохи у Dense AE ниже Val FM во всех девяти парах на каждой из восьми проверок. В 57 из этих 72 сравнений у REI-VLA выше Val SR. Это повторные измерения на тех же 80 стартах.</p>
+</article>
+<p class="tag">Исходный критерий — минимум Val FM за запуск. Остальные сравнения ретроспективны. Различаются расписания, бюджеты параметров и dropout между seed. Диапазон по задачам рассчитан для фиксированных весов. Данные REI-VLA · b1d77d5.</p>
+</main>
+<script>
+const data={"pairs": [{"backbone": "SmolVLM2", "seed": "401", "fixed_dense": "66.85", "fixed_rei": "69.15", "fixed_delta": "2.3000000000000114", "capped_min_dense": "66.85", "capped_min_rei": "69.15", "capped_min_delta": "2.3000000000000114", "full_min_dense": "70.65", "full_min_rei": "69.15", "full_min_delta": "-1.5", "change_in_gap": "3.8000000000000114", "best_sr_dense": "66.85", "best_sr_rei": "69.15", "best_sr_delta": "2.3"}, {"backbone": "SmolVLM2", "seed": "503", "fixed_dense": "63.45", "fixed_rei": "63.55", "fixed_delta": "0.09999999999999432", "capped_min_dense": "63.45", "capped_min_rei": "63.55", "capped_min_delta": "0.09999999999999432", "full_min_dense": "74.1", "full_min_rei": "63.55", "full_min_delta": "-10.549999999999997", "change_in_gap": "10.649999999999991", "best_sr_dense": "63.45", "best_sr_rei": "63.55", "best_sr_delta": "0.1"}, {"backbone": "SmolVLM2", "seed": "607", "fixed_dense": "62.7", "fixed_rei": "54.0", "fixed_delta": "-8.700000000000003", "capped_min_dense": "62.7", "capped_min_rei": "54.0", "capped_min_delta": "-8.700000000000003", "full_min_dense": "67.85", "full_min_rei": "54.0", "full_min_delta": "-13.849999999999994", "change_in_gap": "5.1499999999999915", "best_sr_dense": "62.7", "best_sr_rei": "54.0", "best_sr_delta": "-8.7"}, {"backbone": "Qwen3-VL", "seed": "401", "fixed_dense": "65.55", "fixed_rei": "69.95", "fixed_delta": "4.400000000000006", "capped_min_dense": "65.55", "capped_min_rei": "62.95", "capped_min_delta": "-2.5999999999999943", "full_min_dense": "75.65", "full_min_rei": "62.95", "full_min_delta": "-12.700000000000003", "change_in_gap": "17.10000000000001", "best_sr_dense": "65.55", "best_sr_rei": "69.95", "best_sr_delta": "4.4"}, {"backbone": "Qwen3-VL", "seed": "503", "fixed_dense": "53.5", "fixed_rei": "69.45", "fixed_delta": "15.950000000000003", "capped_min_dense": "53.5", "capped_min_rei": "61.25", "capped_min_delta": "7.75", "full_min_dense": "67.25", "full_min_rei": "61.25", "full_min_delta": "-6.0", "change_in_gap": "21.950000000000003", "best_sr_dense": "59.5", "best_sr_rei": "69.45", "best_sr_delta": "9.95"}, {"backbone": "Qwen3-VL", "seed": "607", "fixed_dense": "60.65", "fixed_rei": "70.25", "fixed_delta": "9.600000000000001", "capped_min_dense": "60.65", "capped_min_rei": "62.25", "capped_min_delta": "1.6000000000000014", "full_min_dense": "57.6", "full_min_rei": "62.25", "full_min_delta": "4.649999999999999", "change_in_gap": "4.950000000000003", "best_sr_dense": "60.65", "best_sr_rei": "62.25", "best_sr_delta": "1.6"}, {"backbone": "PaliGemma", "seed": "401", "fixed_dense": "59.25", "fixed_rei": "69.5", "fixed_delta": "10.25", "capped_min_dense": "59.25", "capped_min_rei": "60.55", "capped_min_delta": "1.2999999999999972", "full_min_dense": "65.95", "full_min_rei": "60.55", "full_min_delta": "-5.400000000000006", "change_in_gap": "15.650000000000006", "best_sr_dense": "51.25", "best_sr_rei": "69.5", "best_sr_delta": "18.25"}, {"backbone": "PaliGemma", "seed": "503", "fixed_dense": "56.3", "fixed_rei": "61.3", "fixed_delta": "5.0", "capped_min_dense": "56.3", "capped_min_rei": "61.3", "capped_min_delta": "5.0", "full_min_dense": "67.9", "full_min_rei": "61.3", "full_min_delta": "-6.6000000000000085", "change_in_gap": "11.600000000000009", "best_sr_dense": "56.3", "best_sr_rei": "63.4", "best_sr_delta": "7.1"}, {"backbone": "PaliGemma", "seed": "607", "fixed_dense": "57.35", "fixed_rei": "64.75", "fixed_delta": "7.399999999999999", "capped_min_dense": "57.35", "capped_min_rei": "58.55", "capped_min_delta": "1.1999999999999957", "full_min_dense": "57.35", "full_min_rei": "58.55", "full_min_delta": "1.1999999999999957", "change_in_gap": "6.200000000000003", "best_sr_dense": "57.35", "best_sr_rei": "64.75", "best_sr_delta": "7.4"}], "curve": [{"step": "14353", "dense_train_fm": "0.7879795871985454", "lora_train_fm": "0.6396100951907121", "dense_val_fm": "0.7753228942366938", "lora_val_fm": "0.6454925509883711", "dense_val_sr_pct": "1.25", "lora_val_sr_pct": "8.055555555555555", "dense_lower_val_fm": "0", "rei_higher_val_sr": "9", "jointly": "0"}, {"step": "28705", "dense_train_fm": "0.5499413675142245", "lora_train_fm": "0.5091202598344534", "dense_val_fm": "0.5423553103425851", "lora_val_fm": "0.5238935280415333", "dense_val_sr_pct": "7.083333333333333", "lora_val_sr_pct": "15.833333333333334", "dense_lower_val_fm": "3", "rei_higher_val_sr": "7", "jointly": "3"}, {"step": "43057", "dense_train_fm": "0.464785207245085", "lora_train_fm": "0.45016175970021227", "dense_val_fm": "0.46615180039674875", "lora_val_fm": "0.4680151123087853", "dense_val_sr_pct": "20.27777777777778", "lora_val_sr_pct": "32.916666666666664", "dense_lower_val_fm": "5", "rei_higher_val_sr": "7", "jointly": "3"}, {"step": "57410", "dense_train_fm": "0.42647689044475556", "lora_train_fm": "0.4146851754209233", "dense_val_fm": "0.43741415907939274", "lora_val_fm": "0.44305000884096235", "dense_val_sr_pct": "34.72222222222222", "lora_val_sr_pct": "42.361111111111114", "dense_lower_val_fm": "7", "rei_higher_val_sr": "6", "jointly": "4"}, {"step": "71762", "dense_train_fm": "0.39705428838212453", "lora_train_fm": "0.3855721196920301", "dense_val_fm": "0.41648637839799957", "lora_val_fm": "0.43199346759770474", "dense_val_sr_pct": "42.083333333333336", "lora_val_sr_pct": "47.361111111111114", "dense_lower_val_fm": "9", "rei_higher_val_sr": "6", "jointly": "6"}, {"step": "86114", "dense_train_fm": "0.38091905375063", "lora_train_fm": "0.36579278859154635", "dense_val_fm": "0.40640793784521523", "lora_val_fm": "0.4216002015019249", "dense_val_sr_pct": "53.47222222222222", "lora_val_sr_pct": "60.97222222222222", "dense_lower_val_fm": "9", "rei_higher_val_sr": "7", "jointly": "7"}, {"step": "100467", "dense_train_fm": "0.36676736189104203", "lora_train_fm": "0.34681982336876294", "dense_val_fm": "0.40268390933931286", "lora_val_fm": "0.4257488082514869", "dense_val_sr_pct": "53.333333333333336", "lora_val_sr_pct": "59.02777777777778", "dense_lower_val_fm": "9", "rei_higher_val_sr": "6", "jointly": "6"}, {"step": "114819", "dense_train_fm": "0.34988813363274346", "lora_train_fm": "0.32060169980007536", "dense_val_fm": "0.39615794161696816", "lora_val_fm": "0.42239434245249463", "dense_val_sr_pct": "62.77777777777778", "lora_val_sr_pct": "69.86111111111111", "dense_lower_val_fm": "9", "rei_higher_val_sr": "7", "jointly": "7"}, {"step": "129171", "dense_train_fm": "0.3369396864985012", "lora_train_fm": "0.300799893514098", "dense_val_fm": "0.39617450058770676", "lora_val_fm": "0.432334028846429", "dense_val_sr_pct": "62.77777777777778", "lora_val_sr_pct": "69.72222222222223", "dense_lower_val_fm": "9", "rei_higher_val_sr": "7", "jointly": "7"}, {"step": "143524", "dense_train_fm": "0.32569836040441363", "lora_train_fm": "0.279538601016781", "dense_val_fm": "0.39646163609913654", "lora_val_fm": "0.44281673137383126", "dense_val_sr_pct": "63.611111111111114", "lora_val_sr_pct": "72.63888888888889", "dense_lower_val_fm": "9", "rei_higher_val_sr": "8", "jointly": "8"}, {"step": "157876", "dense_train_fm": "0.3134702774897839", "lora_train_fm": "0.25896540066175583", "dense_val_fm": "0.39707374603901474", "lora_val_fm": "0.458290417209371", "dense_val_sr_pct": "68.75", "lora_val_sr_pct": "75.0", "dense_lower_val_fm": "9", "rei_higher_val_sr": "8", "jointly": "8"}, {"step": "172228", "dense_train_fm": "0.3015730890491977", "lora_train_fm": "0.24042074559463394", "dense_val_fm": "0.3981375760124582", "lora_val_fm": "0.4744968571609611", "dense_val_sr_pct": "70.27777777777777", "lora_val_sr_pct": "76.25", "dense_lower_val_fm": "9", "rei_higher_val_sr": "8", "jointly": "8"}]};
+const rules=[
+['full_min','Min FM за запуск','Каждая модель выбирает свой минимум за всё обучение. Во всех девяти парах Dense AE выбрала более поздние веса.',-8.82,-2.58],
+['capped_min','Min FM до 4 эпох','Одинаковый предел в восемь проверок. Все девять Dense AE выбрали шаг 114 819, пять REI-VLA выбрали более ранние веса.',-2.67,4.39],
+['fixed','Ровно 4 эпохи','Одинаковые 114 819 обновлений и 918 552 обучающих примера. На этом шаге Val FM у Dense AE ниже в девяти парах.',1.65,8.68],
+['best_sr','Best SR до 4 эпох','Лучший SR на 80 валидационных стартах. При равенстве брали ранние веса. 14 из 18 выборов совпали со срезом на четвёртой эпохе.',1.52,8.08]];
+const fmt=x=>Number(x).toFixed(2).replace('.',','), signed=x=>(x>0?'+':'')+fmt(x);
+const el=id=>document.getElementById(id);
+function draw(k){
+ const [r,_,msg,lo,hi]=rules[k];
+ const mean=key=>data.pairs.reduce((s,p)=>s+Number(p[r+'_'+key]),0)/data.pairs.length;
+ const wins=data.pairs.filter(p=>p[r+'_delta']>0).length;
+ el('summary').textContent='Dense AE '+fmt(mean('dense'))+'% · REI-VLA '+fmt(mean('rei'))+'% · Δ '+signed(mean('delta'))+' п. п.';
+ el('desc').textContent=msg+' Победы REI-VLA — '+wins+'/9. 95% интервал по задачам от '+signed(lo)+' до '+signed(hi)+' п. п.';
+ el('scores').innerHTML=data.pairs.map(p=>{
+  const d=+p[r+'_delta'],x=2.8*d;
+  return '<tr><td>'+p.backbone+'</td><td>'+p.seed+'</td><td>'+fmt(p[r+'_dense'])+'%</td><td>'+fmt(p[r+'_rei'])+'%</td><td>'+signed(d)+'</td><td class="spark"><i class="'+(d>0?'b':'a')+'" style="left:'+Math.min(50,50+x)+'%;width:'+Math.abs(x)+'%"></i></td></tr>';
+ }).join('');
+ Array.from(el('controls').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+}
+rules.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[1];b.onclick=()=>draw(i);el('controls').append(b)});draw(0);
+function chart(id,metric,lo,hi){
+ const x=i=>42+(i+1)*29,y=v=>202-180*(v-lo)/(hi-lo);
+ let s='';
+ for(let i=0;i<5;i++){
+  const v=lo+i*(hi-lo)/4;
+  s+='<path d="M42 '+y(v)+' H390" stroke="#e2e8e9"/><text x="35" y="'+(y(v)+4)+'" text-anchor="end">'+(hi<1?fmt(v):v)+'</text>';
+ }
+ for(let i=1;i<12;i+=2)s+='<text x="'+x(i)+'" y="221" text-anchor="middle">'+(i+1)/2+'</text>';
+ s+='<text x="207" y="239" text-anchor="middle">Эпохи</text>';
+ for(const [key,c] of [['dense','#175fa0'],['lora','#00725c']]){
+  if(id==='fm'){
+   const train=data.curve.map((p,i)=>x(i)+','+y(+p[key+'_train_fm'])).join(' ');
+   s+='<polyline points="'+train+'" fill="none" stroke="'+c+'" stroke-dasharray="4 4" stroke-width="2" opacity=".8"/>';
+  }
+  let pts=data.curve.map((p,i)=>[x(i),y(+p[key+'_'+metric])]);
+  s+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2.6"/>';
+  pts.forEach(([a,b],i)=>{s+='<circle cx="'+a+'" cy="'+b+'" r="3.3" fill="'+c+'"><title>'+data.curve[i].step+' · '+fmt(data.curve[i][key+'_'+metric])+'</title></circle>'});
+ }
+ el(id).innerHTML=s;
+}
+chart('fm','val_fm',.2,.8);chart('sr','val_sr_pct',0,80);
+</script></html>

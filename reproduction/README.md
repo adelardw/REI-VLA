@@ -116,11 +116,13 @@ The repository includes observations, recipes and hashes. Original adapter binar
 
 ## Follow-up at equal training exposure
 
-Run these commands from the repository root with Python 3.11 and NumPy. The first command checks the original export. The second recomputes [the follow-up tables](../results/joint-libero/followup/README.md) from that export and the additional compressed records. Neither command needs a GPU.
+Run these commands from the repository root with Python 3.11 and NumPy. They check the original export and recompute [the follow-up tables](../results/joint-libero/followup/README.md), [final checks](../results/joint-libero/final/README.md) and [selection analysis](../results/joint-libero/publication/README.md). All four commands run offline on CPU.
 
 ```bash
 bash reproduction/run.sh verify
 bash reproduction/run.sh followup
+bash reproduction/run.sh final_checks
+bash reproduction/run.sh publication
 ```
 
 The two rules answer different questions. One chooses the lowest validation flow matching loss separately for each run. The other fixes 114,819 updates of eight examples, or 918,552 observations. If the two rules choose the same snapshot, both tables use one set of outcomes. A fixed checkpoint can precede or follow a run's loss minimum. Seed 401 has no LoRA dropout. Seeds 503 and 607 use 5%. Differences in learning rate, warmup and trainable parameters remain.

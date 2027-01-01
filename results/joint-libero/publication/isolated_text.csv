@@ -1,0 +1,13 @@
+backbone,mode,equal_tokens_to_original,prompts
+smol,dense,20,20
+smol,original,20,20
+smol,merged,20,20
+smol,reverse,16,20
+qwen,dense,20,20
+qwen,original,20,20
+qwen,merged,20,20
+qwen,reverse,19,20
+pali,dense,20,20
+pali,original,20,20
+pali,merged,20,20
+pali,reverse,18,20

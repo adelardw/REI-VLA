@@ -11,7 +11,7 @@ export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:T
 export PYTHONDONTWRITEBYTECODE=1
 python="${PYTHON:-python3}"
 if [ "$#" -eq 0 ]; then
-    echo "Usage: bash reproduction/run.sh {list|fetch|prepare|inputs|backbone|train|evaluate|verify|stops|paired|euler|endpoint|followup|profile_policy|scene_pairs|scene_rollout|isolated|final_checks|smoke} [args...]" >&2
+    echo "Usage: bash reproduction/run.sh {list|fetch|prepare|inputs|backbone|train|evaluate|verify|stops|paired|euler|endpoint|followup|profile_policy|scene_pairs|scene_rollout|isolated|final_checks|publication|smoke} [args...]" >&2
     exit 2
 fi
 command=$1
@@ -29,6 +29,11 @@ case "$command" in
     stops) exec "$python" -u stops.py "$@" ;;
     smoke) exec "$python" -u smoke.py "$@" ;;
     final_checks) exec "$python" -u final_checks.py "$@" ;;
+    publication)
+        cd ..
+        for script in compare selection_effects half figure archive; do
+            "$python" -B "results/joint-libero/publication/$script.py"
+        done ;;
     inputs|train|evaluate|profile_policy|scene_pairs|scene_rollout|isolated)
         export HF_HUB_OFFLINE=1
         "$python" sim_config.py

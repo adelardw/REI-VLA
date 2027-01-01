@@ -1,5 +1,7 @@
 # Joint LIBERO results
 
+For all nine completed pairs see the [full training histories](followup/README.md), [final checks](final/README.md) and [four checkpoint rules and training log](publication/README.md). The tables below preserve the earlier export.
+
 This is a fixed export through 2026-12-31 08:27 UTC. It covers the 21 runs with complete tests available at export. A run can contribute two tested checkpoints. There are 27 tests and 54,000 simulator outcomes. The same 2,000 starts recur across tests.
 
 From the repository root, `bash reproduction/run.sh verify` recomputes the numbers with the Python standard library. See [training and replay](../../reproduction/README.md) for all 24 configurations, including three without a completed test in this export.
