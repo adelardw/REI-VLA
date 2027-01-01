@@ -1,6 +1,6 @@
 # Data dictionary
 
-**All rights reserved for the experimental results.** Copying or republishing the protected materials requires written permission. See the [results terms](../RESULTS-LICENSE.md) and the separate [MIT-NC code license](../LICENSE).
+Before publication, reproducing the experiments is permitted. Reusing protected materials to improve results requires written permission. From publication, non-commercial improvements are allowed under the [results terms](../RESULTS-LICENSE.md) and [code license](../LICENSE).
 
 [Results and protocols](../docs/results.md) · [Supplement](../docs/supplement.md) · [Back to REI-VLA](../README.md)
 

@@ -1,5 +1,5 @@
-REI-VLA MIT Non-Commercial License (MIT-NC)
-SPDX-License-Identifier: LicenseRef-REI-VLA-MIT-NC
+REI-VLA Non-Commercial License with Publication Embargo
+SPDX-License-Identifier: LicenseRef-REI-VLA-NC-Embargo-1.0
 
 Copyright (c) 2026-2027 REI-VLA contributors
 
@@ -7,7 +7,36 @@ This project-specific license covers the original REI-VLA source code,
 scripts, configuration files and code examples (the "Software"). It is a
 non-commercial adaptation of the MIT License.
 
-Permission is granted free of charge to use, copy, modify, merge, publish,
+Publication date
+
+The publication date is the date a journal or conference proceedings
+publisher first publishes the REI-VLA project authors' paper reporting
+the comparison of REI-VLA and Action Expert on Joint LIBERO. An official
+online-first publication counts. Submission, acceptance, a preprint,
+a public repository or a third party's paper does not trigger release.
+
+Temporary condition on all permissions
+
+Before the publication date, you need prior written permission from the
+relevant rights holders to use, copy, modify or share the Software or
+any part of it for the purpose of improving model performance or
+experimental results, whether for yourself or others. This includes
+training or tuning a model, optimizing a training or inference procedure,
+and selecting configurations to improve a benchmark score. This applies
+even to private or unpublished work and to modified copies.
+
+You may inspect the Software, reproduce the documented experiments
+and independently verify and report your measurements under the
+non-commercial terms below. Incidental variation in a replication score
+does not by itself constitute an attempt to improve performance.
+
+On the publication date this temporary condition expires automatically,
+including for copies obtained earlier under this license. The following
+non-commercial terms continue to apply.
+
+Non-commercial terms
+
+Subject to the temporary condition above, permission is granted free of charge to use, copy, modify, merge, publish,
 distribute and sublicense the Software, in whole or in part, for
 non-commercial purposes only, subject to the following conditions.
 
@@ -21,13 +50,17 @@ non-commercial purposes only, subject to the following conditions.
    requires prior written permission from the relevant rights holders.
 
 3. You may grant others only the rights this license grants you. You must
-   pass on the same non-commercial restriction.
+   pass on all applicable restrictions, including the temporary condition
+   while it is in effect.
 
 Experimental results and their presentation are excluded from this grant,
 including when embedded in documentation, source files or interactive
 figures. See RESULTS-LICENSE.md for the terms applicable to those materials.
 Third-party software, datasets, model weights and other third-party
 materials remain subject to their own terms.
+
+Nothing here limits rights granted independently by applicable law,
+the hosting service's terms or an earlier license for a prior version.
 
 The Software is provided "as is", without express or implied warranties,
 including warranties of merchantability, fitness for a particular purpose

@@ -341,8 +341,10 @@ At each validation, the [trainer](reproduction/train.py) measures loss and runs 
 
 ## License
 
-The [MIT-NC license](LICENSE) permits non-commercial use of the code. Commercial use requires prior written permission.
+**Before publication**, you may reproduce and verify the reported experiments. Using the code or protected results to improve model performance or benchmark scores requires prior written permission.
 
-**Do not copy or republish the experimental results without written permission.** The [separate results terms](RESULTS-LICENSE.md) cover the tables, logs, figures, reports and videos. You may cite this work and link to it.
+**From publication**, non-commercial improvements and reuse are allowed automatically under the [code license](LICENSE) and [results terms](RESULTS-LICENSE.md). Credit the project and cite the paper when reusing results. Commercial use requires written permission throughout.
+
+The trigger is the first official journal or conference proceedings publication of the project's REI-VLA and Action Expert comparison. A preprint alone does not lift the restriction.
 
 **Author** [@adelardw](https://github.com/adelardw)
