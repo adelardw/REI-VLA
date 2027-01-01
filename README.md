@@ -2,7 +2,7 @@
 
 **REI-VLA uses one VLM decoder for continuous actions and text.** It adapts the attention and feed-forward projections with LoRA. A state encoder, an action encoder and a velocity head let the model predict a chunk of robot actions. The original vocabulary head remains available for text.
 
-[Robot demo](#robot-demo) · [Results](#joint-libero-results) · [Architecture](#architecture) · [Forward pass](#a-forward-pass-through-rei-vla) · [Merged inference](#merged-inference) · [Speed and memory](#action-latency) · [Quick start](#quick-start) · [Reproduction](reproduction/README.md)
+[Robot demo](#robot-demo) · [Training](#training) · [Inference](#inference) · [Results](#joint-libero-results) · [Speed and memory](#action-latency) · [Architecture](#architecture) · [Forward pass](#a-forward-pass-through-rei-vla) · [Reproduction](reproduction/README.md) · [License](#license)
 
 ## Robot demo
 
@@ -29,20 +29,158 @@ REI-VLA uses rank 24 and alpha 24 for all six projections in every decoder layer
 | Qwen3-VL-2B | 128 | 32.42 M | 24.99 M |
 | PaliGemma-3B | 128 | 17.66 M | 29.39 M |
 
+## Quick start
+
+Install the [pinned packages](requirements.txt) with `python -m pip install -r requirements.txt`. The example uses PyTorch and a fresh FP32 VLM. Use the same model revision, processor and normalization statistics for training and inference.
+
+```python
+import torch
+from PIL import Image
+from transformers import AutoModelForImageTextToText, AutoProcessor
+from vla_rei0 import VLARei0
+from examples.policy import prepare_inputs, plan, save_adapter, load_adapter
+
+name = 'HuggingFaceTB/SmolVLM2-500M-Video-Instruct'
+processor = AutoProcessor.from_pretrained(name)
+vlm = AutoModelForImageTextToText.from_pretrained(
+    name, dtype=torch.float32, attn_implementation='sdpa'
+)
+policy = VLARei0.from_vlm(vlm, dict(r=24, alpha=24))
+```
+
+The other tested models are `Qwen/Qwen3-VL-2B-Instruct` and `fal/paligemma-3b-mix-224`. The wrapper installs the adapters in place. Start each policy from a fresh model.
+
+## Training
+
+Each example contains an image, an instruction, a normalized robot state and eight normalized actions. The VLM weights stay frozen. We train the LoRA parameters in Q, K, V, Gate, Up and Down, the state and action encoders, and the velocity head. Gradients flow through the image and instruction cache.
+
+For an action chunk $a$, [`policy.velocity`](vla_rei0.py#L170-L182) samples noise $\epsilon \sim \mathcal N(0,I)$ and one time $t\sim\mathrm{Beta}(1,1.5)$ per example. It constructs the noisy chunk and the target velocity.
+
+$$
+z_t=(1-t)\epsilon+t a,\qquad v^*=a-\epsilon.
+$$
+
+The model predicts the velocity from the image $I$, instruction $L$, state $s$, noisy actions and time. The loss averages squared errors over the batch, eight actions and seven coordinates.
+
+$$
+\mathcal L=\operatorname{mean}\left[\left(v_\theta(I,L,s,z_t,t)-v^*\right)^2\right].
+$$
+
+### One training update
+
+Use one demonstration frame, its instruction, the robot state at that frame and the next eight actions from the same demonstration. Put the normalized state and actions in FP32 tensors on the same device as the policy. For one example their shapes are `[1, 1, 8]` and `[1, 8, 7]`.
+
+```python
+image = Image.open('frame.jpg').convert('RGB')
+task = 'Place the light-colored bowl on the stove.'
+inputs = prepare_inputs(policy, processor, image, task)
+```
+
+Create the optimizer once. The example below uses a fixed learning rate for one update. The full training commands use warmup and decay.
+
+```python
+params = [p for p in policy.parameters() if p.requires_grad]
+optimizer = torch.optim.AdamW(params, lr=7e-5)
+
+# state: [B, 1, 8], actions: [B, 8, 7], both normalized
+policy.train()
+optimizer.zero_grad(set_to_none=True)
+velocity, target = policy.velocity(actions, state, inputs)
+loss = torch.nn.functional.mse_loss(velocity.float(), target.float())
+loss.backward()
+torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
+optimizer.step()
+```
+
+Save the trainable tensors with `save_adapter(policy, 'adapter.pt')` when validation loss reaches a new minimum. Compute normalization statistics on the training demonstrations only. Keep the validation and test samples out of training.
+
+### Train on Joint LIBERO
+
+Follow the [environment and data setup](reproduction/README.md) once. These commands train the SmolVLM2 pair with seed 503. Each run has its own output directory.
+
+```bash
+bash reproduction/run.sh backbone smol
+bash reproduction/run.sh train libero-joint/smol/lora/503-r24-ffn24-drop05
+bash reproduction/run.sh train libero-joint/smol/dense/503-pi05-state
+```
+
+The [trainer](reproduction/train.py) uses AdamW with eight examples per update, linear warmup and cosine decay. An epoch covers all 229,637 valid action starts in 1,493 training demonstrations. Use the recorded [training settings](reproduction/trials.json) to reproduce a run, including its dropout, loss checks and stopping rule. The trainer saves the lowest validation loss and highest validation SR separately.
+
+## Inference
+
+Load the adapter into the matching policy from [Quick start](#quick-start). Use `policy.eval()` to reproduce the projection computation used for the reported rollout scores. To speed up actions, combine the weights once before the first image arrives.
+
+Let $x$ be the input to one projection. During prefill it comes from the image or instruction. During action decoding it comes from the state or a noisy action. For frozen weights $W$ and trained matrices $A,B$, the action computation is
+
+$$
+y_{\rm action}=Wx+\frac{\alpha}{r}B(Ax)
+=\underbrace{\left(W+\frac{\alpha}{r}BA\right)}_{W'}x.
+$$
+
+With $\alpha=r=24$, the program computes $W'=W+BA$ once. Each new image, instruction and action chunk then uses $W'x$. For text, subtract the adapter contribution at each projection to recover the base computation.
+
+$$
+y_{\rm text}=W'x-\frac{\alpha}{r}B(Ax)=Wx.
+$$
+
+These equations omit biases. [The implementation](vla_rei0.py#L54-L69) also merges $b'=b+(\alpha/r)(B b_A+b_B)$ and subtracts the corresponding bias update for text. The equality holds in exact arithmetic. BF16 rounding can change action values and generated tokens.
+
+### Predict eight actions
+
+Start from the model in [Quick start](#quick-start) and a trained `adapter.pt`. The two lines after loading the adapter select the inference computation. For the unmerged rollout setting, omit the call to `merged_for_inference`.
+
+```python
+load_adapter(policy, 'adapter.pt')
+policy.eval()
+policy = policy.merged_for_inference(reverse_lora=True)  # once, before prefill
+
+image = Image.open('frame.jpg').convert('RGB')
+task = 'Place the light-colored bowl on the stove.'
+inputs = prepare_inputs(policy, processor, image, task)
+
+# state: [1, 1, 8], normalized with the training statistics
+chunk = policy.sample(state, inputs, H=8, steps=1)  # [1, 8, 7]
+```
+
+One Euler step gives $\hat a=\epsilon+v_\theta(I,L,s,\epsilon,0)$. Convert each output coordinate back to action units with $a_{\rm env}=\hat a\,\sigma_a+\mu_a$. The LIBERO evaluator executes the first six actions, reads a new frame and state, prepares fresh inputs and calls `sample` again. The merged weights stay in place. The prefix cache must be rebuilt whenever the image or instruction changes.
+
+For deployment, release unused references to the original VLM, training optimizer and parameters so they do not keep the original projection tensors in memory. Keep an unmerged checkpoint for further training.
+
+### Generate text
+
+```python
+answer = plan(policy, processor, image, task)
+print(answer)
+```
+
+[`plan`](examples/policy.py#L33-L45) formats a text question and calls `policy.generate_text` with the base text projections. It uses its own image and text cache. Run the calls sequentially on a single policy. To use the answer as part of the next instruction, pass it explicitly to `prepare_inputs`.
+
+### Action latency
+
+We measured both policies on an otherwise idle RTX 5090 at seed 503 and step 114,819. Each measurement used 30 synchronized calls on ten observations, batch size one. The median includes a new prefill and one Euler update with prepared inputs. REI-VLA uses the combined weights shown above.
+
+| Backbone | Action Expert | REI-VLA | AE peak memory | REI peak memory |
+|:--|--:|--:|--:|--:|
+| SmolVLM2 | 78.12 ms | 73.60 ms | 1.05 GiB | 1.05 GiB |
+| Qwen3-VL | 94.41 ms | 91.82 ms | 4.13 GiB | 4.12 GiB |
+| PaliGemma | 56.68 ms | 50.38 ms | 5.58 GiB | 5.63 GiB |
+
+Memory covers action prediction. The one-time weight merge peaked at 1.57, 6.56 and 9.33 GiB respectively. Text decoding took longer after the merge. Across 60 prompts, 53 greedy token sequences matched the original text path exactly. [Prefill, cached calls and text timings](results/joint-libero/final/isolated.csv) · [Token agreement](results/joint-libero/publication/isolated_text.csv)
+
+**The timing and success measurements use different execution settings.** The simulator tests kept the LoRA projections separate. The latency table measures deployment after merging. We did not repeat the full test suite with merged weights.
+
 ## Joint LIBERO results
 
 **The ranking depends on checkpoint selection.** At the same 114,819 updates, REI-VLA led by 5.14 percentage points. At each run’s minimum validation flow matching loss (FM), Action Expert led by 5.64 points. Action Expert reached its minimum later in all nine pairs.
 
-The comparison covers 18 runs across three backbones and three seeds. Each policy faced the same 2,000 official starts on 40 familiar tasks, with 500 starts each for Spatial, Object, Goal and Long. The simulator used one Euler update, a horizon of eight and six actions per observation. Test success rate (SR) uses the **unmerged** policies.
+The comparison covers 18 runs across three backbones and three seeds. Each policy faced the same 2,000 official starts on 40 familiar tasks, with 500 starts each for Spatial, Object, Goal and Long. The simulator used one Euler update, a horizon of eight and six actions per observation. For these success rates (SR), the evaluator applied the LoRA update separately at each projection.
 
 | Checkpoint rule | Action Expert | REI-VLA | REI minus AE (pp) | 95% task interval (pp) | REI wins |
 |---|---:|---:|---:|---:|---:|
 | Minimum validation FM over the full run | 67.14% | 61.51% | −5.64 | [−8.82, −2.58] | 2/9 |
-| Minimum validation FM through four epochs | 60.62% | 61.51% | +0.88 | [−2.67, +4.39] | 7/9 |
 | Exactly 114,819 updates | 60.62% | 65.77% | +5.14 | [+1.65, +8.68] | 8/9 |
-| Highest validation SR through four epochs | 60.40% | 65.11% | +4.71 | [+1.52, +8.08] | 8/9 |
 
-The original selection rule used the minimum validation FM for each run. The other three rules revisit the same runs after the first results became available. All four use 34 distinct checkpoints and 68,000 test episodes in total. Each row weights the nine pairs equally. Intervals resample paired tasks within each suite, conditional on the trained checkpoints. Differences use unrounded scores.
+The original rule selects the lowest validation loss of each run. We added the fixed-step comparison retrospectively. These two rules share some checkpoints and cover 31 distinct checkpoints, or 62,000 test episodes. Each row weights the nine pairs equally. Intervals resample paired tasks within each suite, conditional on the trained checkpoints. Differences use unrounded scores.
 
 ### Test success by backbone
 
@@ -71,24 +209,11 @@ The loss columns use fixed sets of training and validation examples. Each pair s
 | PaliGemma | 503 | 143,524 | 0.32488 | 0.39421 | 67.90% | 114,819 | 0.30892 | 0.43799 | 61.30% |
 | PaliGemma | 607 | 114,819 | 0.34191 | 0.39462 | 57.35% | 100,467 | 0.33049 | 0.42517 | 58.55% |
 
-[Full loss histories](results/joint-libero/followup/history.csv) · [Per-seed test scores at both budgets](results/joint-libero/followup/pairs.csv) · [Selection by validation SR](results/joint-libero/final/best_val_sr.csv)
+[Full loss histories](results/joint-libero/followup/history.csv) · [Per-seed test scores at both budgets](results/joint-libero/followup/pairs.csv)
 
 </details>
 
 The training recipes differ. Action Expert used a peak learning rate of 2.5e-5 with 45,927 warmup updates. REI-VLA used 7e-5 with 34,446 warmup updates. REI-VLA used no LoRA dropout for seed 401 and 5% for 503 and 607. These results compare complete recipes. They cannot isolate the effect of decoder choice.
-
-### Changes to the scene and instruction
-
-A separate LIBERO-Object evaluation used 100 fresh scenes, four conditions and six policies at seed 503 and step 114,819. Each column averages three backbones. The 2,400 episodes are separate from the official tests.
-
-| Condition | Action Expert SR | REI-VLA SR |
-|:--|--:|--:|
-| Fresh scene | 71.67% | 87.67% |
-| Move the target by 5 cm | 4.67% | 15.67% |
-| Move a distractor by 5 cm | 69.00% | 84.00% |
-| Keep the first image and request another product | 6.33% | 14.00% |
-
-Both policies were sensitive to target placement and often failed to follow a changed instruction. These tests cover familiar objects in simulation. [Paired scene protocol and first-grasp results](results/joint-libero/final/README.md#scene-changes)
 
 ## Reproduce the Joint LIBERO comparison
 
@@ -103,35 +228,11 @@ bash reproduction/run.sh publication
 
 [Training and replay instructions](reproduction/README.md) · [All nine pairs](results/joint-libero/followup/README.md) · [Selection analysis and offline chart](results/joint-libero/publication/README.md) · [Validation, scene and timing records](results/joint-libero/final/README.md)
 
-## Using REI-VLA
-
-Start with a fresh VLM and an adapter trained for that exact backbone. The example uses the merged action path with Reverse LoRA for text. The [quick start](#quick-start) shows how to prepare the inputs and train an adapter.
-
-```python
-from vla_rei0 import VLARei0
-from examples.policy import load_adapter
-
-# Start with a fresh FP32 VLM. Use the rank and alpha of the trained adapter.
-# inputs and text_inputs are separate processor outputs for actions and text.
-policy = VLARei0.from_vlm(vlm, dict(r=24, alpha=24))
-load_adapter(policy, 'adapter.pt')
-policy = policy.eval().merged_for_inference(reverse_lora=True)
-# state is normalized, with shape [B, K, 8] on the model device.
-
-actions = policy.sample(state, inputs, H=8, steps=1)
-
-tokens = policy.generate_text(
-    text_inputs,
-    max_new_tokens=48,
-    use_lora=False,
-)
-```
-
 ## Architecture
 
 REI-VLA uses the VLM’s own decoder for actions and text. Each diagram follows the same layer through prefill and decoding, using eight prompt positions as an example. The two calls build separate caches.
 
-**Action prefill uses LoRA on Q, K, V and the three FFN projections.** Each layer caches the rotated keys and the values for the image and instruction. Its adapted FFN then produces the residual update for the next layer. Every Euler step uses the same adapters on the state and noisy action tokens. The diagrams show the unmerged policy. Its default text path uses the original projections for both prefill and token decoding. The [merged configuration](#merged-inference) uses an inverse correction for text.
+**Action prefill uses LoRA on Q, K, V and the three FFN projections.** Each layer caches the rotated keys and the values for the image and instruction. Its adapted FFN then produces the residual update for the next layer. Every Euler step uses the same adapters on the state and noisy action tokens. The default text path uses the base VLM projections during prefill and token decoding. The [inference equations](#inference) show how to compute both paths after merging the weights.
 
 [Action generation](#action-generation) · [Text generation](#text-generation) · Click either diagram to open it at full size.
 
@@ -141,7 +242,7 @@ REI-VLA uses the VLM’s own decoder for actions and text. Each diagram follows 
 
 ### Text generation
 
-[![Text generation using the base projections or their Reverse LoRA approximation. Prefill produces the first token. Each decoding step extends the cache by one position.](docs/assets/language.svg)](docs/assets/language.svg)
+[![Text generation using the base VLM projections. Prefill produces the first token. Each decoding step extends the cache by one position.](docs/assets/language.svg)](docs/assets/language.svg)
 
 ## A forward pass through REI-VLA
 
@@ -154,7 +255,7 @@ One **decoder pass** sends a batch of new positions through all $L$ transformer 
 
 ### Actions · one prefix pass and N updates
 
-[`predict_velocity()`](vla_rei0.py#L201-L255) passes **two separate inputs** to the decoder. `inputs_embeds` contains the state and noisy actions. `past_key_values` carries the image and instruction. Each layer projects its nine current hidden states into Q, K and V. Only K and V get extra rows from the cache. An action query can therefore read the instruction without running the image or text tokens through that layer again.
+[`predict_velocity()`](vla_rei0.py#L204-L258) passes **two separate inputs** to the decoder. `inputs_embeds` contains the state and noisy actions. `past_key_values` carries the image and instruction. Each layer projects its nine current hidden states into Q, K and V. Only K and V get extra rows from the cache. An action query can therefore read the instruction without running the image or text tokens through that layer again.
 
 1. **Read the scene once.** `prefix()` calls the multimodal VLM with attention and FFN adapters enabled. The vision encoder and text embeddings form prefix $P$. Every decoder layer saves its own keys and values for $P$. The language head is idle.
 2. **Form nine new positions.** The state MLP projects one robot state. The action MLP projects eight noisy actions. Add the time embedding only to the actions. Stack the state first, then the eight action tokens.
@@ -165,7 +266,7 @@ For `H=8, steps=1` this costs **one multimodal pass and one nine-position decode
 
 ### Text · one token at a time
 
-With `use_lora=False`, the unmerged model uses the original projections. Reverse LoRA approximates those projections throughout text generation. The last hidden state of the input predicts the first answer token. To get the second token, the decoder processes only the first token with the cached input. The image is encoded once for this call. No robot state, action noise, time vector or velocity head enters language generation.
+With `use_lora=False`, the unmerged model uses the original projections. After merging the weights, the text path subtracts the adapter contribution at each projection. The last hidden state of the input predicts the first answer token. To get the second token, the decoder processes only the first token with the cached input. The image is encoded once for this call. No robot state, action noise, time vector or velocity head enters language generation.
 
 For ordinary cached greedy decoding, three output tokens take three decoder passes. Asking for an action chunk with one Euler step **and** three text tokens takes five decoder passes in this implementation. Two include vision encoding.
 
@@ -201,7 +302,7 @@ $$
 f_F(x) = W_F x + b_F + \lambda\frac{\alpha}{r}\left[B_F(A_F x+b_{A,F})+b_{B,F}\right].
 $$
 
-The base weights are frozen. The LoRA matrices have inner dimension $r=24$ and $\alpha=24$ in the main example. For the unmerged policy, $\lambda=1$ for the action prefix and every suffix evaluation. For text, $\lambda=0$ by default. In the diagrams, W, A and B denote linear layers including their biases. A missing base bias is zero. Both LoRA layers in `LoRAE` have their own biases even when the base projection has none.
+The base weights are frozen. The LoRA matrices have inner dimension $r=24$ and $\alpha=24$ in the main example. Before merging, $\lambda=1$ for the action prefix and every suffix evaluation. For text, $\lambda=0$ by default. In the diagrams, W, A and B denote linear layers including their biases. A missing base bias is zero. Both LoRA layers in `LoRAE` have their own biases even when the base projection has none.
 
 For one query head and its corresponding key/value head of width $d$, let $N_Q,N_K$ be the backbone's query and key norms, or the identity when absent. $R_i$ is the rotary transform at the token's native position. For clarity, $q_i,k_i,v_i$ below are column vectors and the rows of $Q,K,V$ are their transposes.
 
@@ -292,129 +393,11 @@ Padding is always hidden as a key. The prefix is computed before the suffix, so 
 
 [Full masks, shapes, positions and flow training](docs/attention.md) · [Numerical check of both formulas](tests/check_attention.py)
 
-## Merged inference
+## License
 
-Load the trained adapter first. Merge **once**, before the first prefill. Keep the unmerged policy for further training. For deployment, release unused references to the original policy and VLM to avoid retaining their weights.
+The [MIT-NC license](LICENSE) permits non-commercial use of the code. Commercial use requires prior written permission.
 
-| Configuration | Actions | Text with `use_lora=False` |
-|---|---|---|
-| `policy.eval()` | Separate LoRA branches | Original projections |
-| `policy.eval().merged_for_inference()` | Merged projections | Retains original projections separately |
-| `policy.eval().merged_for_inference(reverse_lora=True)` | Merged projections | Subtracts the LoRA update from merged projections |
-
-For each attention and FFN projection, let $s=\alpha/r$. The merge computes $W'=W+sBA$ and $b'=b+s(Bb_A+b_B)$. Reverse LoRA subtracts the adapter contribution on the text path. BF16 rounding can change generated text.
-
-The following example starts with an **already merged** policy and reuses an unchanged observation.
-
-```python
-prefix = policy.prepare_prefix(inputs)
-actions = policy.sample_from_prefix(state, prefix, H=8, steps=1)
-```
-
-Recompute the prefix whenever the image or instruction changes. Reuse it only for unchanged inputs.
-
-### Action latency
-
-We measured both policies on an otherwise idle RTX 5090 at seed 503 and step 114,819. Each row uses a fresh process, batch size one and 30 timed calls on ten observations. The full median includes prefill and one Euler update with prepared inputs. Prefill and cached decoding were timed separately. Peak memory covers action prediction.
-
-| Backbone | Policy | Full (ms) | Prefill (ms) | Cached (ms) | Peak (GiB) | Next text token (ms) |
-| :-- | :-- | --: | --: | --: | --: | --: |
-| SmolVLM2 | Action Expert | 78.12 | 41.06 | 34.30 | 1.05 | 24.80 |
-| SmolVLM2 | REI-VLA | 132.75 | 70.19 | 59.96 | 1.05 | 25.62 |
-| SmolVLM2 | REI-VLA · Reverse LoRA | 73.60 | 40.64 | 30.01 | 1.05 | 51.61 |
-| Qwen3-VL | Action Expert | 94.41 | 58.89 | 33.51 | 4.13 | 29.60 |
-| Qwen3-VL | REI-VLA | 143.11 | 83.35 | 58.40 | 4.12 | 29.70 |
-| Qwen3-VL | REI-VLA · Reverse LoRA | 91.82 | 57.15 | 32.69 | 4.12 | 51.59 |
-| PaliGemma | Action Expert | 56.68 | 34.22 | 21.15 | 5.58 | 18.00 |
-| PaliGemma | REI-VLA | 83.54 | 48.13 | 34.63 | 5.64 | 17.05 |
-| PaliGemma | REI-VLA · Reverse LoRA | 50.38 | 31.56 | 18.06 | 5.63 | 31.76 |
-
-Reverse LoRA reduced action latency relative to unmerged REI-VLA on all three backbones. Text decoding took longer. The one-time merge peaked at 1.57, 6.56 and 9.33 GiB respectively. The [complete profiles](results/joint-libero/final/isolated.csv) include p95 latency and the option that retains the original projections.
-
-With Reverse LoRA, 53 of 60 [greedy text sequences](results/joint-libero/publication/isolated_text.csv) matched the unmerged model exactly. This measures token agreement. Assessing answer quality requires a separate evaluation. BF16 rounding also changed some action outputs. The rollout scores above apply to the unmerged models only.
-
-## Quick start
-
-Use Python 3.11–3.13 and the pinned Transformers version. The tests use random, small multimodal configurations on CPU and need no pretrained weights.
-
-```bash
-python -m pip install -r requirements.txt
-python -m tests.check_models
-python -m tests.check_attention
-PYTHONPATH=. python tests/check_merge.py
-python -m tests.check_schedule
-```
-
-The text demo loads a pretrained model from the Hugging Face Hub on first use. Supply your own RGB observation.
-
-```bash
-python -m examples.plan frame.jpg "Place the light-colored bowl on the stove."
-```
-
-### Adapt a model
-
-```python
-import torch
-from PIL import Image
-from transformers import AutoModelForImageTextToText, AutoProcessor
-from vla_rei0 import VLARei0
-from examples.policy import prepare_inputs, plan, train_step, save_adapter, load_adapter
-
-name = 'HuggingFaceTB/SmolVLM2-500M-Video-Instruct'
-processor = AutoProcessor.from_pretrained(name)
-vlm = AutoModelForImageTextToText.from_pretrained(name, attn_implementation='sdpa')
-policy = VLARei0.from_vlm(vlm, dict(r=24, alpha=24), state_dim=8, action_dim=7)
-image = Image.open('frame.jpg').convert('RGB')
-task = 'Place the light-colored bowl on the stove.'
-inputs = prepare_inputs(policy, processor, image, task)
-print(plan(policy, processor, image, task))
-```
-
-The other experiment IDs are `Qwen/Qwen3-VL-2B-Instruct` and `fal/paligemma-3b-mix-224`. Use a fresh full conditional-generation model per policy. The wrapper modifies its attention and FFN projections in place. Move the VLM to the target device before construction. For actions alone the original constructor accepts the inner VLM, its decoder name and hidden size. For a new backbone check decoder access, projections, hidden width, image formatting, KV layout, mask support and position handling first.
-
-### Train or load the adapter
-
-The example below uses FP32. For mixed precision, load the backbone with `dtype=torch.bfloat16` before constructing the policy and use BF16 autocast during the forward pass. SmolVLM2 needs matching image and text embedding dtypes when it combines the inputs. Loading the base in FP32 and switching only the autocast dtype caused a mismatch in CPU tests.
-
-```python
-from examples.schedule import learning_rate
-
-# Seed-401 REI-VLA learning-rate schedule. One batch per update.
-total_steps = 229_637
-warmup_steps = 34_446
-optimizer = torch.optim.AdamW(
-    [p for p in policy.parameters() if p.requires_grad], lr=0.0
-)
-# Each batch supplies model inputs and normalized demonstrations.
-# state is [B, 8] or [B, K, 8]. actions is [B, 8, 7].
-for step, (inputs, state, actions) in enumerate(train_loader, start=1):
-    lr = learning_rate(step, total_steps, warmup_steps, 7e-5, 1e-6)
-    for group in optimizer.param_groups:
-        group['lr'] = lr
-    loss = train_step(policy, optimizer, inputs, state, actions)
-    if step == total_steps:
-        break
-save_adapter(policy, 'adapter.pt')
-```
-
-The generic `train_loader` example expects batches across epochs. For the Joint LIBERO study, use the [complete loader](reproduction/full/batches.py) and [training commands](reproduction/README.md). Fit normalization statistics on the training split and keep the same units, state order, action convention, base revision, LoRA scale and processor settings at inference. The adapter file contains trainable tensors only.
-
-This minimal loop illustrates the learning-rate schedule and saves the last adapter. The schedule spans 229,637 updates, with 15% linear warmup followed by cosine decay. The reported experiments used separate validation and stopping logic. To follow the primary selection rule, save the adapter whenever validation FM reaches a new minimum for that run and evaluate that checkpoint on the test set. Keep test episodes out of selection. With gradient accumulation, set the rate once per optimizer update. To resume, restore the model, AdamW state and completed update count, then compute the rate for the next update.
-
-```python
-load_adapter(policy, 'adapter.pt')
-policy = policy.eval().merged_for_inference(reverse_lora=True)
-inputs = prepare_inputs(policy, processor, image, task)
-chunk = policy.sample(normalized_state[:, None], inputs, H=8, steps=1)  # [B, 8, 7]
-```
-
-The output is normalized. Apply the training action scale and mean for offline evaluation. This research code contains no robot control loop.
-
-### Ask the VLM for a plan
-
-`policy.generate_text(inputs, max_new_tokens=48, do_sample=False)` accepts a processor-formatted **text** prompt and returns only new token IDs. [The example](examples/policy.py) uses the appropriate chat template or PaliGemma task format and decodes the answer. It asks for the target, a visible cue and the next subgoal.
-
-Before merging, the default text path shares the frozen weights with the action path. It has its own module structure and cache, so generation never toggles action adapters. Use `use_lora=True` to test the adapted language path. Calls on one instance must be serialized. A plan is an optional language output. To condition actions on it, include the plan explicitly in the instruction, rebuild the image–instruction inputs and evaluate that format separately.
+**Do not copy or republish the experimental results without written permission.** The [separate results terms](RESULTS-LICENSE.md) cover the tables, logs, figures, reports and videos. You may cite this work and link to it.
 
 ## Scope of this release
 

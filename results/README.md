@@ -1,5 +1,7 @@
 # Data dictionary
 
+**All rights reserved for the experimental results.** Copying or republishing the protected materials requires written permission. See the [results terms](../RESULTS-LICENSE.md) and the separate [MIT-NC code license](../LICENSE).
+
 [Results and protocols](../docs/results.md) · [Supplement](../docs/supplement.md) · [Back to REI-VLA](../README.md)
 
 For the [Joint LIBERO comparison](joint-libero/README.md), use `bash reproduction/run.sh verify` to check the original paired losses and rollouts. See the [reproduction guide](../reproduction/README.md) for a new training or evaluation run.

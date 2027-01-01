@@ -91,7 +91,7 @@ $$
 X^{\ell+1}=G^\ell+\mathrm{Down}^\ell(F^\ell).
 $$
 
-Gate, Up and Down use the same LoRA formula as Q, K and V, each with its own input and output dimensions. For merged action inference every projection uses $W_F^\prime=W_F+(\alpha/r) B_F A_F$ and $b_F^\prime=b_F+(\alpha/r)(B_F b_{A,F}+b_{B,F})$. Reverse LoRA subtracts the update for text. Rounding can affect the result.
+Gate, Up and Down use the same LoRA formula as Q, K and V, each with its own input and output dimensions. For merged action inference every projection uses $W_F^\prime=W_F+(\alpha/r) B_F A_F$ and $b_F^\prime=b_F+(\alpha/r)(B_F b_{A,F}+b_{B,F})$. For text, each projection subtracts its adapter update, including the bias terms. Rounding can affect the result.
 
 Attention mixes positions. The FFN processes each position independently. During the prefix pass these updated states feed the next layer, which creates its own K/V. During a suffix pass only the new hidden states continue through the decoder. Native model-specific operations stay active, including Gemma input scaling and Qwen3-VL's extra visual features at selected image-input layers.
 
