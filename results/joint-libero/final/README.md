@@ -1,0 +1,38 @@
+# Four final checks on Joint LIBERO
+
+These evaluations reuse existing policies. The [training histories](../followup/history.csv) and [full minimum-loss tests](../followup/pairs.csv) stay separate from the additional results. Each simulation uses one Euler update, a horizon of eight and six actions per observation.
+
+## Selection
+
+1. **Minimum validation FM.** Complete the existing PaliGemma 607 run under its original stopping rule. Keep the weights with the lowest validation FM over all recorded checks. A rise in FM and a change in simulator success are separate observations.
+2. **Highest validation success within four epochs.** Compare all 18 policies. Within each training run, choose the highest success rate on the same 80 validation starts across the first eight checks through 114,819 updates. Break ties in favor of the earliest step. Evaluate the selected weights on the same 2,000 official starts in four suites, 50 per task. The [selection table](best_val_sr.csv) records the inputs to this decision. The [pair table](val_sr_pairs.csv) includes complete pairs only. Use the existing test whenever the checkpoint matches. This is a retrospective alternative selection rule.
+
+## Scene changes
+
+This separate diagnostic uses seed 503, unmerged policies at step 114,819. Each of the three backbones uses the same scene manifest for Dense AE and REI-VLA. Ten fresh starts for each of the ten LIBERO-Object tasks give 100 sets. Each set includes four conditions.
+
+| Condition | Change from the reference scene |
+|---|---|
+| control | Fresh simulator reset |
+| target_shift | Move only the requested object 5 cm along one horizontal axis |
+| distractor_shift | Move only a different product 5 cm |
+| change_goal | Keep the image, request the other product and change the simulator goal to that product |
+
+For each task the five other products are used twice each. Reject overlapping starts and unstable placements before scoring. The reset generator checks initial object poses against official and validation starts, then checks contact and displacement after settling. The same noise seed is used across the four conditions and both models. Check that the first image is identical for control and change_goal, and differs for the shifted scenes. The first grasp is the first simulator step with both finger pads touching the same product. No grasp and simultaneous grasps of multiple products count as incorrect. The task outcome uses the LIBERO basket predicate. Changing the requested product can also change the difficulty of the grasp. These measurements cover familiar objects in altered arrangements.
+
+## Isolated inference
+
+For each backbone run Dense AE, original REI-VLA, merged and reverse in fresh processes on the same GPU. Use seed 503 and step 114,819. Wait for an empty GPU, then sample the active process list every 0.5 seconds and check the profiler's own observations. Discard contended attempts. After four warmup calls, use 30 synchronized calls at batch size one. Report the full action median, nearest-rank p95, prefill, cached decoding and peak allocated memory. The full measurement starts with prepared model inputs. Cached timings assume the observation has stayed fixed. Results from the earlier shared GPU runs remain in [followup](../followup/inference.csv).
+
+## Reproduce
+
+From the repository root, run `bash reproduction/run.sh final_checks` to validate the saved labels and regenerate tables. Missing evaluations are omitted from comparisons. Checkpoint replay requires the exact local weights and the simulator setup in [reproduction](../../../reproduction/README.md).
+
+```bash
+bash reproduction/run.sh evaluate "$TRIAL" --split test --step "$STEP" --published "$WEIGHTS"
+bash reproduction/run.sh scene_pairs "$MANIFEST"
+bash reproduction/run.sh scene_rollout "$BACKBONE" "$MODE" "$MANIFEST" "$MANIFEST_SHA256"
+bash reproduction/run.sh isolated "$BACKBONE"
+```
+
+For scene tests choose dense or original. Supply the published reset manifest for matching starts. A new manifest can be generated with scene_pairs by supplying an unused path. Scene generation is separate from the training and selection inputs.
