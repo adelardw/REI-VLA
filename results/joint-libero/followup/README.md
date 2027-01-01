@@ -126,6 +126,7 @@ Each row replays 80 fixed validation starts. Repeat is a second unmerged run. Me
 | PaliGemma | original | 53 | 66.25 | 0 | 0 | 0 |
 | PaliGemma | repeat | 53 | 66.25 | 0 | 0 | 0 |
 | PaliGemma | merged | 56 | 70.00 | 7 | 5 | 2 |
+| PaliGemma | reverse | 56 | 70.00 | 7 | 5 | 2 |
 
 ## Reproduce
 
