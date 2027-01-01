@@ -50,6 +50,27 @@ Relative to their own controls, Dense AE lost 67 points and REI-VLA lost 72 poin
 
 For each backbone run Dense AE, original REI-VLA, merged and reverse in fresh processes on the same GPU. Use seed 503 and step 114,819. Wait for an empty GPU, then sample the active process list every 0.5 seconds and check the profiler's own observations. Discard contended attempts. After four warmup calls, use 30 synchronized calls at batch size one. Report the full action median, nearest-rank p95, prefill, cached decoding and peak allocated memory. The full measurement starts with prepared model inputs. Cached timings assume the observation has stayed fixed. Results from the earlier shared GPU runs remain in [followup](../followup/inference.csv).
 
+All twelve profiles ran on the same RTX 5090. The monitor recorded no competing GPU process in any accepted run. Full latency includes prefill and one Euler update. The split timings come from a separate pass using the same noise. All times below are milliseconds. Memory is peak allocated GPU memory during action prediction, in GiB.
+
+| Backbone | Policy | Full median | Full p95 | Prefill | Cached | Peak GiB | Next text token |
+|---|---|---:|---:|---:|---:|---:|---:|
+| SmolVLM2 | Dense AE | 78.12 | 80.87 | 41.06 | 34.30 | 1.05 | 24.80 |
+| SmolVLM2 | REI-VLA | 132.75 | 136.76 | 70.19 | 59.96 | 1.05 | 25.62 |
+| SmolVLM2 | Merged | 104.08 | 113.30 | 59.89 | 42.94 | 1.54 | 25.41 |
+| SmolVLM2 | Reverse | 73.60 | 80.81 | 40.64 | 30.01 | 1.05 | 51.61 |
+| Qwen3-VL | Dense AE | 94.41 | 98.01 | 58.89 | 33.51 | 4.13 | 29.60 |
+| Qwen3-VL | REI-VLA | 143.11 | 147.70 | 83.35 | 58.40 | 4.12 | 29.70 |
+| Qwen3-VL | Merged | 89.95 | 95.91 | 56.10 | 32.16 | 6.44 | 28.66 |
+| Qwen3-VL | Reverse | 91.82 | 97.39 | 57.15 | 32.69 | 4.12 | 51.59 |
+| PaliGemma | Dense AE | 56.68 | 61.41 | 34.22 | 21.15 | 5.58 | 18.00 |
+| PaliGemma | REI-VLA | 83.54 | 89.16 | 48.13 | 34.63 | 5.64 | 17.05 |
+| PaliGemma | Merged | 49.60 | 55.52 | 31.07 | 17.82 | 9.07 | 17.30 |
+| PaliGemma | Reverse | 50.38 | 54.67 | 31.56 | 18.06 | 5.63 | 31.76 |
+
+Reverse used similar action memory to Dense AE and took longer to generate text tokens. The one-time merge peaked at 1.57, 6.56 and 9.33 GiB respectively for both merged configurations. See [all timings and memory peaks](isolated.csv). Each mode ran in one process on ten observations repeated three times. The timings describe these runs only. The large gap between the two SmolVLM2 merged modes warrants caution.
+
+Merged and Reverse produced identical action tensors on the measured inputs. Compared with unmerged REI-VLA, the largest absolute differences in predicted action coordinates were 0.06641, 0.04102 and 0.03125 respectively. Within each mode, cached and full predictions matched with fixed noise. These checks do not establish equal success rates in closed-loop simulation.
+
 ## Reproduce
 
 From the repository root, run `bash reproduction/run.sh final_checks` to validate the saved labels and regenerate tables. Missing evaluations are omitted from comparisons. Checkpoint replay requires the exact local weights and the simulator setup in [reproduction](../../../reproduction/README.md).
