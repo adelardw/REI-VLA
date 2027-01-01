@@ -3,10 +3,18 @@ SmolVLM2,Dense AE,control,100,75.0,0.0,80.0,20.0
 SmolVLM2,Dense AE,target_shift,100,6.0,-69.0,10.0,90.0
 SmolVLM2,Dense AE,distractor_shift,100,72.0,-3.0,73.0,27.0
 SmolVLM2,Dense AE,change_goal,100,7.0,-68.0,7.0,73.0
+SmolVLM2,REI-VLA + FFN,control,100,82.0,0.0,81.0,19.0
+SmolVLM2,REI-VLA + FFN,target_shift,100,11.0,-71.0,18.0,82.0
+SmolVLM2,REI-VLA + FFN,distractor_shift,100,83.0,1.0,81.0,19.0
+SmolVLM2,REI-VLA + FFN,change_goal,100,16.0,-66.0,17.0,54.0
 Qwen3-VL,Dense AE,control,100,67.0,0.0,74.0,26.0
 Qwen3-VL,Dense AE,target_shift,100,3.0,-64.0,9.0,91.0
 Qwen3-VL,Dense AE,distractor_shift,100,69.0,2.0,75.0,25.0
 Qwen3-VL,Dense AE,change_goal,100,6.0,-61.0,8.0,63.0
+Qwen3-VL,REI-VLA + FFN,control,100,90.0,0.0,89.0,11.0
+Qwen3-VL,REI-VLA + FFN,target_shift,100,18.0,-72.0,27.0,73.0
+Qwen3-VL,REI-VLA + FFN,distractor_shift,100,88.0,-2.0,87.0,13.0
+Qwen3-VL,REI-VLA + FFN,change_goal,100,18.0,-72.0,19.0,58.0
 PaliGemma,Dense AE,control,100,73.0,0.0,73.0,27.0
 PaliGemma,Dense AE,target_shift,100,5.0,-68.0,6.0,94.0
 PaliGemma,Dense AE,distractor_shift,100,66.0,-7.0,69.0,31.0

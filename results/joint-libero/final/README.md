@@ -33,6 +33,19 @@ This separate diagnostic uses seed 503, unmerged policies at step 114,819. Each 
 
 For each task the five other products are used twice each. Reject overlapping starts and unstable placements before scoring. The reset generator checks initial object poses against official and validation starts, then checks contact and displacement after settling. The same noise seed is used across the four conditions and both models. Check that the first image is identical for control and change_goal, and differs for the shifted scenes. The first grasp is the first simulator step with both finger pads touching the same product. No grasp and simultaneous grasps of multiple products count as incorrect. The task outcome uses the LIBERO basket predicate. Changing the requested product can also change the difficulty of the grasp. These measurements cover familiar objects in altered arrangements.
 
+### Paired results
+
+All 2,400 episodes were verified. Each condition covers the same 100 scene sets for six policies. Each architecture's column is the mean across three backbones at seed 503. First grasp means the requested object was the first product held by both finger pads, as a percentage of all episodes. The [per-backbone table](scenes.csv) also reports changes from the control and episodes with no grasp.
+
+| Condition | Dense SR | REI SR | Dense first grasp | REI first grasp |
+|---|---:|---:|---:|---:|
+| Unchanged fresh scene | 71.67% | 87.67% | 75.67% | 87.67% |
+| Target moved 5 cm | 4.67% | 15.67% | 8.33% | 23.67% |
+| Distractor moved 5 cm | 69.00% | 84.00% | 72.33% | 83.67% |
+| Different requested product | 6.33% | 14.00% | 7.67% | 15.33% |
+
+Relative to their own controls, Dense AE lost 67 points and REI-VLA lost 72 points after the target moved. Moving the distractor cost 2.67 and 3.67 points respectively. Both methods were sensitive to changes in target position. On changed requests the correct first grasp was infrequent for both methods. This test alone cannot separate visual localization, language grounding and motor errors.
+
 ## Isolated inference
 
 For each backbone run Dense AE, original REI-VLA, merged and reverse in fresh processes on the same GPU. Use seed 503 and step 114,819. Wait for an empty GPU, then sample the active process list every 0.5 seconds and check the profiler's own observations. Discard contended attempts. After four warmup calls, use 30 synchronized calls at batch size one. Report the full action median, nearest-rank p95, prefill, cached decoding and peak allocated memory. The full measurement starts with prepared model inputs. Cached timings assume the observation has stayed fixed. Results from the earlier shared GPU runs remain in [followup](../followup/inference.csv).
