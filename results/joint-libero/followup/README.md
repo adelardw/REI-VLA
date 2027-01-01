@@ -4,7 +4,7 @@ The two comparisons use the same trained policies. Each complete pair uses the s
 
 Each difference is REI-VLA + FFN minus Dense AE in percentage points. The two win counts are successes exclusive to that policy on paired starts. Dashes mark results that have not completed verification.
 
-The [test table](tests.csv) contains 29 distinct checkpoints and 58,000 test episodes. Spatial, Object, Goal and Long (libero-10) each contribute 500 starts per checkpoint. Suite scores are percentages. The at_equal_step column identifies all checkpoints at 114,819 updates, including those also selected by minimum loss.
+The [test table](tests.csv) contains 30 distinct checkpoints and 60,000 test episodes. Spatial, Object, Goal and Long (libero-10) each contribute 500 starts per checkpoint. Suite scores are percentages. The at_equal_step column identifies all checkpoints at 114,819 updates, including those also selected by minimum loss.
 
 ## Minimum validation flow matching loss
 
@@ -41,12 +41,13 @@ Both policies saw 918,552 examples. This comparison was added after the initial 
 | Qwen3-VL | 607 | 114819 | 114819 | 60.65 | 70.25 | 9.60 | 362 | 170 |
 | PaliGemma | 401 | 114819 | 114819 | 59.25 | 69.50 | 10.25 | 424 | 219 |
 | PaliGemma | 503 | 114819 | 114819 | 56.30 | 61.30 | 5.00 | 355 | 255 |
-| PaliGemma | 607 | 114819 | 114819 | 57.35 | — | — | — | — |
-
-Verified 8 of 9 pairs. For policies still training, the minimum refers to the latest available history.
+| PaliGemma | 607 | 114819 | 114819 | 57.35 | 64.75 | 7.40 | 383 | 235 |
 
 - SmolVLM2 averaged 64.33% for Dense AE and 62.23% for REI-VLA over three seeds.
 - Qwen3-VL averaged 59.90% for Dense AE and 69.88% for REI-VLA over three seeds.
+- PaliGemma averaged 57.63% for Dense AE and 65.18% for REI-VLA over three seeds.
+
+The nine pairs average 60.62% for Dense AE and 65.77% for REI-VLA. Each backbone and training seed receives equal weight.
 
 ## Learning curves and stopping
 
