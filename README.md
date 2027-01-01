@@ -63,7 +63,7 @@ $$
 The model predicts the velocity from the image $I$, instruction $L$, state $s$, noisy actions and time. The loss averages squared errors over the batch, eight actions and seven coordinates.
 
 $$
-\mathcal L=\operatorname{mean}\left[\left(v_\theta(I,L,s,z_t,t)-v^*\right)^2\right].
+\mathcal{L} = \mathrm{mean}\left[\left(v_\theta(I,L,s,z_t,t) - v^*\right)^2\right].
 $$
 
 ### One training update
