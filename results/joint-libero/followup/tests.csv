@@ -24,5 +24,7 @@ libero-joint/qwen/lora/401-r24-ffn24,Qwen3-VL,401,REI-VLA + FFN,114819,equal_114
 libero-joint/qwen/dense/503-pi05-state,Qwen3-VL,503,Dense AE,114819,equal_114819,1,68.0,61.4,63.2,21.4,53.5,1070,a4dc75dad4134859931d276ff5167ab8450ca36eb9e7d46931555d3910c3a724
 libero-joint/qwen/lora/503-r24-ffn24-drop05,Qwen3-VL,503,REI-VLA + FFN,114819,equal_114819,1,78.2,80.0,88.6,31.0,69.45,1389,b5ee48bbdf7005ff0b482635f0456fe4d62641d59245a5781f58498608aae3ed
 libero-joint/qwen/dense/607-pi05-state,Qwen3-VL,607,Dense AE,114819,equal_114819,1,67.8,75.0,76.6,23.2,60.65,1213,f005368fe749e3a2dc2d8d5330e0d37043d5d3b9f77cbbd7701afacb3e622723
+libero-joint/qwen/lora/607-r24-ffn24-drop05,Qwen3-VL,607,REI-VLA + FFN,114819,equal_114819,1,81.8,84.2,84.0,31.0,70.25,1405,f3f5d6ae48b2af03287178a3958790fbe3dacc5669fc03c96ed65000bec28454
+libero-joint/pali/dense/401-pi05-state,PaliGemma,401,Dense AE,114819,equal_114819,1,51.4,81.4,74.6,29.6,59.25,1185,9cb1fc08360b12940eeb79059b9f5ad69c7b719b1762cfdb13aff7916fe6633a
 libero-joint/pali/lora/401-r24-ffn24,PaliGemma,401,REI-VLA + FFN,114819,equal_114819,1,67.6,85.8,92.4,32.2,69.5,1390,dc22aa8c189daa3928bdc46ec79b8b23f2b9f333b99b7fd574e809b81435502e
 libero-joint/pali/dense/503-pi05-state,PaliGemma,503,Dense AE,114819,equal_114819,1,64.8,66.0,73.4,21.0,56.3,1126,9b13cca35bc95f70485465830e3c9967494ea2f9428419cfe6ea76b6354c7fe6
