@@ -1,10 +1,12 @@
 # Joint LIBERO follow-up
 
+See the [final checks](../final/README.md) for all checkpoint selection rules, paired scene changes and isolated inference on the RTX 5090.
+
 The two comparisons use the same trained policies. Each complete pair uses the same 2,000 official starts across 40 familiar tasks. Each call predicts eight actions with one Euler update and executes six. A test reused in both tables counts once in the underlying records.
 
 Each difference is REI-VLA + FFN minus Dense AE in percentage points. The two win counts are successes exclusive to that policy on paired starts. Dashes mark results that have not completed verification.
 
-The [test table](tests.csv) contains 30 distinct checkpoints and 60,000 test episodes. Spatial, Object, Goal and Long (libero-10) each contribute 500 starts per checkpoint. Suite scores are percentages. The at_equal_step column identifies all checkpoints at 114,819 updates, including those also selected by minimum loss.
+The [test table](tests.csv) contains 31 distinct checkpoints and 62,000 test episodes. Spatial, Object, Goal and Long (libero-10) each contribute 500 starts per checkpoint. Suite scores are percentages. The at_equal_step column identifies all checkpoints at 114,819 updates, including those also selected by minimum loss.
 
 ## Minimum validation flow matching loss
 
@@ -20,12 +22,13 @@ Each policy uses its own lowest recorded validation FM. The selection excludes t
 | Qwen3-VL | 607 | 129171 | 86114 | 57.60 | 62.25 | 4.65 | 400 | 307 |
 | PaliGemma | 401 | 143524 | 86114 | 65.95 | 60.55 | -5.40 | 286 | 394 |
 | PaliGemma | 503 | 143524 | 114819 | 67.90 | 61.30 | -6.60 | 241 | 373 |
-| PaliGemma | 607 | 114819 | 100467 | 57.35 | — | — | — | — |
-
-Verified 8 of 9 pairs. For policies still training, the minimum refers to the latest available history.
+| PaliGemma | 607 | 114819 | 100467 | 57.35 | 58.55 | 1.20 | 314 | 290 |
 
 - SmolVLM2 averaged 70.87% for Dense AE and 62.23% for REI-VLA over three seeds.
 - Qwen3-VL averaged 66.83% for Dense AE and 62.15% for REI-VLA over three seeds.
+- PaliGemma averaged 63.73% for Dense AE and 60.13% for REI-VLA over three seeds.
+
+The nine pairs average 67.14% for Dense AE and 61.51% for REI-VLA. Each backbone and training seed receives equal weight.
 
 ## Equal exposure at 114,819 updates
 
@@ -60,7 +63,7 @@ Loss uses 200 fixed demonstration pairs. Each pair contributes four phases and f
 | PaliGemma | 503 | Dense AE | 143524 | 229637 | 0.32488 → 0.27551 | 0.39421 → 0.41349 | 67.50% → 71.25% | overfitting 229637 |
 | PaliGemma | 503 | REI-VLA + FFN | 114819 | 186581 | 0.30892 → 0.20270 | 0.43799 → 0.52179 | 66.25% → 80.00% | overfitting 186581 |
 | PaliGemma | 607 | Dense AE | 114819 | 215285 | 0.34191 → 0.26443 | 0.39462 → 0.42381 | 58.75% → 67.50% | overfitting 215285 |
-| PaliGemma | 607 | REI-VLA + FFN | 100467 | 143524 | 0.33049 → 0.25721 | 0.42517 → 0.45683 | 62.50% → 71.25% | — |
+| PaliGemma | 607 | REI-VLA + FFN | 100467 | 172228 | 0.33049 → 0.21468 | 0.42517 → 0.49565 | 62.50% → 80.00% | overfitting 172228 |
 | Qwen3-VL | 401 | Dense AE | 157876 | 229637 | 0.30839 → 0.27083 | 0.39263 → 0.41044 | 73.75% → 73.75% | overfitting 229637 |
 | Qwen3-VL | 401 | REI-VLA + FFN | 86114 | 172228 | 0.35844 → 0.20874 | 0.40942 → 0.50228 | 65.00% → 82.50% | overfitting 143524 |
 | Qwen3-VL | 503 | Dense AE | 172228 | 229637 | 0.30014 → 0.27342 | 0.38959 → 0.40906 | 65.00% → 77.50% | overfitting 229637 |

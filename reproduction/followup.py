@@ -413,6 +413,8 @@ def report(rows, timing, repeats):
     lines = [
         "# Joint LIBERO follow-up",
         "",
+        "See the [final checks](../final/README.md) for all checkpoint selection rules, paired scene changes and isolated inference on the RTX 5090.",
+        "",
         "The two comparisons use the same trained policies. Each complete pair uses the same 2,000 official starts across 40 familiar tasks. Each call predicts eight actions with one Euler update and executes six. A test reused in both tables counts once in the underlying records.",
         "",
         "Each difference is REI-VLA + FFN minus Dense AE in percentage points. The two win counts are successes exclusive to that policy on paired starts. Dashes mark results that have not completed verification.",

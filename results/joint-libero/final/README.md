@@ -2,9 +2,27 @@
 
 These evaluations reuse existing policies. The [training histories](../followup/history.csv) and [full minimum-loss tests](../followup/pairs.csv) stay separate from the additional results. Each simulation uses one Euler update, a horizon of eight and six actions per observation.
 
+## Test success by checkpoint rule
+
+All four checks are complete. Each row averages nine backbone and seed pairs. Each policy is tested on 2,000 official starts across 40 familiar LIBERO tasks. Across the three rules, 34 distinct checkpoints account for 68,000 test episodes. Some checkpoints appear in multiple rows, so the comparisons are correlated.
+
+| Selection rule | Dense AE | REI-VLA + FFN | REI minus Dense (pp) | 95% task interval (pp) | REI wins |
+|---|---:|---:|---:|---:|---:|
+| Minimum validation FM over each run | 67.14% | 61.51% | −5.64 | [−8.82, −2.58] | 2/9 |
+| Same 114,819 updates | 60.62% | 65.77% | +5.14 | [+1.65, +8.68] | 8/9 |
+| Highest validation SR through 114,819 updates | 60.40% | 65.11% | +4.71 | [+1.52, +8.08] | 8/9 |
+
+Dense AE reached its minimum validation loss later in all nine pairs. The selected checkpoints averaged 143,524 updates for Dense AE and 100,467 for REI-VLA. At equal exposure both policies saw 918,552 examples. The ranking depends on checkpoint selection and exposure. Both four-epoch analyses were retrospective. The [summary](selection_summary.csv) uses the same paired task bootstrap for each rule. Differences are computed before rounding.
+
+### PaliGemma seed 607
+
+REI-VLA stopped at update 172,228 when four consecutive paired checks showed decreasing training FM and increasing validation FM relative to update 100,467. Train FM fell from 0.33049 to 0.21468, validation FM rose from 0.42517 to 0.49565 and validation SR rose from 62.50% to 80.00%.
+
+The minimum-loss checkpoint at 100,467 succeeded on 1,171 of 2,000 starts (58.55%). It scored 406/500 Spatial, 338/500 Object, 338/500 Goal and 89/500 Long. Spatial and Object ran on one RTX 4090, Goal on a second RTX 4090 and Long on an RTX 5090. The evaluator verified the same checkpoint checksum, one Euler update, and the expected start and seed for each episode. Dense AE scored 57.35% at its own minimum. At equal exposure REI-VLA scored 64.75% and Dense AE scored 57.35%.
+
 ## Selection
 
-1. **Minimum validation FM.** Complete the existing PaliGemma 607 run under its original stopping rule. Keep the weights with the lowest validation FM over all recorded checks. A rise in FM and a change in simulator success are separate observations.
+1. **Minimum validation FM.** Keep the weights with the lowest validation FM over all recorded checks. A rise in FM and a change in simulator success are separate observations.
 2. **Highest validation success within four epochs.** Compare all 18 policies. Within each training run, choose the highest success rate on the same 80 validation starts across the first eight checks through 114,819 updates. Break ties in favor of the earliest step. Evaluate the selected weights on the same 2,000 official starts in four suites, 50 per task. The [selection table](best_val_sr.csv) records the inputs to this decision. The [pair table](val_sr_pairs.csv) includes complete pairs only. Use the existing test whenever the checkpoint matches. This is a retrospective alternative selection rule.
 
 ### Test success after selection by validation SR

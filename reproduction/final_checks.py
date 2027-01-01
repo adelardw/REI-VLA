@@ -53,6 +53,22 @@ def scores(curves, picks, tests, more):
             for d in f.SUITES
         )
         outputs[key, step] = ep
+    minimum_loss = {
+        k: min(c, key=lambda s: (float(c[s]["val_fm"]), s))
+        for k, c in curves.items()
+    }
+    summaries = []
+    for rule, chosen in (
+        ("min_val_fm", minimum_loss),
+        ("equal_114819", {k: f.STEP for k in curves}),
+        ("max_val_sr_through_114819", picks),
+    ):
+        rows = summarize(curves, chosen, outputs, rule == "max_val_sr_through_114819")
+        summaries.extend({"selection": rule, **row} for row in rows)
+    save("selection_summary.csv", summaries)
+
+
+def summarize(curves, picks, outputs, best_sr):
     selection = []
     pairs = []
     per_task = []
@@ -105,14 +121,22 @@ def scores(curves, picks, tests, more):
                         "ties": len(d) - wins - losses,
                     }
                 )
-    save("best_val_sr.csv", selection)
-    save("val_sr_pairs.csv", pairs)
+    if best_sr:
+        save("best_val_sr.csv", selection)
+        save("val_sr_pairs.csv", pairs)
+        print(
+            "Best Val SR:",
+            sum(r["test_sr_pct"] != "" for r in selection),
+            "/18 snapshots;",
+            len(pairs),
+            "/9 pairs",
+        )
+    summaries = []
     if len(pairs) == 9:
         # Draw the same tasks in every pair, stratified by suite. Weights stay fixed.
         rng = np.random.default_rng(8149)
         draws = rng.integers(10, size=(50000, 4, 10)) + 10 * np.arange(4)[None, :, None]
         draws = draws.reshape(-1, 40)
-        summaries = []
         for name in [*f.BACKBONES.values(), "all", "without_401"]:
             a = np.asarray(
                 [
@@ -137,14 +161,9 @@ def scores(curves, picks, tests, more):
                     "tasks_rei_wins": int((gap.mean(axis=0) > 0).sum()),
                 }
             )
-        save("val_sr_summary.csv", summaries)
-    print(
-        "Best Val SR:",
-        sum(bool(r["test_sr_pct"] != "") for r in selection),
-        "/18 snapshots;",
-        len(pairs),
-        "/9 pairs",
-    )
+        if best_sr:
+            save("val_sr_summary.csv", summaries)
+    return summaries
 
 
 def scenes(curves, manifest, raw, checksum):
