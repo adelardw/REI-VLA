@@ -9,6 +9,11 @@
 + \frac{\alpha}{r}\,\mathbf{B}\bigl(\mathbf{A}\mathbf{x}\bigr).
 \]
 
+% actionweights
+\[
+W' = W + BA
+\]
+
 % prefillpass
 \[
 \begin{aligned}
@@ -35,8 +40,8 @@ Q_D &= X_D(W'_Q)^\top,\quad K_D=X_D(W'_K)^\top,\quad V_D=X_D(W'_V)^\top,\\[4pt]
 % textweights
 \[
 \begin{aligned}
-\mathrm{Before\ merge} \quad & y_{\mathrm{text}} = Wx,\\
-\mathrm{After\ merge} \quad & y_{\mathrm{text}} = W'x - B(Ax) = Wx .
+W_{\mathrm{text}} &= W' - BA = W,\\[4pt]
+y_{\mathrm{text}} &= W'x - B(Ax) = Wx.
 \end{aligned}
 \]
 

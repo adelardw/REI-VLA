@@ -43,7 +43,16 @@ LoRA is active in **both Prefill and Decode**. In each decoder layer, [Q, K, V, 
   </picture>
 </p>
 
-The reported runs use $\alpha=r=24$, so $W'=W+BA$. The simulator applies LoRA separately. The [inference example](#load-the-policy) computes $W'$ once and uses $W'x$ for each action projection.
+The reported runs use $\alpha=r=24$, so the LoRA scale is one. The [inference example](#load-the-policy) merges each adapter into its frozen weight once, before Prefill.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/actionweights-b0b31ee9-dark.svg">
+    <img src="docs/equations/actionweights-c691139a.svg" alt="W' = W + BA">
+  </picture>
+</p>
+
+Prefill and Decode use the same merged weights. The simulator evaluates the two terms separately.
 
 #### Prefill
 
@@ -90,18 +99,18 @@ The [velocity head](vla_rei0.py#L251-L258) reads the final normalized hidden vec
 
 [`generate_text`](vla_rei0.py#L335-L345) defaults to `use_lora=False`. Both Prefill and Decode use the original Q, K, V, Gate, Up and Down projections. The language head also keeps its pretrained weights.
 
-Before merging, `text_model` reads the shared $W$ directly. With `merged_for_inference(reverse_lora=True)`, the two paths share $W'$. For each of the six projections the text path subtracts the adapter contribution.
+Before merging, `text_model` uses the pretrained weight $W$ directly. After `merged_for_inference(reverse_lora=True)`, actions and text share the merged weight. For each of the six projections, the first line gives the effective text weight. The second shows what the [code](vla_rei0.py#L315-L333) computes for each token.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/textweights-6ea4ea8c-dark.svg">
-    <img src="docs/equations/textweights-3682a4a2.svg" alt="\mathrm{Before\ merge} \quad y_{\mathrm{text}} = Wx,\\ \mathrm{After\ merge} \quad y_{\mathrm{text}} = W'x - B(Ax) = Wx .">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/textweights-bd970042-dark.svg">
+    <img src="docs/equations/textweights-873457e9.svg" alt="W_{\mathrm{text}} = W' - BA = W,\\[4pt] y_{\mathrm{text}} = W'x - B(Ax) = Wx.">
   </picture>
 </p>
 
-The [implementation](vla_rei0.py#L315-L333) subtracts the LoRA bias update too. The equality holds in exact arithmetic. [BF16 rounding can change generated tokens](#text-after-merging).
+The code subtracts the LoRA contribution, including its bias, from the projection output. This recovers the pretrained output in exact arithmetic. [BF16 rounding can change generated tokens](#text-after-merging).
 
-With `use_lora=True`, text uses the same $W'$ as actions. The following equations show the default `use_lora=False`.
+With `use_lora=True`, text uses the adapted weights directly. The formulas below show the default `use_lora=False`.
 
 #### Prefill
 
