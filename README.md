@@ -176,7 +176,7 @@ The baseline uses [`DenseAE`](alternating_reivla.py#L299), with one dense linear
 
 #### Attention
 
-Each token’s normalized input $x$ gives its query, key and value.
+Each token’s normalized input $x$ gives its query, key and value. Each head then combines values using attention weights.
 
 <p align="center">
   <picture>
@@ -185,14 +185,14 @@ Each token’s normalized input $x$ gives its query, key and value.
   </picture>
 </p>
 
-After per-head normalization where applicable, the model rotates queries and keys. During decoding, $Q$ comes from the state and noisy actions. $K$ and $V$ include the cached image and instruction followed by the current tokens. Cached keys are already rotated.
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/equations/cache-fe3d5882-dark.svg">
     <img src="docs/equations/cache-1ee11c72.svg" alt="\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt d}+M\right)V.">
   </picture>
 </p>
+
+The backbone rotates queries and keys after any per-head normalization. During action decoding, $Q$ comes from the state and noisy actions. $K$ and $V$ also include the cached image and instruction. Cached keys are already rotated.
 
 Here $d$ is the head width. The mask $M$ lets actions see all valid tokens and hides the actions from the state. The block combines the heads, applies the frozen `o_proj` and adds the result to the block input.
 
