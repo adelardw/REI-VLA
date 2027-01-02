@@ -99,7 +99,7 @@ After all $L$ blocks, apply the backbone's final decoder norm. The next sections
 
 ## Action generation
 
-![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](assets/rei.svg)
+![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](assets/action-decoder-e97952f1.svg)
 
 Two arguments carry the diagram’s inputs into the decoder in [`predict_velocity()`](../vla_rei0.py#L204-L258). `inputs_embeds` supplies nine positions to the decoder. `past_key_values` supplies a different pair of prompt tensors to each layer. In the diagram, $X_D$ denotes that layer’s normalized state and action rows. The first layer starts from encoded inputs. Later layers receive the previous layer’s updated rows, which already carry information from the prompt.
 
@@ -145,7 +145,7 @@ After the final normalization let $h_Z$ be the last $H$ hidden states. The learn
 
 ## Text generation
 
-![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](assets/language.svg)
+![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](assets/text-decoder-4199bf9a.svg)
 
 `generate_text` calls the full model's native `generate` with its own image and language inputs. The first pass computes $C$. At $j=0$ the last position of $C$ predicts $y_1$. For $j\ge 1$, the newly supplied $y_j$ adds one key and one value per layer to the text cache. With $T_j=[C;y_1;\ldots;y_j]$,
 

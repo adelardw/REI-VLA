@@ -22,7 +22,7 @@ REI-VLA использует один декодер для текста и не
 
 ### Действия
 
-![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](assets/rei.svg)
+![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](assets/action-decoder-e97952f1.svg)
 
 В [`predict_velocity()`](../vla_rei0.py#L182-L236) у декодера **два отдельных входа**. В `inputs_embeds` идут состояние и зашумлённые действия, а в `past_key_values` — ключи и значения изображения и инструкции. Запрос действия сравнивается в том числе с ключами инструкции. В выход внимания попадает взвешенная сумма значений, включая значения из префикса.
 
@@ -34,7 +34,7 @@ REI-VLA использует один декодер для текста и не
 
 ### Текст
 
-![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](assets/language.svg)
+![Text generation with LoRA off during prefill and decoding. Prefill produces the first token. Each decoding step extends the cache by one position.](assets/text-decoder-4199bf9a.svg)
 
 `generate_text()` по умолчанию использует исходные проекции VLM для всего запроса. По последней позиции этого первого прохода языковая голова предсказывает первый токен ответа. Во втором проходе на вход подаётся только этот токен. Каждый слой добавляет его ключ и значение к текстовому кэшу, а языковая голова выдаёт второй токен. Для третьего повторяем процедуру со вторым токеном.
 
