@@ -2,7 +2,7 @@
 
 REI-VLA uses the same vision-language decoder to predict **eight robot actions at once** or generate **one text token at a time**. It keeps the pretrained weights frozen and trains small LoRA updates, two encoders for robot inputs and a velocity head.
 
-[Demo](#robot-demo) · [Quick start](#quick-start) · [Training](#training) · [Inference](#inference) · [Architecture](#architecture) · [Results](#joint-libero-results) · [Latency](#action-latency) · [Reproduction](#reproduction) · [License](#license)
+[Demo](#robot-demo) · [Forward pass](#action-forward-pass) · [Quick start](#quick-start) · [Training](#training) · [Inference](#inference) · [Architecture](#architecture) · [Results](#joint-libero-results) · [Latency](#action-latency) · [Reproduction](#reproduction) · [License](#license)
 
 ## Robot demo
 
@@ -11,6 +11,34 @@ REI-VLA uses the same vision-language decoder to predict **eight robot actions a
 [Watch both episodes in MP4](docs/assets/demo.mp4) · [Watch a failed attempt](docs/assets/trajectory.mp4)
 
 The policy sees the left camera, the instruction and the robot state. The wrist view on the right is for the viewer. These two selected successes come from an earlier SmolVLM2 run on LangGap at update 8,192. The cabinet clip was the only success in 25 attempts on that task.
+
+## Action forward pass
+
+The decoder runs twice. First it reads the image $I$ and instruction $L$ and saves the keys and values. Then it uses them to predict velocities for all actions at once, given the robot state $s$, noisy actions and time. LoRA is active in both passes.
+
+### Training loss
+
+Mix the demonstrated actions $a$ with Gaussian noise $\epsilon$ at a random time $t$. Train the model to predict the difference $a-\epsilon$.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/training-71d28865-dark.svg">
+    <img src="docs/equations/training-f2922739.svg" alt="z_t = (1-t)\epsilon + ta,\\ \mathcal L = \mathrm{MSE}\bigl(v_\theta(I,L,s,z_t,t),\,a-\epsilon\bigr).">
+  </picture>
+</p>
+
+### One-step inference
+
+Start from noise at $t=0$. With one Euler step, add the predicted velocity to the noise to get the action chunk.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/onestep-dd54ae1d-dark.svg">
+    <img src="docs/equations/onestep-8b767aae.svg" alt="\widehat a=\epsilon+v_{\theta}(I,L,s,\epsilon,0).">
+  </picture>
+</p>
+
+[Inside the decoder](#action-generation) · [LaTeX source](docs/equations/equations.tex)
 
 ## Quick start
 
@@ -47,40 +75,7 @@ Supply `state` and `actions` as normalized FP32 tensors on the policy device. Fi
 
 ## Training
 
-[LaTeX source for all equations](docs/equations/equations.tex)
-
-### What the policy learns
-
-Each training example contains a normalized chunk of $H$ actions with $D$ coordinates each, $\mathbf{a}\in\mathbb{R}^{H\times D}$. Sample one time $t$ for the whole chunk and independent noise for each coordinate.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/noise-dark.svg">
-    <img src="docs/equations/noise.svg" alt="t \sim \mathrm{Beta}(1, 1.5), \quad \epsilon_{ij} \sim \mathcal{N}(0, 1).">
-  </picture>
-</p>
-
-The path starts at noise when $t=0$ and reaches the recorded actions at $t=1$. Its derivative gives the target velocity. The model predicts that velocity from the image $I$, instruction $L$, state $\mathbf{s}$ and noisy actions.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/flow-dark.svg">
-    <img src="docs/equations/flow.svg" alt="\mathbf{z}_t = (1-t)\,\boldsymbol{\epsilon} + t\,\mathbf{a}, \\ \mathbf{v}^{\star} = \frac{\mathrm{d}\mathbf{z}_t}{\mathrm{d}t} = \mathbf{a}-\boldsymbol{\epsilon}, \\ \widehat{\mathbf{v}} = v_{\theta}(I,L,\mathbf{s},\mathbf{z}_t,t).">
-  </picture>
-</p>
-
-The [flow matching loss](reproduction/full/loss.py#L13-L22) is the mean squared error (MSE) between the predicted and target velocities.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/loss-dark.svg">
-    <img src="docs/equations/loss.svg" alt="\mathcal{L}_{\mathrm{FM}}(\theta) = \mathrm{MSE}\bigl(\widehat{\mathbf{v}},\mathbf{v}^{\star}\bigr).">
-  </picture>
-</p>
-
-### One optimizer update
-
-[`policy.velocity`](vla_rei0.py#L170-L182) samples the noise and time internally. It returns the prediction and target in that order. Gradients flow through the cached image and instruction keys and values to the adapters.
+`policy.velocity` samples Gaussian noise and one time per example from $\mathrm{Beta}(1,1.5)$. Gradients flow through both decoder passes.
 
 ```python
 # Create the optimizer once.
@@ -113,14 +108,7 @@ policy = policy.merged_for_inference(reverse_lora=True)  # once per model
 chunk = policy.sample(state, inputs, H=8, steps=1)  # [1, 8, 7]
 ```
 
-The example sets `H=8, steps=1` to match the evaluation. The method defaults to `H=16, steps=8`. With one [Euler step](vla_rei0.py#L281-L293), the policy returns a normalized action chunk.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/euler-dark.svg">
-    <img src="docs/equations/euler.svg" alt="\widehat{\mathbf{a}} = \boldsymbol{\epsilon} + v_{\theta}(I,L,\mathbf{s},\boldsymbol{\epsilon},0).">
-  </picture>
-</p>
+The example sets `H=8, steps=1` to match the evaluation. The method defaults to `H=16, steps=8`. The [one-step prediction](#one-step-inference) is in normalized action units.
 
 The [LIBERO evaluator](reproduction/epochs/worker.py#L104-L113) restores action units using the [training statistics](reproduction/prepare_libero.py#L82-L85). It maps gripper values at or above 0.5 to −1 and lower values to +1, clips commands to [−1, 1] and executes up to six actions before requesting a new chunk.
 
@@ -137,12 +125,12 @@ print(answer)
 
 ### How the weights combine
 
-Each [adapted projection](vla_rei0.py#L30-L52) keeps $\mathbf{W}$ frozen and learns $\mathbf{A}$ and $\mathbf{B}$. Only the adapter receives the input after dropout, $\widetilde{\mathbf{x}}$. Omitting biases, the training equation is
+Each [adapted projection](vla_rei0.py#L30-L52) keeps $\mathbf{W}$ frozen and learns $\mathbf{A}$ and $\mathbf{B}$. With dropout disabled and biases omitted, the projection is
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/adapter-dark.svg">
-    <img src="docs/equations/adapter.svg" alt="\mathbf{y} = \mathbf{W}\mathbf{x} + \frac{\alpha}{r}\,\mathbf{B}\bigl(\mathbf{A}\widetilde{\mathbf{x}}\bigr).">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/adapter-a973253d-dark.svg">
+    <img src="docs/equations/adapter-43ac8ea2.svg" alt="\mathbf{y} = \mathbf{W}\mathbf{x} + \frac{\alpha}{r}\,\mathbf{B}\bigl(\mathbf{A}\mathbf{x}\bigr).">
   </picture>
 </p>
 
@@ -176,11 +164,15 @@ The baseline uses [`DenseAE`](alternating_reivla.py#L299), with one dense linear
 | Qwen3-VL-2B | 128 | 32.42 M | 24.99 M |
 | PaliGemma-3B | 128 | 17.66 M | 29.39 M |
 
-### Inside one decoder block
+### Action generation
 
-Each REI-VLA layer has **six independent LoRA adapters**. The image and instruction use them during prefill. The state and noisy actions use the same six adapters during decoding. The default text path bypasses all six.
+[![One REI-VLA block during action prefill and decoding. The image and instruction supply the cached keys and values. The velocity head predicts eight velocity vectors.](docs/assets/rei.svg)](docs/assets/rei.svg)
 
-Each adapted projection adds its own learned update to the frozen output. A tilde marks the adapter input after dropout. Each adapter samples its own mask when dropout is active. We omit biases and use $\alpha/r=1$ as in the [training runs](reproduction/trials.json).
+**Prefill.** The image and instruction form the prefix $P$. Each decoder layer saves its own keys and values for these tokens.
+
+**Decode.** The current sequence $U$ contains one state token followed by $H$ noisy action tokens. Each action token receives the same time embedding. During training and sampling, [the decoder](vla_rei0.py#L204-L258) reads the prefix cache at every layer.
+
+**Inside one decoder block.** Both passes use the [same six LoRA adapters](vla_rei0.py#L73-L101) in each layer. In the equations below, $W$ is frozen and each pair $A,B$ is trained independently. We use $\alpha/r=1$ and omit biases and [training dropout](#train-and-evaluate-a-matched-pair).
 
 #### 1. LoRA on the query, key and value projections
 
@@ -188,23 +180,30 @@ For one token, $\mathbf{h}$ is the block input and $\mathbf{x}=\mathrm{RMSNorm}(
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/qkv-dark.svg">
-    <img src="docs/equations/qkv.svg" alt="\mathbf{q}_{\mathrm{raw}} = \mathbf{W}_Q\mathbf{x} + \mathbf{B}_Q(\mathbf{A}_Q\widetilde{\mathbf{x}}), \\ \mathbf{k}_{\mathrm{raw}} = \mathbf{W}_K\mathbf{x} + \mathbf{B}_K(\mathbf{A}_K\widetilde{\mathbf{x}}), \\ \mathbf{v}_{\mathrm{raw}} = \mathbf{W}_V\mathbf{x} + \mathbf{B}_V(\mathbf{A}_V\widetilde{\mathbf{x}}).">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/qkv-5afae27e-dark.svg">
+    <img src="docs/equations/qkv-8dcbd051.svg" alt="\mathbf{q}_{\mathrm{raw}} = \mathbf{W}_Q\mathbf{x} + \mathbf{B}_Q(\mathbf{A}_Q\mathbf{x}), \\ \mathbf{k}_{\mathrm{raw}} = \mathbf{W}_K\mathbf{x} + \mathbf{B}_K(\mathbf{A}_K\mathbf{x}), \\ \mathbf{v}_{\mathrm{raw}} = \mathbf{W}_V\mathbf{x} + \mathbf{B}_V(\mathbf{A}_V\mathbf{x}).">
   </picture>
 </p>
 
 Qwen3-VL normalizes the raw queries and keys per head. All three backbones then apply rotary positions to queries and keys. **Cached keys already include their rotation.** Values pass through unchanged.
 
-#### 2. Attention and the first residual
+#### 2. Action attention and the first residual
 
-For each head of width $d$, stack the queries, keys and values as rows of $Q$, $K$ and $V$. The mask $M$ blocks hidden positions before the row-wise softmax. Each row of the result combines the values visible to one query.
+Only the state and action tokens supply queries $Q_U$. Each head stacks the cached prefix keys $K_P$ above the current keys $K_U$ and does the same for values. The semicolon denotes this stacking. Here $d$ is the head width and $M_U$ is the visibility mask.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/attention-dark.svg">
-    <img src="docs/equations/attention.svg" alt="\mathrm{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V})=\mathrm{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^{\top}}{\sqrt{d}}+\mathbf{M}\right)\mathbf{V}.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/cache-bd526abf-dark.svg">
+    <img src="docs/equations/cache-4c94d661.svg" alt="\mathrm{Attention}_{U}=\mathrm{softmax}\!\left(\frac{\mathbf{Q}_U[\mathbf{K}_P;\mathbf{K}_U]^{\top}}{\sqrt{d}}+\mathbf{M}_U\right)[\mathbf{V}_P;\mathbf{V}_U].">
   </picture>
 </p>
+
+With eight prefix slots and eight actions, the score matrix has **9 rows and 17 columns** per head. The mask determines which columns each row can read.
+
+| Query | Visible keys |
+|:--|:--|
+| State | Valid prefix positions and the state itself |
+| Any noisy action | Valid prefix positions, the state and all eight noisy actions |
 
 For the current token, concatenate the head outputs into $\mathbf{c}$. The frozen `o_proj` has **no LoRA adapter**. The first residual is $\mathbf{r}=\mathbf{h}+W_O\mathbf{c}$.
 
@@ -214,40 +213,16 @@ Both `gate_proj` and `up_proj` receive $\mathbf{u}=\mathrm{RMSNorm}(\mathbf{r})$
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/ffn-dark.svg">
-    <img src="docs/equations/ffn.svg" alt="\mathbf{g} = \mathbf{W}_{\mathrm{gate}}\mathbf{u} + \mathbf{B}_{\mathrm{gate}}(\mathbf{A}_{\mathrm{gate}}\widetilde{\mathbf{u}}), \\ \mathbf{p} = \mathbf{W}_{\mathrm{up}}\mathbf{u} + \mathbf{B}_{\mathrm{up}}(\mathbf{A}_{\mathrm{up}}\widetilde{\mathbf{u}}), \\ \mathbf{m} = \phi(\mathbf{g}) \odot \mathbf{p}, \\ \mathbf{h}^{\prime} = \mathbf{r} + \mathbf{W}_{\mathrm{down}}\mathbf{m} + \mathbf{B}_{\mathrm{down}}(\mathbf{A}_{\mathrm{down}}\widetilde{\mathbf{m}}).">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/ffn-644e936f-dark.svg">
+    <img src="docs/equations/ffn-d94f6732.svg" alt="\mathbf{g} = \mathbf{W}_{\mathrm{gate}}\mathbf{u} + \mathbf{B}_{\mathrm{gate}}(\mathbf{A}_{\mathrm{gate}}\mathbf{u}), \\ \mathbf{p} = \mathbf{W}_{\mathrm{up}}\mathbf{u} + \mathbf{B}_{\mathrm{up}}(\mathbf{A}_{\mathrm{up}}\mathbf{u}), \\ \mathbf{m} = \phi(\mathbf{g}) \odot \mathbf{p}, \\ \mathbf{h}^{\prime} = \mathbf{r} + \mathbf{W}_{\mathrm{down}}\mathbf{m} + \mathbf{B}_{\mathrm{down}}(\mathbf{A}_{\mathrm{down}}\mathbf{m}).">
   </picture>
 </p>
 
 Here $\phi$ is the backbone activation and $\odot$ multiplies matching channels. The final row adds the FFN output to the residual. The next block receives $\mathbf{h}^{\prime}$.
 
-[Adapter implementation](vla_rei0.py#L30-L52) · [Six target projections](vla_rei0.py#L73-L101)
+#### 4. Velocity prediction
 
-### Action generation
-
-[![One REI-VLA block during action prefill and decoding. The image and instruction supply the cached keys and values. The velocity head predicts eight velocity vectors.](docs/assets/rei.svg)](docs/assets/rei.svg)
-
-1. **Prefill.** Encode the image and instruction as a prefix $P$. Each layer uses its adapted projections and saves its own rotated keys $\mathbf{K}_P$ and unrotated values $\mathbf{V}_P$.
-2. **Decode.** [`predict_velocity`](vla_rei0.py#L204-L258) receives the cache and nine new tokens. The first is the encoded robot state. The remaining eight are encoded noisy actions, each with the same time embedding $\mathbf{e}(t)$.
-3. **Read out velocities.** After the final normalization, `vel_head` maps each hidden vector to seven coordinates. The policy keeps the last eight rows and discards the state row.
-
-**Action attention during training and inference.** Let $P$ denote the image and instruction, and $U$ the state followed by the noisy actions. Only $U$ supplies queries during decoding. Each semicolon stacks the current rows below the cached prefix rows.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/cache-dark.svg">
-    <img src="docs/equations/cache.svg" alt="\mathrm{Attention}_{U}=\mathrm{softmax}\!\left(\frac{\mathbf{Q}_U[\mathbf{K}_P;\mathbf{K}_U]^{\top}}{\sqrt{d}}+\mathbf{M}_U\right)[\mathbf{V}_P;\mathbf{V}_U].">
-  </picture>
-</p>
-
-With eight prefix slots, the score matrix has **9 rows and 17 columns** per head. The mask determines which columns each row can read.
-
-| Query | Visible keys |
-|:--|:--|
-| State | Valid prefix positions and the state itself |
-| Any noisy action | Valid prefix positions, the state and all eight noisy actions |
-
-A further Euler step reuses the same prefix and replaces all nine current tokens. The cache never accumulates old actions.
+After the last decoder block and final normalization, [`vel_head`](vla_rei0.py#L251-L258) predicts one velocity vector per token. The policy discards the state row and keeps the $H$ action rows. Training compares these velocities with the [flow matching target](#training-loss). During [sampling](#predict-a-chunk), each Euler step updates the actions and reuses the same prefix cache.
 
 ### Text generation
 
@@ -361,6 +336,8 @@ Follow the [environment and data setup](reproduction/README.md#2-install-the-tra
 | Peak learning rate | 2.5e-5 | 7e-5 |
 | Warmup updates | 45,927 | 34,446 |
 | LoRA input dropout | No adapters | 0% for seed 401, 5% for 503 and 607 |
+
+During training, dropout acts independently on the input to each LoRA branch. The frozen projection always sees the full input. Dropout is disabled at inference.
 
 These differences and the trainable parameter counts limit what we can attribute to decoder choice alone. The following commands use SmolVLM2 and seed 503. Each run has its own output directory.
 

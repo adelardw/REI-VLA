@@ -2,38 +2,24 @@
 \usepackage{amsmath,amssymb}
 \begin{document}
 
-% noise
-\[
-t \sim \mathrm{Beta}(1, 1.5),
-\quad
-\epsilon_{ij} \sim \mathcal{N}(0, 1).
-\]
-
-% flow
+% training
 \[
 \begin{aligned}
-\mathbf{z}_t &= (1-t)\,\boldsymbol{\epsilon} + t\,\mathbf{a}, \\
-\mathbf{v}^{\star} &= \frac{\mathrm{d}\mathbf{z}_t}{\mathrm{d}t}
-                 = \mathbf{a}-\boldsymbol{\epsilon}, \\
-\widehat{\mathbf{v}} &= v_{\theta}(I,L,\mathbf{s},\mathbf{z}_t,t).
+z_t &= (1-t)\epsilon + ta,\\
+\mathcal L &= \mathrm{MSE}\bigl(v_\theta(I,L,s,z_t,t),\,a-\epsilon\bigr).
 \end{aligned}
 \]
 
-% loss
+% onestep
 \[
-\mathcal{L}_{\mathrm{FM}}(\theta) = \mathrm{MSE}\bigl(\widehat{\mathbf{v}},\mathbf{v}^{\star}\bigr).
-\]
-
-% euler
-\[
-\widehat{\mathbf{a}} = \boldsymbol{\epsilon} + v_{\theta}(I,L,\mathbf{s},\boldsymbol{\epsilon},0).
+\widehat a=\epsilon+v_{\theta}(I,L,s,\epsilon,0).
 \]
 
 % adapter
 \[
 \mathbf{y}
 = \mathbf{W}\mathbf{x}
-+ \frac{\alpha}{r}\,\mathbf{B}\bigl(\mathbf{A}\widetilde{\mathbf{x}}\bigr).
++ \frac{\alpha}{r}\,\mathbf{B}\bigl(\mathbf{A}\mathbf{x}\bigr).
 \]
 
 % merge
@@ -49,30 +35,25 @@ t \sim \mathrm{Beta}(1, 1.5),
 % qkv
 \[
 \begin{aligned}
-\mathbf{q}_{\mathrm{raw}} &= \mathbf{W}_Q\mathbf{x} + \mathbf{B}_Q(\mathbf{A}_Q\widetilde{\mathbf{x}}), \\
-\mathbf{k}_{\mathrm{raw}} &= \mathbf{W}_K\mathbf{x} + \mathbf{B}_K(\mathbf{A}_K\widetilde{\mathbf{x}}), \\
-\mathbf{v}_{\mathrm{raw}} &= \mathbf{W}_V\mathbf{x} + \mathbf{B}_V(\mathbf{A}_V\widetilde{\mathbf{x}}).
-\end{aligned}
-\]
-
-% attention
-\[
-\mathrm{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V})=\mathrm{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^{\top}}{\sqrt{d}}+\mathbf{M}\right)\mathbf{V}.
-\]
-
-% ffn
-\[
-\begin{aligned}
-\mathbf{g} &= \mathbf{W}_{\mathrm{gate}}\mathbf{u} + \mathbf{B}_{\mathrm{gate}}(\mathbf{A}_{\mathrm{gate}}\widetilde{\mathbf{u}}), \\
-\mathbf{p} &= \mathbf{W}_{\mathrm{up}}\mathbf{u} + \mathbf{B}_{\mathrm{up}}(\mathbf{A}_{\mathrm{up}}\widetilde{\mathbf{u}}), \\
-\mathbf{m} &= \phi(\mathbf{g}) \odot \mathbf{p}, \\
-\mathbf{h}^{\prime} &= \mathbf{r} + \mathbf{W}_{\mathrm{down}}\mathbf{m} + \mathbf{B}_{\mathrm{down}}(\mathbf{A}_{\mathrm{down}}\widetilde{\mathbf{m}}).
+\mathbf{q}_{\mathrm{raw}} &= \mathbf{W}_Q\mathbf{x} + \mathbf{B}_Q(\mathbf{A}_Q\mathbf{x}), \\
+\mathbf{k}_{\mathrm{raw}} &= \mathbf{W}_K\mathbf{x} + \mathbf{B}_K(\mathbf{A}_K\mathbf{x}), \\
+\mathbf{v}_{\mathrm{raw}} &= \mathbf{W}_V\mathbf{x} + \mathbf{B}_V(\mathbf{A}_V\mathbf{x}).
 \end{aligned}
 \]
 
 % cache
 \[
 \mathrm{Attention}_{U}=\mathrm{softmax}\!\left(\frac{\mathbf{Q}_U[\mathbf{K}_P;\mathbf{K}_U]^{\top}}{\sqrt{d}}+\mathbf{M}_U\right)[\mathbf{V}_P;\mathbf{V}_U].
+\]
+
+% ffn
+\[
+\begin{aligned}
+\mathbf{g} &= \mathbf{W}_{\mathrm{gate}}\mathbf{u} + \mathbf{B}_{\mathrm{gate}}(\mathbf{A}_{\mathrm{gate}}\mathbf{u}), \\
+\mathbf{p} &= \mathbf{W}_{\mathrm{up}}\mathbf{u} + \mathbf{B}_{\mathrm{up}}(\mathbf{A}_{\mathrm{up}}\mathbf{u}), \\
+\mathbf{m} &= \phi(\mathbf{g}) \odot \mathbf{p}, \\
+\mathbf{h}^{\prime} &= \mathbf{r} + \mathbf{W}_{\mathrm{down}}\mathbf{m} + \mathbf{B}_{\mathrm{down}}(\mathbf{A}_{\mathrm{down}}\mathbf{m}).
+\end{aligned}
 \]
 
 % tokens
