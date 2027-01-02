@@ -49,26 +49,35 @@ Supply `state` and `actions` as normalized FP32 tensors on the policy device. Fi
 
 ### What the policy learns
 
-Let $a$ be a normalized chunk of eight consecutive actions. Draw independent standard Gaussian noise $\epsilon$ of the same shape and one time $t$ from a Beta distribution with parameters $1$ and $1.5$. The same time applies to all eight actions.
+Each training example contains a normalized action chunk $\mathbf{a}\in\mathbb{R}^{8\times 7}$. Sample one time $t$ for the whole chunk and independent noise for each coordinate.
 
-$$
-z_t=(1-t)\epsilon+ta,\qquad v^*=a-\epsilon.
-$$
+```math
+t \sim \mathrm{Beta}(1, 1.5),
+\qquad
+\epsilon_{ij} \sim \mathcal{N}(0, 1).
+```
 
-At $t=0$ the input is pure noise. At $t=1$ it is the recorded chunk. The target $v^*$ points from the noise to that chunk. Given the image $I$, instruction $L$ and robot state $s$, the policy predicts
+The path starts at noise when $t=0$ and reaches the recorded actions at $t=1$. Its derivative gives the target velocity. The model predicts that velocity from the image $I$, instruction $L$, state $\mathbf{s}$ and noisy actions.
 
-$$
-\hat v=v_\theta(I,L,s,z_t,t).
-$$
+```math
+\begin{aligned}
+\mathbf{z}_t &= (1-t)\,\boldsymbol{\epsilon} + t\,\mathbf{a}, \\
+\mathbf{v}^{\star} &= \frac{\mathrm{d}\mathbf{z}_t}{\mathrm{d}t}
+                 = \mathbf{a}-\boldsymbol{\epsilon}, \\
+\widehat{\mathbf{v}} &= v_{\theta}(I,L,\mathbf{s},\mathbf{z}_t,t).
+\end{aligned}
+```
 
-In a batch of $B$ examples, $b$ indexes the example, $i$ the action and $j$ its coordinate. There are $8\times7=56$ predictions per example. The [flow matching loss](reproduction/full/loss.py#L13-L22) gives each coordinate equal weight.
+The [flow matching loss](reproduction/full/loss.py#L13-L22) weights all 56 coordinates per example equally. Here $b$ indexes the example in a batch of size $B$, $i$ the action and $j$ the coordinate.
 
-$$
-\mathcal{L}_{\mathrm{FM}}=
-\frac{1}{56B}
-\sum_{b=1}^{B}\sum_{i=1}^{8}\sum_{j=1}^{7}
-\left(\hat v_{bij}-v^*_{bij}\right)^2.
-$$
+```math
+\mathcal{L}_{\mathrm{FM}}(\theta)
+= \frac{1}{56B}
+  \sum_{b=1}^{B}
+  \sum_{i=1}^{8}
+  \sum_{j=1}^{7}
+  \left(\widehat{v}_{b i j} - v^{\star}_{b i j}\right)^2 .
+```
 
 ### One optimizer update
 
@@ -105,12 +114,17 @@ policy = policy.merged_for_inference(reverse_lora=True)  # once per model
 chunk = policy.sample(state, inputs, H=8, steps=1)  # [1, 8, 7]
 ```
 
-The example sets `H=8, steps=1` to match the evaluation. The method defaults to `H=16, steps=8`. With one Euler step, the model starts at $t=0$ and adds the predicted velocity to the initial noise. Apply the training scale $\sigma_a$ and offset $\mu_a$ to each output coordinate to recover action units.
+The example sets `H=8, steps=1` to match the evaluation. The method defaults to `H=16, steps=8`. One Euler step takes the chunk from noise to predicted actions. The training scale $\boldsymbol{\sigma}_a$ and offset $\boldsymbol{\mu}_a$ restore the original units.
 
-$$
-\hat a=\epsilon+v_\theta(I,L,s,\epsilon,0),
-\qquad a_{\mathrm{env}}=\sigma_a\odot\hat a+\mu_a.
-$$
+```math
+\begin{aligned}
+\widehat{\mathbf{a}}
+  &= \boldsymbol{\epsilon}
+   + v_{\theta}(I,L,\mathbf{s},\boldsymbol{\epsilon},0), \\
+\mathbf{a}_{\mathrm{env}}
+  &= \boldsymbol{\sigma}_a \odot \widehat{\mathbf{a}} + \boldsymbol{\mu}_a .
+\end{aligned}
+```
 
 The LIBERO evaluator executes the first six actions, then reads a new frame and state. Call `prepare_inputs` again for the new observation and pass the new state to `sample`. The combined weights stay fixed. A changed image, instruction or model invalidates the prefix cache.
 
@@ -125,25 +139,26 @@ print(answer)
 
 ### How the weights combine
 
-Each [adapted projection](vla_rei0.py#L30-L52) keeps $W$ frozen and learns two matrices $A$ and $B$. The rank $r$ and scale parameter $\alpha$ are both 24, so $\alpha/r=1$. During training, $\tilde{x}$ is the adapter input after dropout. The frozen projection always receives $x$. Omitting biases, the projection computes
+Each [adapted projection](vla_rei0.py#L30-L52) keeps $\mathbf{W}$ frozen and learns $\mathbf{A}$ and $\mathbf{B}$. Only the adapter receives the input after dropout, $\widetilde{\mathbf{x}}$. Omitting biases, the training equation is
 
-$$
-y=Wx+\frac{\alpha}{r}B(A\tilde{x}).
-$$
+```math
+\mathbf{y}
+= \mathbf{W}\mathbf{x}
++ \frac{\alpha}{r}\,\mathbf{B}\bigl(\mathbf{A}\widetilde{\mathbf{x}}\bigr).
+```
 
-At inference, dropout is off. Compute the product $BA$ once before the first frame.
+At inference, dropout is off and the reported configuration uses $\alpha=r=24$. Merge the weights once before the first frame. For text, subtract the adapter contribution to recover the base projection in exact arithmetic.
 
-$$
-W'=W+BA,\qquad y_{\mathrm{action}}=W'x.
-$$
+```math
+\begin{aligned}
+\mathbf{W}' &= \mathbf{W} + \mathbf{B}\mathbf{A}, \\
+\mathbf{y}_{\mathrm{action}} &= \mathbf{W}'\mathbf{x}, \\
+\mathbf{y}_{\mathrm{text}} &= \mathbf{W}'\mathbf{x}
+  - \mathbf{B}(\mathbf{A}\mathbf{x}) = \mathbf{W}\mathbf{x}.
+\end{aligned}
+```
 
-For text, subtract the adapter contribution from the same projection. In exact arithmetic this recovers the original output without keeping a second copy of $W$.
-
-$$
-y_{\mathrm{text}}=W'x-B(Ax)=Wx.
-$$
-
-[The code](vla_rei0.py#L54-L69) also folds $B b_A+b_B$ into the bias and subtracts it for text. The merge returns a new policy. Release unused references to the original VLM and optimizer to reclaim memory. Keep the unmerged checkpoint for further training.
+[The code](vla_rei0.py#L54-L69) also folds $\mathbf{B}\mathbf{b}_A+\mathbf{b}_B$ into the bias and subtracts it for text. The merge returns a new policy. Release unused references to the original VLM and optimizer to reclaim memory. Keep the unmerged checkpoint for further training.
 
 ## Architecture
 
@@ -166,50 +181,67 @@ REI-VLA trains LoRA on Q, K, V and the three feed-forward projections Gate, Up a
 
 ### Inside one decoder block
 
-Each layer updates only the tokens supplied in the current pass. Let $h_i$ be the incoming hidden vector for token $i$ and $x_i=\mathrm{RMSNorm}(h_i)$ its normalized input. The layer projects that vector three ways. For one attention head, the result is
+Each layer updates the current tokens. For token $i$, the layer normalizes the incoming hidden state $\mathbf{h}_i$ and projects it into queries, keys and values. For one attention head,
 
-$$
-q_i=R_i N_Q(f_Q(x_i)),\qquad
-k_i=R_i N_K(f_K(x_i)),\qquad
-v_i=f_V(x_i).
-$$
+```math
+\begin{aligned}
+\mathbf{x}_i &= \mathrm{RMSNorm}(\mathbf{h}_i), \\
+\mathbf{q}_i &= \mathbf{R}_i\,N_Q\bigl(f_Q(\mathbf{x}_i)\bigr), \\
+\mathbf{k}_i &= \mathbf{R}_i\,N_K\bigl(f_K(\mathbf{x}_i)\bigr), \\
+\mathbf{v}_i &= f_V(\mathbf{x}_i).
+\end{aligned}
+```
 
-Here $f_Q,f_K,f_V$ are the query, key and value projections for the current path. $N_Q,N_K$ apply the backbone’s optional per-head normalization. The rotary transform $R_i$ acts on queries and keys. **Cached keys already include their rotation.** Values are never rotated.
+The projections $f_Q$, $f_K$ and $f_V$ follow the selected action or text path. The backbone may normalize each head with $N_Q$ and $N_K$. The rotary transform $\mathbf{R}_i$ applies only to queries and keys. **Cached keys already include their rotation.**
 
-For a query $i$, let $J_i$ contain the positions it can read. A head of width $d$ assigns each visible key a weight and uses it to combine values.
+For a head of width $d$, the query scores each visible key. The mask determines the set of visible positions $\mathcal{J}_i$. Only those positions contribute to the weighted sum.
 
-$$
-s_{ij}=\frac{q_i^\top k_j}{\sqrt d},\qquad
-w_{ij}=\frac{e^{s_{ij}}}{\sum_{k\in J_i}e^{s_{ik}}},\qquad
-o_i=\sum_{j\in J_i}w_{ij}v_j.
-$$
+```math
+\begin{aligned}
+s_{ij} &= \frac{\mathbf{q}_i^{\top}\mathbf{k}_j}{\sqrt{d}}, \\
+w_{ij} &= \frac{\exp(s_{ij})}
+              {\displaystyle\sum_{m\in\mathcal{J}_i}\exp(s_{im})}, \\
+\mathbf{o}_i &= \sum_{j\in\mathcal{J}_i} w_{ij}\,\mathbf{v}_j .
+\end{aligned}
+```
 
-The block concatenates the head outputs for token $i$ into $o$. The output projection $f_O$ and the gated feed-forward network each add a residual.
+Concatenate all head outputs for token $i$ into $\mathbf{c}_i$. The block adds the attention output to the incoming state, then adds the gated feed-forward output.
 
-$$
-g=h_i+f_O(o),\qquad u=\mathrm{RMSNorm}(g),
-$$
+```math
+\begin{aligned}
+\mathbf{g}_i &= \mathbf{h}_i + f_O(\mathbf{c}_i), \\
+\mathbf{u}_i &= \mathrm{RMSNorm}(\mathbf{g}_i), \\
+\mathbf{m}_i &= \phi\bigl(f_{\mathrm{gate}}(\mathbf{u}_i)\bigr)
+                \odot f_{\mathrm{up}}(\mathbf{u}_i), \\
+\mathbf{h}'_i &= \mathbf{g}_i + f_{\mathrm{down}}(\mathbf{m}_i).
+\end{aligned}
+```
 
-$$
-h'_i=g+f_{\mathrm{down}}\left(
-\phi(f_{\mathrm{gate}}(u))\odot f_{\mathrm{up}}(u)\right).
-$$
-
-The activation $\phi$ comes from the backbone. The product $\odot$ multiplies corresponding channels. The next block receives $h'_i$ at each current position.
+The activation $\phi$ comes from the backbone. The product $\odot$ multiplies corresponding channels. The next block receives $\mathbf{h}'_i$ at each current position.
 
 ### Action generation
 
 [![One REI-VLA block during action prefill and decoding. The image and instruction supply the cached keys and values. The velocity head predicts eight velocity vectors.](docs/assets/rei.svg)](docs/assets/rei.svg)
 
-1. **Prefill.** Encode the image and instruction as a prefix $P$. Each layer uses its adapted projections and saves its own rotated keys $K_P$ and unrotated values $V_P$.
-2. **Decode.** [`predict_velocity`](vla_rei0.py#L204-L258) receives the cache and nine new tokens. The first is the encoded robot state. The remaining eight are encoded noisy actions, each with the same time embedding $e(t)$.
+1. **Prefill.** Encode the image and instruction as a prefix $P$. Each layer uses its adapted projections and saves its own rotated keys $\mathbf{K}_P$ and unrotated values $\mathbf{V}_P$.
+2. **Decode.** [`predict_velocity`](vla_rei0.py#L204-L258) receives the cache and nine new tokens. The first is the encoded robot state. The remaining eight are encoded noisy actions, each with the same time embedding $\mathbf{e}(t)$.
 3. **Read out velocities.** After the final normalization, `vel_head` maps each hidden vector to seven coordinates. The policy keeps the last eight rows and discards the state row.
 
-The prefix supplies no new queries during decoding. Each layer projects its nine current hidden states $U$ and stacks the new keys and values below the cached rows.
+Only the nine current tokens $U$ supply queries. Each layer stacks their keys and values below the cached prefix rows.
 
-$$
-Q=Q_U,\qquad K=[K_P;K_U],\qquad V=[V_P;V_U].
-$$
+```math
+\mathbf{Q} = \mathbf{Q}_U,
+\qquad
+\mathbf{K} =
+\begin{bmatrix}
+\mathbf{K}_P \\ \mathbf{K}_U
+\end{bmatrix},
+\qquad
+\mathbf{V} =
+\begin{bmatrix}
+\mathbf{V}_P \\ \mathbf{V}_U
+\end{bmatrix}.
+```
 
 | Query | Visible keys |
 |:--|:--|
@@ -226,12 +258,13 @@ The image and question form a new prefix. With `use_lora=False`, the default, th
 
 The current query can read the valid prompt and all answer tokens so far. For an eight-slot prompt the first decoding pass has **1 query and 9 keys**. Each later pass adds one key. The robot state and action tokens are absent.
 
-The vocabulary head maps the last hidden vector to logits $\ell$. After $j$ answer tokens, the probability of token $k$ is
+The vocabulary head maps the last hidden state to logits $\boldsymbol{\ell}$. Given the prompt $C$ and $j$ answer tokens, the probability of token $k$ in the vocabulary $\mathcal{V}$ is
 
-$$
-p(y_{j+1}=k\mid P,y_1,\ldots,y_j)
-=\frac{e^{\ell_k}}{\sum_m e^{\ell_m}}.
-$$
+```math
+p_{\theta}\!\left(y_{j+1}=k \mid C,y_{1:j}\right)
+= \frac{\exp(\ell_k)}
+       {\displaystyle\sum_{m\in\mathcal{V}}\exp(\ell_m)} .
+```
 
 [Detailed masks and positions](docs/attention.md) · [Numerical check of attention and residuals](tests/check_attention.py)
 
