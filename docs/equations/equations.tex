@@ -32,21 +32,21 @@ z_t &= (1-t)\epsilon + ta,\\
 \end{aligned}
 \]
 
-% prefillblock
+% prefillpass
 \[
 \begin{aligned}
-q &= W'_Q x,\quad k=W'_K x,\quad v=W'_V x,\\[3pt]
-\mathrm{Attention} &= \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt d}+M\right)V,\\[3pt]
-\mathrm{FFN} &= W'_{\mathrm{down}}\!\left(\phi(W'_{\mathrm{gate}}u)\odot W'_{\mathrm{up}}u\right).
+Q_P &= X_P(W'_Q)^\top,\quad K_P=X_P(W'_K)^\top,\quad V_P=X_P(W'_V)^\top,\\[4pt]
+\mathrm{Attention}_P &= \mathrm{softmax}\!\left(\frac{Q_P K_P^\top}{\sqrt d}+M_P\right)V_P,\\[4pt]
+\mathrm{FFN}(X_P) &= \left[\phi\!\left(X_P(W'_{\mathrm{gate}})^\top\right)\odot X_P(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top.
 \end{aligned}
 \]
 
-% decodeblock
+% decodepass
 \[
 \begin{aligned}
-q &= W'_Q x,\quad k=W'_K x,\quad v=W'_V x,\\[3pt]
-\mathrm{Attention} &= \mathrm{softmax}\!\left(\frac{Q[K_{\mathrm{cache}};K]^\top}{\sqrt d}+M\right)[V_{\mathrm{cache}};V],\\[3pt]
-\mathrm{FFN} &= W'_{\mathrm{down}}\!\left(\phi(W'_{\mathrm{gate}}u)\odot W'_{\mathrm{up}}u\right).
+Q_D &= X_D(W'_Q)^\top,\quad K_D=X_D(W'_K)^\top,\quad V_D=X_D(W'_V)^\top,\\[4pt]
+\mathrm{Attention}_D &= \mathrm{softmax}\!\left(\frac{Q_D[K_P;K_D]^\top}{\sqrt d}+M_D\right)[V_P;V_D],\\[4pt]
+\mathrm{FFN}(X_D) &= \left[\phi\!\left(X_D(W'_{\mathrm{gate}})^\top\right)\odot X_D(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top.
 \end{aligned}
 \]
 

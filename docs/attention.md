@@ -14,7 +14,7 @@ The example uses a batch of $B$ observations, one robot state and a horizon of e
 | $s$ | Normalized robot state, before encoding | $B\times 1\times 8$ |
 | $z_t$ | Current noisy actions at flow time $t$ | $B\times 8\times 7$ |
 | $S,Z_t$ | Encoded state and action tokens | $B\times 1\times D$ and $B\times 8\times D$ |
-| $U_t$ | Continuous suffix $[S;Z_t]$ | $B\times 9\times D$ |
+| $H_{D,t}$ | Continuous suffix $[S;Z_t]$ | $B\times 9\times D$ |
 | $D,d$ | Decoder width and width of one attention head | From the backbone |
 | $h_q,h_{kv}$ | Number of query heads and number of key/value heads | From the backbone |
 | $C$ | Image and processor-formatted input to the language call | $B\times c\times D$ |
@@ -101,7 +101,7 @@ After all $L$ blocks, apply the backbone's final decoder norm. The next sections
 
 ![The decoder applies low-rank updates to the prompt queries, keys and values. At each Euler step, each layer reads its own rotated prompt keys and unrotated values. The velocity head updates all eight actions together.](assets/rei.svg)
 
-Two arguments carry the diagram’s inputs into the decoder in [`predict_velocity()`](../vla_rei0.py#L182-L236). `inputs_embeds` supplies nine positions to the decoder. `past_key_values` supplies a different pair of prompt tensors to each layer. In the diagram, U denotes that layer’s normalized state and action rows. The first layer starts from encoded inputs. Later layers receive the previous layer’s updated rows, which already carry information from the prompt.
+Two arguments carry the diagram’s inputs into the decoder in [`predict_velocity()`](../vla_rei0.py#L204-L258). `inputs_embeds` supplies nine positions to the decoder. `past_key_values` supplies a different pair of prompt tensors to each layer. In the diagram, $X_D$ denotes that layer’s normalized state and action rows. The first layer starts from encoded inputs. Later layers receive the previous layer’s updated rows, which already carry information from the prompt.
 
 ### Build the prefix once
 
@@ -114,26 +114,26 @@ Follow the blue arrow in the action diagram. For example, layer 3 saves the keys
 `state_encoder` and `action_encoder` are distinct Linear → SiLU → Linear networks with intermediate width 256. For $k$ state tokens and $H$ action positions,
 
 $$
-S=f_s(s),\qquad Z_t=f_a(z_t)+e(t),\qquad U_t=[S;Z_t]\in\mathbb R^{B\times(k+H)\times D}.
+S=f_s(s),\qquad Z_t=f_a(z_t)+e(t),\qquad H_{D,t}=[S;Z_t]\in\mathbb R^{B\times(k+H)\times D}.
 $$
 
-The time vector $e(t)$ has alternating sine and cosine components of $2\pi t/p_i$, with periods $p_i$ logarithmically spaced from 0.004 to 4. It is broadcast across actions only. The first suffix hidden state is $U_t$. Subsequent layers use their own incoming hidden states.
+The time vector $e(t)$ has alternating sine and cosine components of $2\pi t/p_i$, with periods $p_i$ logarithmically spaced from 0.004 to 4. It is broadcast across actions only. The first suffix hidden state is $H_{D,t}$. Subsequent layers use their own incoming hidden states.
 
 ### Attend to the matching prefix layer
 
 $$
-Y_U^\ell=\mathrm{softmax}\left(
-\frac{Q_U^\ell[K_P^\ell;K_U^\ell]^\top}{\sqrt d}+M_U
-\right)[V_P^\ell;V_U^\ell].
+Y_D^\ell=\mathrm{softmax}\left(
+\frac{Q_D^\ell[K_P^\ell;K_D^\ell]^\top}{\sqrt d}+M_D
+\right)[V_P^\ell;V_D^\ell].
 $$
 
 | Tensor | Shape before broadcasting |
 |:--|:--|
-| Suffix queries $Q_U$ | $[B,h_q,k+H,d]$ |
+| Suffix queries $Q_D$ | $[B,h_q,k+H,d]$ |
 | Cached $K_P$ and $V_P$ | $[B,h_{kv},p,d]$ each |
-| New $K_U$ and $V_U$ | $[B,h_{kv},k+H,d]$ each |
+| New $K_D$ and $V_D$ | $[B,h_{kv},k+H,d]$ each |
 | Attention scores | $[B,h_q,k+H,p+k+H]$ |
-| Additive mask $M_U$ | $[B,1,k+H,p+k+H]$ |
+| Additive mask $M_D$ | $[B,1,k+H,p+k+H]$ |
 
 The physical cache slot of suffix token $j$ is $p+j$ for zero-based $j$. Under the tested Transformers version the logical position is $p+j$ on SmolVLM2, $p+j+1$ on PaliGemma and $p+j+\Delta_b$ on Qwen3-VL. Here $\Delta_b$ is the per-sample multimodal offset saved at prefill. Cached keys are never rotated a second time.
 
@@ -173,7 +173,7 @@ The example uses greedy decoding. Explicit generation settings may further const
 
 Each row identifies a query and each column a group of keys. A zero leaves a score unchanged. A blocked score receives $-\infty$ in the equations. In code, `attention_mask` uses the lowest finite value of the attention dtype.
 
-**Action mask** $M_U$. Let $B_n$ be $n$ copies of the prefix padding row, zero on valid input and $-\infty$ on padding. The first $k$ rows update state and the next $H$ rows update actions.
+**Action mask** $M_D$. Let $B_n$ be $n$ copies of the prefix padding row, zero on valid input and $-\infty$ on padding. The first $k$ rows update state and the next $H$ rows update actions.
 
 | Query ↓ / key → | Image + instruction | State | Noisy actions |
 |:--|:--|:--|:--|

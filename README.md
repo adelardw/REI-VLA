@@ -166,35 +166,37 @@ The baseline uses [`DenseAE`](alternating_reivla.py#L299), with one dense linear
 
 ### Action generation
 
-[![One REI-VLA block during action prefill and decoding. The image and instruction supply the cached keys and values. The velocity head predicts eight velocity vectors.](docs/assets/rei.svg)](docs/assets/rei.svg)
+[![One REI-VLA block during action prefill and decoding. The image and instruction supply the cached keys and values. The velocity head predicts eight velocity vectors.](docs/assets/rei.svg?v=pd)](docs/assets/rei.svg?v=pd)
 
-Both passes use the [same six LoRA projections](vla_rei0.py#L73-L101). A prime marks the adapted weight $W'=W+BA$. For each token, $x$ is the normalized input to attention and $u$ is the normalized input to the FFN. Biases and dropout are omitted.
+$P$ stands for **Prefill** and $D$ for **Decode**. In each pass, the index identifies the tokens. The input is normalized before attention and again after the attention residual, before the FFN.
+
+Both passes use the [same six LoRA projections](vla_rei0.py#L73-L101), with $W'=W+BA$. Biases and dropout are omitted.
 
 #### Prefill
 
-**Input** · image and instruction. Each head stacks the token projections into $Q,K,V$ and applies rotary positions to $Q$ and $K$.
+$X_P$ contains the image and instruction tokens.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/prefillblock-74fcb76a-dark.svg">
-    <img src="docs/equations/prefillblock-c6fdcd22.svg" alt="q = W'_Q x,\quad k=W'_K x,\quad v=W'_V x,\\[3pt] \mathrm{Attention} = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt d}+M\right)V,\\[3pt] \mathrm{FFN} = W'_{\mathrm{down}}\!\left(\phi(W'_{\mathrm{gate}}u)\odot W'_{\mathrm{up}}u\right).">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/prefillpass-1d0707dd-dark.svg">
+    <img src="docs/equations/prefillpass-2b30b767.svg" alt="Q_P = X_P(W'_Q)^\top,\quad K_P=X_P(W'_K)^\top,\quad V_P=X_P(W'_V)^\top,\\[4pt] \mathrm{Attention}_P = \mathrm{softmax}\!\left(\frac{Q_P K_P^\top}{\sqrt d}+M_P\right)V_P,\\[4pt] \mathrm{FFN}(X_P) = \left[\phi\!\left(X_P(W'_{\mathrm{gate}})^\top\right)\odot X_P(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top.">
   </picture>
 </p>
 
-**Save** this layer's keys and values as $K_{\mathrm{cache}}$ and $V_{\mathrm{cache}}$. The keys already include their rotation.
+Each layer caches its rotated keys $K_P$ and unrotated values $V_P$.
 
 #### Decode
 
-**Input** · one robot state and the noisy actions. Add the time embedding to the actions. Each layer computes new queries, keys and values for these tokens and reads its own saved keys and values.
+$X_D$ contains the state and noisy action tokens. Only the actions receive the time embedding.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/decodeblock-8e97794c-dark.svg">
-    <img src="docs/equations/decodeblock-c11846d1.svg" alt="q = W'_Q x,\quad k=W'_K x,\quad v=W'_V x,\\[3pt] \mathrm{Attention} = \mathrm{softmax}\!\left(\frac{Q[K_{\mathrm{cache}};K]^\top}{\sqrt d}+M\right)[V_{\mathrm{cache}};V],\\[3pt] \mathrm{FFN} = W'_{\mathrm{down}}\!\left(\phi(W'_{\mathrm{gate}}u)\odot W'_{\mathrm{up}}u\right).">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/decodepass-b3b33b34-dark.svg">
+    <img src="docs/equations/decodepass-9a26ae24.svg" alt="Q_D = X_D(W'_Q)^\top,\quad K_D=X_D(W'_K)^\top,\quad V_D=X_D(W'_V)^\top,\\[4pt] \mathrm{Attention}_D = \mathrm{softmax}\!\left(\frac{Q_D[K_P;K_D]^\top}{\sqrt d}+M_D\right)[V_P;V_D],\\[4pt] \mathrm{FFN}(X_D) = \left[\phi\!\left(X_D(W'_{\mathrm{gate}})^\top\right)\odot X_D(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top.">
   </picture>
 </p>
 
-The mask $M$ lets each action see the image, instruction, state and all actions. The state cannot see the actions. After the last layer, the policy uses the action rows for [velocity prediction](#action-forward-pass).
+Each layer appends $K_D,V_D$ to its cached $K_P,V_P$ for this step. The mask $M_D$ lets actions read all valid tokens and prevents the state from reading actions.
 
 [Normalization, rotary positions, residuals and masks](docs/attention.md)
 
