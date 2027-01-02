@@ -1,0 +1,105 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+% noise
+\[
+t \sim \mathrm{Beta}(1, 1.5),
+\quad
+\epsilon_{ij} \sim \mathcal{N}(0, 1).
+\]
+
+% flow
+\[
+\begin{aligned}
+\mathbf{z}_t &= (1-t)\,\boldsymbol{\epsilon} + t\,\mathbf{a}, \\
+\mathbf{v}^{\star} &= \frac{\mathrm{d}\mathbf{z}_t}{\mathrm{d}t}
+                 = \mathbf{a}-\boldsymbol{\epsilon}, \\
+\widehat{\mathbf{v}} &= v_{\theta}(I,L,\mathbf{s},\mathbf{z}_t,t).
+\end{aligned}
+\]
+
+% loss
+\[
+\mathcal{L}_{\mathrm{FM}}(\theta)
+= \frac{1}{56B}
+  \sum_{b=1}^{B}
+  \sum_{i=1}^{8}
+  \sum_{j=1}^{7}
+  \left(\widehat{v}_{b i j} - v^{\star}_{b i j}\right)^2 .
+\]
+
+% euler
+\[
+\begin{aligned}
+\widehat{\mathbf{a}}
+  &= \boldsymbol{\epsilon}
+   + v_{\theta}(I,L,\mathbf{s},\boldsymbol{\epsilon},0), \\
+\mathbf{a}_{\mathrm{env}}
+  &= \boldsymbol{\sigma}_a \odot \widehat{\mathbf{a}} + \boldsymbol{\mu}_a .
+\end{aligned}
+\]
+
+% adapter
+\[
+\mathbf{y}
+= \mathbf{W}\mathbf{x}
++ \frac{\alpha}{r}\,\mathbf{B}\bigl(\mathbf{A}\widetilde{\mathbf{x}}\bigr).
+\]
+
+% merge
+\[
+\begin{aligned}
+\mathbf{W}' &= \mathbf{W} + \mathbf{B}\mathbf{A}, \\
+\mathbf{y}_{a} &= \mathbf{W}'\mathbf{x}, \\
+\mathbf{y}_{t} &= \mathbf{W}'\mathbf{x}
+  - \mathbf{B}(\mathbf{A}\mathbf{x}) = \mathbf{W}\mathbf{x}.
+\end{aligned}
+\]
+
+% qkv
+\[
+\begin{aligned}
+\mathbf{x}_i &= \mathrm{RMSNorm}(\mathbf{h}_i), \\
+\mathbf{q}_i &= \mathbf{R}_i\,N_Q\bigl(f_Q(\mathbf{x}_i)\bigr), \\
+\mathbf{k}_i &= \mathbf{R}_i\,N_K\bigl(f_K(\mathbf{x}_i)\bigr), \\
+\mathbf{v}_i &= f_V(\mathbf{x}_i).
+\end{aligned}
+\]
+
+% attention
+\[
+\begin{aligned}
+s_{ij} &= \frac{\mathbf{q}_i^{\top}\mathbf{k}_j}{\sqrt{d}}, \\
+w_{ij} &= \frac{\exp(s_{ij})}
+              {\sum_{m\in\mathcal{J}_i}\exp(s_{im})}, \\
+\mathbf{o}_i &= \sum_{j\in\mathcal{J}_i} w_{ij}\,\mathbf{v}_j .
+\end{aligned}
+\]
+
+% ffn
+\[
+\begin{aligned}
+\mathbf{g}_i &= \mathbf{h}_i + f_O(\mathbf{c}_i), \\
+\mathbf{u}_i &= \mathrm{RMSNorm}(\mathbf{g}_i), \\
+\mathbf{m}_i &= \phi\bigl(f_{\mathrm{gate}}(\mathbf{u}_i)\bigr)
+                \odot f_{\mathrm{up}}(\mathbf{u}_i), \\
+\mathbf{h}'_i &= \mathbf{g}_i + f_{\mathrm{down}}(\mathbf{m}_i).
+\end{aligned}
+\]
+
+% cache
+\[
+\mathbf{Q}=\mathbf{Q}_U,\quad
+\mathbf{K}=[\mathbf{K}_P;\mathbf{K}_U],\quad
+\mathbf{V}=[\mathbf{V}_P;\mathbf{V}_U].
+\]
+
+% tokens
+\[
+p_{\theta}\!\left(y_{j+1}=k \mid C,y_{1:j}\right)
+= \frac{\exp(\ell_k)}
+       {\sum_{m\in\mathcal{V}}\exp(\ell_m)} .
+\]
+
+\end{document}
