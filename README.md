@@ -113,16 +113,18 @@ policy = policy.merged_for_inference(reverse_lora=True)  # once per model
 chunk = policy.sample(state, inputs, H=8, steps=1)  # [1, 8, 7]
 ```
 
-The example sets `H=8, steps=1` to match the evaluation. The method defaults to `H=16, steps=8`. One Euler step takes the chunk from noise to predicted actions. The training scale $\boldsymbol{\sigma}_a$ and offset $\boldsymbol{\mu}_a$ restore the original units.
+The example sets `H=8, steps=1` to match the evaluation. The method defaults to `H=16, steps=8`. With one [Euler step](vla_rei0.py#L281-L293), the policy returns a normalized action chunk.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/equations/euler-dark.svg">
-    <img src="docs/equations/euler.svg" alt="\widehat{\mathbf{a}} = \boldsymbol{\epsilon} + v_{\theta}(I,L,\mathbf{s},\boldsymbol{\epsilon},0), \\ \mathbf{a}_{\mathrm{env}} = \boldsymbol{\sigma}_a \odot \widehat{\mathbf{a}} + \boldsymbol{\mu}_a .">
+    <img src="docs/equations/euler.svg" alt="\widehat{\mathbf{a}} = \boldsymbol{\epsilon} + v_{\theta}(I,L,\mathbf{s},\boldsymbol{\epsilon},0).">
   </picture>
 </p>
 
-The LIBERO evaluator executes the first six actions, then reads a new frame and state. Call `prepare_inputs` again for the new observation and pass the new state to `sample`. The combined weights stay fixed. A changed image, instruction or model invalidates the prefix cache.
+The [LIBERO evaluator](reproduction/epochs/worker.py#L104-L113) restores action units using the [training statistics](reproduction/prepare_libero.py#L82-L85). It maps gripper values at or above 0.5 to −1 and lower values to +1, clips commands to [−1, 1] and executes up to six actions before requesting a new chunk.
+
+For the next chunk, read a fresh frame and state. Call `prepare_inputs` again for the new observation and pass the new state to `sample`. The combined weights stay fixed. A changed image, instruction or model invalidates the prefix cache.
 
 ### Generate text
 
