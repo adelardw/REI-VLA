@@ -202,7 +202,7 @@ Each layer appends $K_D,V_D$ to its cached $K_P,V_P$ for this step. The mask $M_
 
 ### Text generation
 
-[![One REI-VLA block during text prefill and decoding. The vocabulary head predicts the first token from the prompt and the next token from each new position.](docs/assets/language.svg)](docs/assets/language.svg)
+[![One REI-VLA block during text prefill and decoding. The vocabulary head predicts the first token from the prompt and the next token from each new position.](docs/assets/language.svg?v=ffn-pd)](docs/assets/language.svg?v=ffn-pd)
 
 The image and question form a new prefix. With `use_lora=False`, the default, the decoder uses the base text projections. Prefill predicts the first token. Each subsequent pass feeds back one generated token, appends its key and value at every layer and predicts the next token.
 
