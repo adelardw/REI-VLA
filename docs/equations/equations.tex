@@ -21,12 +21,7 @@ t \sim \mathrm{Beta}(1, 1.5),
 
 % loss
 \[
-\mathcal{L}_{\mathrm{FM}}(\theta)
-= \frac{1}{56B}
-  \sum_{b=1}^{B}
-  \sum_{i=1}^{8}
-  \sum_{j=1}^{7}
-  \left(\widehat{v}_{b i j} - v^{\star}_{b i j}\right)^2 .
+\mathcal{L}_{\mathrm{FM}}(\theta) = \mathrm{MSE}\bigl(\widehat{\mathbf{v}},\mathbf{v}^{\star}\bigr).
 \]
 
 % euler

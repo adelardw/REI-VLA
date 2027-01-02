@@ -51,7 +51,7 @@ Supply `state` and `actions` as normalized FP32 tensors on the policy device. Fi
 
 ### What the policy learns
 
-Each training example contains a normalized action chunk $\mathbf{a}\in\mathbb{R}^{8\times 7}$. Sample one time $t$ for the whole chunk and independent noise for each coordinate.
+Each training example contains a normalized chunk of $H$ actions with $D$ coordinates each, $\mathbf{a}\in\mathbb{R}^{H\times D}$. Sample one time $t$ for the whole chunk and independent noise for each coordinate.
 
 <p align="center">
   <picture>
@@ -69,12 +69,12 @@ The path starts at noise when $t=0$ and reaches the recorded actions at $t=1$. I
   </picture>
 </p>
 
-The [flow matching loss](reproduction/full/loss.py#L13-L22) weights all 56 coordinates per example equally. Here $b$ indexes the example in a batch of size $B$, $i$ the action and $j$ the coordinate.
+The [flow matching loss](reproduction/full/loss.py#L13-L22) is the mean squared error (MSE) between the predicted and target velocities.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/equations/loss-dark.svg">
-    <img src="docs/equations/loss.svg" alt="\mathcal{L}_{\mathrm{FM}}(\theta) = \frac{1}{56B} \sum_{b=1}^{B} \sum_{i=1}^{8} \sum_{j=1}^{7} \left(\widehat{v}_{b i j} - v^{\star}_{b i j}\right)^2 .">
+    <img src="docs/equations/loss.svg" alt="\mathcal{L}_{\mathrm{FM}}(\theta) = \mathrm{MSE}\bigl(\widehat{\mathbf{v}},\mathbf{v}^{\star}\bigr).">
   </picture>
 </p>
 
