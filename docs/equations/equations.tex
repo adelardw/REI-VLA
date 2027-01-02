@@ -34,26 +34,17 @@ z_t &= (1-t)\epsilon + ta,\\
 
 % qkv
 \[
-\begin{aligned}
-\mathbf{q}_{\mathrm{raw}} &= \mathbf{W}_Q\mathbf{x} + \mathbf{B}_Q(\mathbf{A}_Q\mathbf{x}), \\
-\mathbf{k}_{\mathrm{raw}} &= \mathbf{W}_K\mathbf{x} + \mathbf{B}_K(\mathbf{A}_K\mathbf{x}), \\
-\mathbf{v}_{\mathrm{raw}} &= \mathbf{W}_V\mathbf{x} + \mathbf{B}_V(\mathbf{A}_V\mathbf{x}).
-\end{aligned}
+q=W'_Q x,\qquad k=W'_K x,\qquad v=W'_V x.
 \]
 
 % cache
 \[
-\mathrm{Attention}_{U}=\mathrm{softmax}\!\left(\frac{\mathbf{Q}_U[\mathbf{K}_P;\mathbf{K}_U]^{\top}}{\sqrt{d}}+\mathbf{M}_U\right)[\mathbf{V}_P;\mathbf{V}_U].
+\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt d}+M\right)V.
 \]
 
 % ffn
 \[
-\begin{aligned}
-\mathbf{g} &= \mathbf{W}_{\mathrm{gate}}\mathbf{u} + \mathbf{B}_{\mathrm{gate}}(\mathbf{A}_{\mathrm{gate}}\mathbf{u}), \\
-\mathbf{p} &= \mathbf{W}_{\mathrm{up}}\mathbf{u} + \mathbf{B}_{\mathrm{up}}(\mathbf{A}_{\mathrm{up}}\mathbf{u}), \\
-\mathbf{m} &= \phi(\mathbf{g}) \odot \mathbf{p}, \\
-\mathbf{h}^{\prime} &= \mathbf{r} + \mathbf{W}_{\mathrm{down}}\mathbf{m} + \mathbf{B}_{\mathrm{down}}(\mathbf{A}_{\mathrm{down}}\mathbf{m}).
-\end{aligned}
+\mathrm{FFN}(x)=W'_{\mathrm{down}}\!\left(\phi(W'_{\mathrm{gate}}x)\odot W'_{\mathrm{up}}x\right).
 \]
 
 % tokens
