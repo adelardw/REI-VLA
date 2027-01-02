@@ -166,7 +166,7 @@ The baseline uses [`DenseAE`](alternating_reivla.py#L299), with one dense linear
 
 ### Action generation
 
-[![One REI-VLA block during action prefill and decoding. The image and instruction supply the cached keys and values. The velocity head predicts eight velocity vectors.](docs/assets/rei.svg?v=pd-ffn)](docs/assets/rei.svg?v=pd-ffn)
+[![One REI-VLA block during action prefill and decoding. The image and instruction supply the cached keys and values. The velocity head predicts eight velocity vectors.](docs/assets/rei.svg?v=ffn-blocks)](docs/assets/rei.svg?v=ffn-blocks)
 
 $P$ stands for **Prefill** and $D$ for **Decode**. In each pass, the index identifies the tokens. The input is normalized before attention and again after the attention residual, before the FFN.
 
