@@ -2,34 +2,11 @@
 \usepackage{amsmath,amssymb}
 \begin{document}
 
-% training
-\[
-\begin{aligned}
-z_t &= (1-t)\epsilon + ta,\\
-\mathcal L &= \mathrm{MSE}\bigl(v_\theta(I,L,s,z_t,t),\,a-\epsilon\bigr).
-\end{aligned}
-\]
-
-% onestep
-\[
-\widehat a=\epsilon+v_{\theta}(I,L,s,\epsilon,0).
-\]
-
 % adapter
 \[
 \mathbf{y}
 = \mathbf{W}\mathbf{x}
 + \frac{\alpha}{r}\,\mathbf{B}\bigl(\mathbf{A}\mathbf{x}\bigr).
-\]
-
-% merge
-\[
-\begin{aligned}
-\mathbf{W}' &= \mathbf{W} + \mathbf{B}\mathbf{A}, \\
-\mathbf{y}_{a} &= \mathbf{W}'\mathbf{x}, \\
-\mathbf{y}_{t} &= \mathbf{W}'\mathbf{x}
-  - \mathbf{B}(\mathbf{A}\mathbf{x}) = \mathbf{W}\mathbf{x}.
-\end{aligned}
 \]
 
 % prefillpass
@@ -50,11 +27,53 @@ Q_D &= X_D(W'_Q)^\top,\quad K_D=X_D(W'_K)^\top,\quad V_D=X_D(W'_V)^\top,\\[4pt]
 \end{aligned}
 \]
 
-% tokens
+% velocity
 \[
-p_{\theta}\!\left(y_{j+1}=k \mid C,y_{1:j}\right)
-= \frac{\exp(\ell_k)}
-       {\sum_{m\in\mathcal{V}}\exp(\ell_m)} .
+\widehat v_i = W_{\mathrm{vel}}\,h_i + b_{\mathrm{vel}},\qquad i=1,\ldots,H.
+\]
+
+% textweights
+\[
+\begin{aligned}
+\mathrm{Before\ merge} \quad & y_{\mathrm{text}} = Wx,\\
+\mathrm{After\ merge} \quad & y_{\mathrm{text}} = W'x - B(Ax) = Wx .
+\end{aligned}
+\]
+
+% textprefill
+\[
+\begin{aligned}
+Q_P &= X_P(W_Q)^\top,\quad K_P=X_P(W_K)^\top,\quad V_P=X_P(W_V)^\top,\\[4pt]
+\mathrm{Attention}_P &= \mathrm{softmax}\!\left(\frac{Q_P K_P^\top}{\sqrt d}+M_P\right)V_P,\\[4pt]
+\mathrm{FFN}(X_P) &= \left[\phi\!\left(X_P(W_{\mathrm{gate}})^\top\right)\odot X_P(W_{\mathrm{up}})^\top\right](W_{\mathrm{down}})^\top.
+\end{aligned}
+\]
+
+% textdecode
+\[
+\begin{aligned}
+Q_D &= X_D(W_Q)^\top,\quad K_D=X_D(W_K)^\top,\quad V_D=X_D(W_V)^\top,\\[4pt]
+\mathrm{Attention}_D &= \mathrm{softmax}\!\left(\frac{Q_D[K_{\mathrm{past}};K_D]^\top}{\sqrt d}+M_D\right)[V_{\mathrm{past}};V_D],\\[4pt]
+\mathrm{FFN}(X_D) &= \left[\phi\!\left(X_D(W_{\mathrm{gate}})^\top\right)\odot X_D(W_{\mathrm{up}})^\top\right](W_{\mathrm{down}})^\top.
+\end{aligned}
+\]
+
+% lmhead
+\[
+\ell = W_{\mathrm{LM}}\,h_{\mathrm{last}},\qquad p(y_{\mathrm{next}})=\mathrm{softmax}(\ell).
+\]
+
+% training
+\[
+\begin{aligned}
+z_t &= (1-t)\epsilon + ta,\\
+\mathcal L &= \mathrm{MSE}\bigl(v_\theta(I,L,s,z_t,t),\,a-\epsilon\bigr).
+\end{aligned}
+\]
+
+% onestep
+\[
+\widehat a=\epsilon+v_{\theta}(I,L,s,\epsilon,0).
 \]
 
 \end{document}
