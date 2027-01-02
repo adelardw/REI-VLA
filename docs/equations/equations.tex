@@ -32,19 +32,32 @@ z_t &= (1-t)\epsilon + ta,\\
 \end{aligned}
 \]
 
-% qkv
+% projections
 \[
-q=W'_Q x,\qquad k=W'_K x,\qquad v=W'_V x.
+Q=X(W'_Q)^\top,\quad K=X(W'_K)^\top,\quad V=X(W'_V)^\top.
 \]
 
-% cache
+% prefill
 \[
-\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt d}+M\right)V.
+\mathrm{Attention}_P=\mathrm{softmax}\!\left(\frac{Q_PK_P^\top}{\sqrt d}+M_P\right)V_P.
 \]
 
-% ffn
+% decode
 \[
-\mathrm{FFN}(x)=W'_{\mathrm{down}}\!\left(\phi(W'_{\mathrm{gate}}x)\odot W'_{\mathrm{up}}x\right).
+\mathrm{Attention}_U=\mathrm{softmax}\!\left(\frac{Q_U[K_P;K_U]^\top}{\sqrt d}+M_U\right)[V_P;V_U].
+\]
+
+% feedforward
+\[
+\mathrm{FFN}(X)=\left[\phi\!\left(X(W'_{\mathrm{gate}})^\top\right)\odot X(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top.
+\]
+
+% residuals
+\[
+\begin{aligned}
+R &= H + \mathrm{ConcatHeads}(\mathrm{Attention})\,W_O^\top,\\
+H_{\mathrm{out}} &= R + \mathrm{FFN}(\mathrm{RMSNorm}(R)).
+\end{aligned}
 \]
 
 % tokens

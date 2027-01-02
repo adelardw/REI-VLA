@@ -168,50 +168,64 @@ The baseline uses [`DenseAE`](alternating_reivla.py#L299), with one dense linear
 
 [![One REI-VLA block during action prefill and decoding. The image and instruction supply the cached keys and values. The velocity head predicts eight velocity vectors.](docs/assets/rei.svg)](docs/assets/rei.svg)
 
-**Prefill.** The image and instruction form the prefix $P$. Each decoder layer saves its own keys and values for these tokens.
+#### One decoder block
 
-**Decode.** The current sequence $U$ contains one state token followed by $H$ noisy action tokens. Each action token receives the same time embedding. During training and sampling, [the decoder](vla_rei0.py#L204-L258) reads the prefix cache at every layer.
-
-**LoRA.** A prime means $W'=W+BA$. Each of the [six projections](vla_rei0.py#L73-L101) has its own $A$ and $B$. Both passes use them. For clarity, we omit biases and dropout.
-
-#### Attention
-
-Each token’s normalized input $x$ gives its query, key and value. Each head then combines values using attention weights.
+Each row of $H$ is one token. Both passes use $X=\mathrm{RMSNorm}(H)$ and the same [six LoRA projections](vla_rei0.py#L73-L101). Each prime denotes $W'=W+BA$ with its own $A,B$. Biases and dropout are omitted.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/qkv-5427fc15-dark.svg">
-    <img src="docs/equations/qkv-06957286.svg" alt="q=W'_Q x,\qquad k=W'_K x,\qquad v=W'_V x.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/projections-84c3fec5-dark.svg">
+    <img src="docs/equations/projections-85078bd1.svg" alt="Q=X(W'_Q)^\top,\quad K=X(W'_K)^\top,\quad V=X(W'_V)^\top.">
   </picture>
 </p>
+
+The equations below use $Q,K$ after any per-head normalization and RoPE. Each head has width $d$.
+
+#### Prefill — image and instruction
+
+The prefix $P$ supplies all three projections. Each layer stores its own rotated $K_P$ and unrotated $V_P$.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/cache-fe3d5882-dark.svg">
-    <img src="docs/equations/cache-1ee11c72.svg" alt="\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt d}+M\right)V.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/prefill-22e697f5-dark.svg">
+    <img src="docs/equations/prefill-3de5140a.svg" alt="\mathrm{Attention}_P=\mathrm{softmax}\!\left(\frac{Q_PK_P^\top}{\sqrt d}+M_P\right)V_P.">
   </picture>
 </p>
 
-The backbone rotates queries and keys after any per-head normalization. During action decoding, $Q$ comes from the state and noisy actions. $K$ and $V$ also include the cached image and instruction. Cached keys are already rotated.
+#### Decode — state and noisy actions
 
-Here $d$ is the head width. The mask $M$ lets actions see all valid tokens and hides the actions from the state. The block combines the heads, applies the frozen `o_proj` and adds the result to the block input.
-
-#### FFN
-
-The FFN takes the normalized result $x$. LoRA adapts all three projections.
+Only the current tokens $U$ supply queries. Stack their keys and values below the cached prefix rows. The cached keys keep their original rotation.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/ffn-11637605-dark.svg">
-    <img src="docs/equations/ffn-4a838d15.svg" alt="\mathrm{FFN}(x)=W'_{\mathrm{down}}\!\left(\phi(W'_{\mathrm{gate}}x)\odot W'_{\mathrm{up}}x\right).">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/decode-fcb049a5-dark.svg">
+    <img src="docs/equations/decode-597c4358.svg" alt="\mathrm{Attention}_U=\mathrm{softmax}\!\left(\frac{Q_U[K_P;K_U]^\top}{\sqrt d}+M_U\right)[V_P;V_U].">
   </picture>
 </p>
 
-Here $\phi$ is the backbone activation and $\odot$ multiplies the gate and up outputs channel by channel. The down projection restores the original width. Add the FFN output to the attention residual and pass it to the next layer.
+$M_P$ is the backbone’s prefix mask. In $M_U$, the state sees the prefix and itself. Each action sees the prefix, the state and all noisy actions.
 
-#### Velocity prediction
+#### FFN — both passes
 
-After the last decoder block and final normalization, [`vel_head`](vla_rei0.py#L251-L258) predicts one velocity vector per token. The policy discards the state row and keeps the $H$ action rows. Training compares these velocities with the [flow matching target](#training-loss). During [sampling](#predict-a-chunk), each Euler step updates the actions and reuses the same prefix cache.
+After attention, the frozen output projection $W_O$ combines the heads. The FFN receives the normalized residual and applies LoRA to Gate, Up and Down.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/feedforward-b12525af-dark.svg">
+    <img src="docs/equations/feedforward-b9fa9381.svg" alt="\mathrm{FFN}(X)=\left[\phi\!\left(X(W'_{\mathrm{gate}})^\top\right)\odot X(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top.">
+  </picture>
+</p>
+
+Here $\phi$ is the backbone activation and $\odot$ multiplies channels elementwise. The two residual additions complete the block.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/residuals-e2d165f5-dark.svg">
+    <img src="docs/equations/residuals-cae3b81d.svg" alt="R = H + \mathrm{ConcatHeads}(\mathrm{Attention})\,W_O^\top,\\ H_{\mathrm{out}} = R + \mathrm{FFN}(\mathrm{RMSNorm}(R)).">
+  </picture>
+</p>
+
+The next layer receives $H_{\mathrm{out}}$. After the last layer, the policy uses the action rows for [velocity prediction](#action-forward-pass).
 
 ### Text generation
 
