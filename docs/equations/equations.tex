@@ -48,22 +48,12 @@ t \sim \mathrm{Beta}(1, 1.5),
 
 % qkv
 \[
-\begin{aligned}
-\mathbf{x}_i &= \mathrm{RMSNorm}(\mathbf{h}_i), \\
-\mathbf{q}_i &= \mathbf{R}_i\,N_Q\bigl(f_Q(\mathbf{x}_i)\bigr), \\
-\mathbf{k}_i &= \mathbf{R}_i\,N_K\bigl(f_K(\mathbf{x}_i)\bigr), \\
-\mathbf{v}_i &= f_V(\mathbf{x}_i).
-\end{aligned}
+\mathbf{f}_F(\mathbf{x})=\mathbf{W}_F\mathbf{x}+\mathbf{B}_F(\mathbf{A}_F\widetilde{\mathbf{x}}),\quad F\in\{Q,K,V\}.
 \]
 
 % attention
 \[
-\begin{aligned}
-s_{ij} &= \frac{\mathbf{q}_i^{\top}\mathbf{k}_j}{\sqrt{d}}, \\
-w_{ij} &= \frac{\exp(s_{ij})}
-              {\sum_{m\in\mathcal{J}_i}\exp(s_{im})}, \\
-\mathbf{o}_i &= \sum_{j\in\mathcal{J}_i} w_{ij}\,\mathbf{v}_j .
-\end{aligned}
+\mathrm{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V})=\mathrm{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^{\top}}{\sqrt{d}}+\mathbf{M}\right)\mathbf{V}.
 \]
 
 % ffn
@@ -79,9 +69,7 @@ w_{ij} &= \frac{\exp(s_{ij})}
 
 % cache
 \[
-\mathbf{Q}=\mathbf{Q}_U,\quad
-\mathbf{K}=[\mathbf{K}_P;\mathbf{K}_U],\quad
-\mathbf{V}=[\mathbf{V}_P;\mathbf{V}_U].
+\mathrm{Attention}_{U}=\mathrm{softmax}\!\left(\frac{\mathbf{Q}_U[\mathbf{K}_P;\mathbf{K}_U]^{\top}}{\sqrt{d}}+\mathbf{M}_U\right)[\mathbf{V}_P;\mathbf{V}_U].
 \]
 
 % tokens

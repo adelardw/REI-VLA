@@ -178,27 +178,27 @@ REI-VLA trains LoRA on Q, K, V and the three feed-forward projections Gate, Up a
 
 ### Inside one decoder block
 
-Each layer updates the current tokens. For token $i$, the layer normalizes the incoming hidden state $\mathbf{h}_i$ and projects it into queries, keys and values. For one attention head,
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/qkv-dark.svg">
-    <img src="docs/equations/qkv.svg" alt="\mathbf{x}_i = \mathrm{RMSNorm}(\mathbf{h}_i), \\ \mathbf{q}_i = \mathbf{R}_i\,N_Q\bigl(f_Q(\mathbf{x}_i)\bigr), \\ \mathbf{k}_i = \mathbf{R}_i\,N_K\bigl(f_K(\mathbf{x}_i)\bigr), \\ \mathbf{v}_i = f_V(\mathbf{x}_i).">
-  </picture>
-</p>
-
-The projections $f_Q$, $f_K$ and $f_V$ follow the selected action or text path. The backbone may normalize each head with $N_Q$ and $N_K$. The rotary transform $\mathbf{R}_i$ applies only to queries and keys. **Cached keys already include their rotation.**
-
-For a head of width $d$, the query scores each visible key. The mask determines the set of visible positions $\mathcal{J}_i$. Only those positions contribute to the weighted sum.
+**Scaled dot-product attention.** Each query scores the visible keys. A row-wise softmax turns those scores into weights for the corresponding values. For one head of width $d$, the mask $\mathbf{M}$ adds zero at visible positions and $-\infty$ at blocked positions.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/equations/attention-dark.svg">
-    <img src="docs/equations/attention.svg" alt="s_{ij} = \frac{\mathbf{q}_i^{\top}\mathbf{k}_j}{\sqrt{d}}, \\ w_{ij} = \frac{\exp(s_{ij})} {\sum_{m\in\mathcal{J}_i}\exp(s_{im})}, \\ \mathbf{o}_i = \sum_{j\in\mathcal{J}_i} w_{ij}\,\mathbf{v}_j .">
+    <img src="docs/equations/attention.svg" alt="\mathrm{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V})=\mathrm{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^{\top}}{\sqrt{d}}+\mathbf{M}\right)\mathbf{V}.">
   </picture>
 </p>
 
-Concatenate all head outputs for token $i$ into $\mathbf{c}_i$. The block adds the attention output to the incoming state, then adds the gated feed-forward output.
+**How REI-VLA computes Q, K and V.** During action training, both the image–instruction prefix and the state–action tokens use the same adapted projections in each layer. For a token with hidden state $\mathbf{h}$, let $\mathbf{x}=\mathrm{RMSNorm}(\mathbf{h})$. The three projections $f_Q$, $f_K$ and $f_V$ produce the raw query, key and value. Each has its own frozen weights and trainable LoRA matrices.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/qkv-dark.svg">
+    <img src="docs/equations/qkv.svg" alt="\mathbf{f}_F(\mathbf{x})=\mathbf{W}_F\mathbf{x}+\mathbf{B}_F(\mathbf{A}_F\widetilde{\mathbf{x}}),\quad F\in\{Q,K,V\}.">
+  </picture>
+</p>
+
+This is the [training projection](#how-the-weights-combine) with unit scale. Biases are omitted and $\widetilde{\mathbf{x}}$ is the adapter input after dropout. Qwen3-VL also normalizes queries and keys per head. The backbone then applies rotary positions to queries and keys. **Cached keys are already rotated.** Values are never rotated.
+
+**Residuals and feed-forward network.** Concatenate all head outputs for token $i$ into $\mathbf{c}_i$. The block adds the attention output to the incoming state, then adds the gated feed-forward output.
 
 <p align="center">
   <picture>
@@ -217,12 +217,12 @@ The activation $\phi$ comes from the backbone. The product $\odot$ multiplies co
 2. **Decode.** [`predict_velocity`](vla_rei0.py#L204-L258) receives the cache and nine new tokens. The first is the encoded robot state. The remaining eight are encoded noisy actions, each with the same time embedding $\mathbf{e}(t)$.
 3. **Read out velocities.** After the final normalization, `vel_head` maps each hidden vector to seven coordinates. The policy keeps the last eight rows and discards the state row.
 
-Only the nine current tokens $U$ supply queries. The semicolon stacks the current rows below the cached prefix $P$.
+**Action attention during training and inference.** Let $P$ denote the image and instruction, and $U$ the state followed by the noisy actions. Only $U$ supplies queries during decoding. Each semicolon stacks the current rows below the cached prefix rows.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/equations/cache-dark.svg">
-    <img src="docs/equations/cache.svg" alt="\mathbf{Q}=\mathbf{Q}_U,\quad \mathbf{K}=[\mathbf{K}_P;\mathbf{K}_U],\quad \mathbf{V}=[\mathbf{V}_P;\mathbf{V}_U].">
+    <img src="docs/equations/cache.svg" alt="\mathrm{Attention}_{U}=\mathrm{softmax}\!\left(\frac{\mathbf{Q}_U[\mathbf{K}_P;\mathbf{K}_U]^{\top}}{\sqrt{d}}+\mathbf{M}_U\right)[\mathbf{V}_P;\mathbf{V}_U].">
   </picture>
 </p>
 
