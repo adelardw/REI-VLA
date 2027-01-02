@@ -2,13 +2,17 @@
 
 Before publication, reproducing the experiments is permitted. Reusing protected materials to improve results requires written permission. From publication, non-commercial improvements are allowed under the [results terms](../RESULTS-LICENSE.md) and [code license](../LICENSE).
 
-[Results and protocols](../docs/results.md) · [Supplement](../docs/supplement.md) · [Back to REI-VLA](../README.md)
+[Results and protocols](../docs/results.md) · [Four checkpoint rules](joint-libero/publication/README.md) · [Back to REI-VLA](../README.md)
 
-For the [Joint LIBERO comparison](joint-libero/README.md), use `bash reproduction/run.sh verify` to check the original paired losses and rollouts. See the [reproduction guide](../reproduction/README.md) for a new training or evaluation run.
+For the [Joint LIBERO comparison](joint-libero/publication/README.md), use `bash reproduction/run.sh verify` to check the original paired losses and rollouts. See the [reproduction guide](../reproduction/README.md) for a new training or evaluation run.
 
-Run `python results/summarize.py` from the repository root to regenerate [summary.csv](summary.csv) with Python's standard library. The export contains numerical observations and task identifiers. It excludes model weights, training samples, raw camera frames and machine logs.
+For the historical pilots, run `python results/summarize.py` from the repository root to regenerate [summary.csv](summary.csv) with Python's standard library. The export contains numerical observations and task identifiers. It excludes model weights, training samples, raw camera frames and machine logs.
 
-## Paired evaluations
+## Historical exports
+
+The [pilot results](../docs/archive/results.md), [supplement](../docs/archive/supplement.md) and [rank-8 study](../docs/archive/libero-r8.md) used earlier policies. The files below describe those studies. The [final comparison](joint-libero/publication/README.md) uses its own tables.
+
+### Paired evaluations
 
 [Pairs](pairs.csv) contains **3,653 comparisons**, split into 2,543 in the Euler sweep, 750 in the transfer study and 360 in the object-control study including validation. Starts repeat across several groups. A comparison is two rollouts. Aggregate only within the intended cohort.
 

@@ -205,31 +205,11 @@ After verifying attention, the test recomputes both residual additions and the g
 
 The three implementations produced the same per-head shapes with eight input slots, including padding. Two Euler steps gave 8 × 8 → 9 × 17 → 9 × 17. Three generated text tokens gave 8 × 8 → 1 × 9 → 1 × 10. The action call ran the velocity head twice. The language call ran the LM head three times. These checks measure numerical agreement. Rollout performance is reported separately.
 
-## Three ways to use the cache
+## How Action Expert reads the prefix
 
-### ProjectedAE
+In [REI-VLA](../vla_rei0.py), the same adapted decoder processes the prefix and the state and action tokens. In [DenseAE](../alternating_reivla.py#L299-L313), a frozen VLM builds the prefix. Each expert block reads the corresponding layer’s rotated keys and unrotated values directly. Its own dense Q, K, V and output projections process the state and actions. Its normalization layers receive the time embedding.
 
-![Historical projected action expert](assets/projected.svg)
-
-The [historical baseline](../projected_ae.py) learns one context map shared across the decoder layers. At each position it concatenates each KV head's cached key and value, flattens the heads and projects the result into eight expert heads. The stored key $k_{j,h}$ already includes RoPE.
-
-$$
-[\tilde k_j,\tilde v_j] = W_{\mathrm{ctx}}\mathrm{vec}_{h}([k_{j,h},v_{j,h}])+b_{\mathrm{ctx}}.
-$$
-
-The expert uses learned positions on the suffix. This is a legitimate learned representation. The projection can mix values, frequencies and heads. Even a key-only map $C_K$ would need $C_K R_j=R'_j C_K$ to preserve a specified rotation exactly. The baseline does not impose that constraint. No rollout here isolates the effect of this projection.
-
-### ActionExpert
-
-![Native-key reference expert](assets/native.svg)
-
-The [native expert](../alternating_reivla.py) emits queries and suffix keys in the VLM head layout, uses the native angular positions, and reads cached K/V directly. It also changes the FFN, time embedding and suffix projections. A comparison with ProjectedAE therefore changes several factors at once.
-
-### AlternatingReiVLA
-
-![Alternating LoRA and expert layers](assets/lele.svg)
-
-LELE inherits the ReiVLA encoders, additive time embedding, mask, noise sampler and Euler loop. The encoder outputs and velocity head use the expert width. The VLM still computes every prefix layer. For a repeating `LELE` pattern, the odd layers (1-based) adapt QKV on the prefix and the even layers expose K/V to an expert block. The suffix traverses only the expert blocks. The last layer must be E so that every earlier L can influence the action loss. The pattern is an architectural hypothesis. The archived trials do not establish its success rate.
+[Training configurations](../reproduction/README.md#4-train-or-resume-one-run) · [Results](results.md)
 
 ## Flow matching
 
@@ -243,7 +223,7 @@ $$
 \mathcal L=\mathbb E\left[\Vert v_\theta(z_t,s,p,t)-u_t\Vert_2^2/(H d_a)\right].
 $$
 
-ReiVLA and LELE apply the velocity head to the suffix and keep the last $H$ outputs. At inference, Euler integration starts at noise. For $n=0,\ldots,N-1$,
+REI-VLA and Action Expert apply the velocity head to the suffix and keep the last $H$ outputs. At inference, Euler integration starts at noise. For $n=0,\ldots,N-1$,
 
 $$
 z_{n+1}=z_n+\frac{1}{N} v_\theta(z_n,s,p,n/N).

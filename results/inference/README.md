@@ -1,4 +1,6 @@
-# Inference measurements
+# Earlier inference measurements
+
+See [isolated timings](../joint-libero/final/README.md#isolated-inference) for the final three-backbone comparison.
 
 ## Qwen3-VL
 
@@ -29,26 +31,4 @@ On the ten first-action prompts, reverse LoRA preserved 9/10 full responses. It 
 
 In a [second comparison](action-text.json), enabling the action adapters on the text path produced different outputs from the original in all ten decoded strings. Merged and unmerged action adapters agreed with each other on 9/10. Both reached an end token in 7/10, compared with 10/10 for the original path. For example, when asked for the first action in the ketchup task, the original text path named ketchup. Both action-adapted paths named a green bottle. This ten-item probe used batches of two and a limit of 40 generated tokens. `*_first` is the first token ID and `*_end` indicates whether generation reached EOS.
 
-[Recreate the prompts, outputs, memory and timings](../../reproduction/README.md#text-and-inference) · [Earlier noun and color probes on all three backbones](../../docs/results.md#action-lora-during-text-generation)
-
-## SmolVLM2-500M
-
-[Full measurements](smol.csv) · [Summary](../../README.md#action-latency) · [Code](../../examples/benchmark.py)
-
-Run from the root with a local SmolVLM2 checkpoint, the LIBERO probe archive (images, prompts, states), and three trained adapter files.
-
-```bash
-python -m examples.benchmark --model "$MODEL" --data "$DATA" --dense "$DENSE" --lele "$LELE" --rei "$REI" --output speed.csv
-```
-
-The [data preparation command](../../reproduction/README.md#3-rebuild-the-inputs) creates `reproduction/full/libero-joint-loss.npz` for `DATA`. Use the pinned SmolVLM2 snapshot directory for `MODEL` and compatible local adapter files for the other three paths. The original timing weights below are separate from the test selections. The repository excludes adapter binaries. Freshly trained weights allow repeating the protocol with new checkpoints.
-
-The benchmark uses a shared RTX 4090, PyTorch SDPA, BF16 autocast and synchronized wall time. It discards four calls per policy and rotates call order across the next 40 rounds. Each round uses the same scene for all policies. The first input is a preprocessed image and instruction plus one robot state. Each call rebuilds the prefix and produces eight actions with one Euler step. Different policies draw their own noise. No task success is inferred from this measurement.
-
-The trained checkpoints differ in training seed, rank and parameter count. Only the two REI-VLA paths use identical weights before merging. The Dense AE checkpoint uses adaptive RMS normalization. LELE uses rank 64. REI-VLA uses rank 24 for QKV and FFN with training dropout disabled during evaluation.
-
-| Method | Training seed | Adapter SHA-256 |
-|---|---:|---|
-| dense | 503 | `63290eb3f040ce0ea1bdf956545b409538f5d801c5ce0d14fbf60c47b63e9a3f` |
-| lele | 401 | `a7f26ca17bbdbb698b82fb53442d8664ff0f744bf852130175582bedede535ba` |
-| rei and merged | 503 | `f1038acccd083f3c7ff36f8466a3631d66e2aedaf5d30ce78ba741dcb85f58a3` |
+[Recreate the prompts, outputs, memory and timings](../../reproduction/README.md#text-and-inference) · [Earlier noun and color probes on all three backbones](../../docs/archive/results.md#action-lora-during-text-generation)

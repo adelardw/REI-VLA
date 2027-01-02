@@ -24,9 +24,9 @@ small{color:#596a77;font-size:14px}
 </style>
 <header><h1>REI-VLA</h1><small>Model explorer &nbsp; / &nbsp; 3 backbones</small></header>
 <nav aria-label="Generation"></nav>
-<details><summary>More diagrams and experiments</summary>
+<details><summary>Decoder details and videos</summary>
 <nav aria-label="Architectures"></nav>
-<nav aria-label="Experiments"></nav>
+<nav aria-label="Videos"></nav>
 </details>
 <div id="page">
 <img src="assets/action-decoder-e97952f1.svg" alt="Action generation">
@@ -34,23 +34,14 @@ small{color:#596a77;font-size:14px}
 </div>
 <p id="note" aria-live="polite"></p>
 <hr>
-<p><a href="../results/summary.csv">Paired results · CSV</a> &nbsp; / &nbsp; <a href="../results/trajectory.csv">Trajectory · CSV</a> &nbsp; / &nbsp; <a href="assets/demo.mp4">Demo · MP4</a> &nbsp; / &nbsp; <a href="assets/trajectory.mp4">Failure · MP4</a></p>
+<p><a href="../results/joint-libero/publication/compare.html">Four checkpoint rules</a> &nbsp; / &nbsp; <a href="../results/trajectory.csv">Trajectory · CSV</a> &nbsp; / &nbsp; <a href="assets/demo.mp4">Demo · MP4</a> &nbsp; / &nbsp; <a href="assets/trajectory.mp4">Failure · MP4</a></p>
 <script>
 const views = [
  ['rei','Action generation','Prefill stores the prefix once. Each Euler step uses nine queries and the same prefix keys and values.'],
  ['language','Text generation','Prefill predicts the first token. Each decoding step adds a single position to the text cache.'],
  ['block','Decoder block','Two residuals preserve the layer input and then the post-attention state. Head normalization applies to Qwen3-VL here.'],
  ['projection','QKV LoRA','Each projection has independent A and B matrices. The base path stays frozen. The LoRA path is on for both action passes.'],
- ['projected','ProjectedAE','Baseline for the archived paired rollouts. The same learned linear map projects each layer’s cached keys and values.'],
- ['native','ActionExpert','Earlier expert with native K/V. The DenseAE used in the main comparison adds time-conditioned normalization.'],
- ['lele','LELE','AlternatingReiVLA. An L layer updates the prefix and an E layer supplies context to a separate action block. See the LIBERO tests in the README.'],
  ['attention','Mask','Zero permits attention. Minus infinity blocks it. Every noisy action reads the whole chunk, while generated text reads only its history.'],
- ['success','Success','One Euler step. REI-VLA leads in four of six cells. These tasks were familiar during training.'],
- ['steps','Euler steps','More steps do not consistently improve task success. Starts are reused across step counts.'],
- ['smol-latency','Merged inference','SmolVLM2 on a shared RTX 4090. Each of the 160 calls includes a new prefill.'],
- ['latency','Earlier latency','End-to-end chunk times depend on the prompts and device. Solid blue denotes REI-VLA. Dashed orange denotes ProjectedAE.'],
- ['training','Training','Validation flow loss and task completion measure different things. These curves are from the earlier training snapshot.'],
- ['control','Object choice','First lift means a rise above 3 cm. Only one of the 50 rollouts finished this task.'],
  ['demo','Demo','Two selected LangGap successes with SmolVLM2. Only the scene camera was used by the policy. The wrist view is for the viewer.'],
  ['trajectory','Failure','A failed stove rollout, separate from the cabinet test. The requested ramekin stays still. Traces are simulator coordinates, sampled every two steps.']
 ]
@@ -67,7 +58,7 @@ function show(){
   vid.setAttribute('aria-label',note)
  }
  img.hidden=!vid.hidden
- if(vid.hidden){img.style.maxWidth=['block','projection'].includes(id)?'800px':'100%';img.src='assets/'+id+'.svg'; img.alt=title+'. '+note}
+ if(vid.hidden){img.style.maxWidth=['block','projection'].includes(id)?'800px':'100%';img.src='assets/'+({rei:'action-decoder-e97952f1',language:'text-decoder-4199bf9a'}[id] || id)+'.svg'; img.alt=title+'. '+note}
  document.getElementById('note').textContent=note
 }
 views.forEach(([id,title],i)=>{
@@ -75,7 +66,7 @@ views.forEach(([id,title],i)=>{
  b.textContent=title
  b.value=id
  b.onclick=()=>{location.hash=id}
- nav[i<2?0:i<8?1:2].append(b)
+ nav[i<2?0:i<5?1:2].append(b)
 })
 window.addEventListener('hashchange',show)
 show()

@@ -260,16 +260,22 @@ print(answer)
 
 ## Joint LIBERO results
 
-**January 1, 2027.** At 114,819 updates, REI-VLA led by 5.14 percentage points. Selecting each run’s lowest validation loss gave Action Expert (AE) a 5.64-point lead. AE reached its minimum later in all nine pairs.
+The ranking depends on **when we stop and how we select the checkpoint**. At 114,819 updates, Action Expert (AE) had lower validation flow matching loss (FM) in all nine pairs. REI-VLA completed more test episodes in eight of those pairs.
 
-We tested each checkpoint on the same 2,000 official starts across 40 familiar tasks using one Euler step. Spatial, Object, Goal and Long each contribute 500 starts. Success rate (SR) is the fraction of episodes in which the simulator goal was met.
+Each pair uses the same backbone and training seed. We tested each checkpoint with one Euler step on the same 2,000 official starts across 40 familiar tasks. Spatial, Object, Goal and Long each contribute 500 starts. Success rate (SR) is the fraction of episodes that met the simulator goal.
 
 | Checkpoint rule | Action Expert | REI-VLA | REI minus AE (pp) | 95% task interval (pp) | REI wins |
 |:--|--:|--:|--:|--:|--:|
-| Lowest validation loss per run | 67.14% | 61.51% | −5.64 | [−8.82, −2.58] | 2/9 |
-| Exactly 114,819 updates | 60.62% | 65.77% | +5.14 | [+1.65, +8.68] | 8/9 |
+| Lowest validation FM over each run (primary) | 67.14% | 61.51% | −5.64 | [−8.82, −2.58] | 2/9 |
+| Lowest validation FM through four epochs | 60.62% | 61.51% | +0.88 | [−2.67, +4.39] | 7/9 |
+| Highest validation SR through four epochs | 60.40% | 65.11% | +4.71 | [+1.52, +8.08] | 8/9 |
+| End of four epochs (114,819 updates) | 60.62% | 65.77% | +5.14 | [+1.65, +8.68] | 8/9 |
 
-Each row weights the nine pairs equally. The first uses the original selection rule. We added the second comparison retrospectively at 918,552 examples per policy. The two rules share some checkpoints, giving 31 distinct checkpoints and 62,000 test episodes. The intervals resample paired tasks within suites for the trained checkpoints. Differences use unrounded scores.
+The last three rules are retrospective. Four epochs cover 918,552 examples per policy. The two selection rules within that budget can pick earlier checkpoints. Only the last row fixes the number of updates for every selected checkpoint. AE reached its minimum FM later in all nine pairs.
+
+The four rules reuse 34 distinct checkpoints and 68,000 test episodes. Each row weights the nine pairs equally. Differences use unrounded scores. The intervals resample paired tasks within suites for these trained policies. They do not measure variation across new training runs.
+
+[How checkpoint selection changes the result](docs/results.md) · [All four rules](results/joint-libero/publication/README.md) · [Paired scene changes](results/joint-libero/final/README.md#scene-changes)
 
 ### REI-VLA and Action Expert
 
@@ -332,13 +338,15 @@ The training and validation columns use fixed sets of demonstration examples. Ea
 
 We measured the time to predict eight actions on an otherwise idle RTX 5090 using seed 503 and update 114,819. Each median covers 30 calls on ten observations at batch size one. Timing starts with prepared inputs and includes prefill and one Euler step.
 
-**REI-VLA used merged weights for timing and separate LoRA projections for the simulator tests.** We have not measured full test SR after merging. BF16 rounding can change the outputs.
+The simulator tests above use **unmerged** REI-VLA. The [merged configuration](#load-the-policy) shares one set of weights for actions and text.
 
-| Backbone | Action Expert | REI-VLA | AE peak memory | REI peak memory |
-|:--|--:|--:|--:|--:|
-| SmolVLM2 | 78.12 ms | 73.60 ms | 1.05 GiB | 1.05 GiB |
-| Qwen3-VL | 94.41 ms | 91.82 ms | 4.13 GiB | 4.12 GiB |
-| PaliGemma | 56.68 ms | 50.38 ms | 5.58 GiB | 5.63 GiB |
+| Backbone | AE | REI-VLA | REI-VLA merged | AE peak | REI-VLA peak | Merged peak |
+|:--|--:|--:|--:|--:|--:|--:|
+| SmolVLM2 | 78.12 ms | 132.75 ms | 73.60 ms | 1.05 GiB | 1.05 GiB | 1.05 GiB |
+| Qwen3-VL | 94.41 ms | 143.11 ms | 91.82 ms | 4.13 GiB | 4.12 GiB | 4.12 GiB |
+| PaliGemma | 56.68 ms | 83.54 ms | 50.38 ms | 5.58 GiB | 5.64 GiB | 5.63 GiB |
+
+In a [paired validation replay](results/joint-libero/followup/README.md#simulator-repeatability), merging changed 14 of 240 outcomes, with five gains and nine losses. Repeating the unmerged run changed none. We have no full test SR for the merged policy.
 
 Peak memory in the table covers action prediction. The one-time merge peaked at 1.57, 6.56 and 9.33 GiB respectively.
 

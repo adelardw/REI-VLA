@@ -1,6 +1,6 @@
 # Joint LIBERO training curves for seven matched pairs
 
-The source is the [fixed results export](README.md) at 2026-12-31 08:27 UTC. Each pair matches Dense AE to ReiVLA + FFN on the same backbone and training seed. Both policies must have a complete 2,000-episode test at their own minimum validation FM. The matched seeds are 401 and 503 for all three backbones, plus 607 for SmolVLM2. Each pair has weight 1/7. This gives SmolVLM2 three votes. Seed 401 used no LoRA dropout. Seeds 503 and 607 used 5%. The rank-64 and LELE runs are separate experiments.
+The source is the [fixed results export](README.md) at 2026-12-31 08:27 UTC. Each pair matches Dense AE to ReiVLA + FFN on the same backbone and training seed. Both policies must have a complete 2,000-episode test at their own minimum validation FM. The matched seeds are 401 and 503 for all three backbones, plus 607 for SmolVLM2. Each pair has weight 1/7. This gives SmolVLM2 three votes. Seed 401 used no LoRA dropout. Seeds 503 and 607 used 5%. The final analysis covers [all nine pairs](publication/README.md).
 
 **Trace any number** in the [204 checkpoint records](paired-history.csv). Each record links to [curves.csv](curves.csv) via the one-based `curves_line` including the header, trial ID, step and adapter SHA-256. Match [validation episodes](validation-episodes.csv.gz) by trial and step. [Tests](tests.csv) supply test SR only where the matching checkpoint was evaluated. Empty entries represent missing evaluations.
 

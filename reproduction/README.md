@@ -16,7 +16,7 @@ To replay the stopping decision from the 68,600 pairs, install NumPy 1.26.4 and 
 bash reproduction/run.sh stops
 ```
 
-All nine completed seed 503 and 607 runs in this export stop at the recorded check. Seed 401 followed a different review schedule. The current rule would change the minimum selected in three of its twelve runs. The relevant runs are PaliGemma LELE, PaliGemma attention-only ReiVLA and SmolVLM2 attention-only ReiVLA. The [recorded endpoints](recorded_401.json) preserve the actual validation horizon available for each historical selection.
+All nine completed seed 503 and 607 runs in this export stop at the recorded check. Seed 401 followed a different review schedule. The current rule would change the minimum selected in three of its twelve runs. All three belong to the historical comparison outside the final 18 runs. The [recorded endpoints](recorded_401.json) preserve the actual validation horizon available for each historical selection.
 
 ## 2. Install the training environment
 
@@ -64,7 +64,7 @@ KEY=libero-joint/smol/lora/503-r24-ffn24-drop05
 bash reproduction/run.sh train "$KEY"
 ```
 
-For the corresponding Dense AE run use `libero-joint/smol/dense/503-pi05-state`. For the earlier LELE comparison use `libero-joint/smol/lele/401-r64`. Replace `smol` in the key with `qwen` or `pali` after downloading that backbone. Set `MODEL_HUB` to an absolute Hugging Face hub cache directory to reuse local snapshots. Training and evaluation load local model files only.
+For the corresponding Dense AE run use `libero-joint/smol/dense/503-pi05-state`. Replace `smol` in the key with `qwen` or `pali` after downloading that backbone. Set `MODEL_HUB` to an absolute Hugging Face hub cache directory to reuse local snapshots. Training and evaluation load local model files only.
 
 The trainer uses BF16 SDPA with FP32 trainable parameters. For action target a, noise e and t drawn from Beta(1, 1.5), the input is e + t(a − e). Flow matching minimizes mean squared error against a − e across all eight actions and seven coordinates. An optimizer step uses eight observations. The linear warmup and cosine schedule reach the final rate at step 229,637. Extensions keep that rate. Set `REI_MICROBATCH` from 1 to 8 if needed. The batch is split before a single update. A different microbatch can change numerical rounding and dropout masks.
 
@@ -73,11 +73,14 @@ The trainer uses BF16 SDPA with FP32 trainable parameters. For action target a, 
 | Dense AE | 2.5e-5 | 45,927 | Frozen VLM, dense expert projections, adaptive normalization, continuous state |
 | Seed 401 ReiVLA + FFN | 7e-5 | 34,446 | QKV and FFN, rank and alpha 24, zero B bias |
 | Seeds 503 and 607 ReiVLA + FFN | 7e-5 | 34,446 | Same rank and alpha with 5% input dropout on LoRA during updates |
-| Seed 401 ReiVLA r64 or LELE | 1e-5 | 45,927 | QKV rank and alpha 64, historical random B bias, no FFN LoRA |
+
+Only `dense/*-pi05-state` and `lora/*-r24-ffn24*` enter the final comparison. Use [the recorded recipes](recipe.py) for these models. The older uniform-rank example in `examples/matched.py` builds different policies.
 
 [Recipe construction](recipe.py) checks trainable parameter counts. The historical SmolVLM2 FFN runs initialized all attention adapters before the MLP adapters. The replay keeps this order to preserve the random draws. The public model still attaches the selected projections through `target_modules` by default.
 
 ### Checkpoints and stopping
+
+The archived trial fields `min_epochs` and `review_steps` do not impose a minimum duration. The [trainer](train.py#L68-L86) checks the stopping rule at each validation for seeds 503 and 607. Seed 401 uses the recorded endpoint.
 
 Each validation saves an adapter snapshot, train and validation FM by demonstration, and 80 single-step Euler rollouts. The trainer keeps `best_loss.pt` and `best_sr.pt` independently. Earlier steps win exact ties. The test uses only `best_loss.pt`. The peak validation SR and the ten-step Euler validation are diagnostics.
 
