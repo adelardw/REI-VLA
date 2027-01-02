@@ -168,7 +168,7 @@ Both policies train on the same continuous velocity target. They differ in which
 | [REI-VLA](vla_rei0.py) | Adapted VLM decoder builds the prefix cache | The same decoder reads its own cache |
 | [Action Expert](reproduction/recipe.py) | Frozen VLM builds the prefix cache | A separate time-conditioned transformer reads the VLM cache |
 
-REI-VLA trains LoRA on Q, K, V and the three feed-forward projections Gate, Up and Down in every layer. The adapters are active during **both action prefill and action decoding**. Their output weights and biases start at zero. The baseline uses [`DenseAE`](alternating_reivla.py#L299), with one dense linear layer for each of Q, K, V and O in every expert block.
+The baseline uses [`DenseAE`](alternating_reivla.py#L299), with one dense linear layer for each of Q, K, V and O in every expert block.
 
 | Backbone | Expert width | Action Expert trainable | REI-VLA trainable |
 |:--|--:|--:|--:|
@@ -178,7 +178,26 @@ REI-VLA trains LoRA on Q, K, V and the three feed-forward projections Gate, Up a
 
 ### Inside one decoder block
 
-**Scaled dot-product attention.** Each query scores the visible keys. A row-wise softmax turns those scores into weights for the corresponding values. For one head of width $d$, the mask $\mathbf{M}$ adds zero at visible positions and $-\infty$ at blocked positions.
+Each REI-VLA layer has **six independent LoRA adapters**. The image and instruction use them during prefill. The state and noisy actions use the same six adapters during decoding. The default text path bypasses all six.
+
+Each adapted projection adds its own learned update to the frozen output. A tilde marks the adapter input after dropout. Each adapter samples its own mask when dropout is active. We omit biases and use $\alpha/r=1$ as in the [training runs](reproduction/trials.json).
+
+#### 1. LoRA on the query, key and value projections
+
+For one token, $\mathbf{h}$ is the block input and $\mathbf{x}=\mathrm{RMSNorm}(\mathbf{h})$. The same vector enters `q_proj`, `k_proj` and `v_proj`. Each learns its own pair of matrices.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/qkv-dark.svg">
+    <img src="docs/equations/qkv.svg" alt="\mathbf{q}_{\mathrm{raw}} = \mathbf{W}_Q\mathbf{x} + \mathbf{B}_Q(\mathbf{A}_Q\widetilde{\mathbf{x}}), \\ \mathbf{k}_{\mathrm{raw}} = \mathbf{W}_K\mathbf{x} + \mathbf{B}_K(\mathbf{A}_K\widetilde{\mathbf{x}}), \\ \mathbf{v}_{\mathrm{raw}} = \mathbf{W}_V\mathbf{x} + \mathbf{B}_V(\mathbf{A}_V\widetilde{\mathbf{x}}).">
+  </picture>
+</p>
+
+Qwen3-VL normalizes the raw queries and keys per head. All three backbones then apply rotary positions to queries and keys. **Cached keys already include their rotation.** Values pass through unchanged.
+
+#### 2. Attention and the first residual
+
+For each head of width $d$, stack the queries, keys and values as rows of $Q$, $K$ and $V$. The mask $M$ blocks hidden positions before the row-wise softmax. Each row of the result combines the values visible to one query.
 
 <p align="center">
   <picture>
@@ -187,27 +206,22 @@ REI-VLA trains LoRA on Q, K, V and the three feed-forward projections Gate, Up a
   </picture>
 </p>
 
-**How REI-VLA computes Q, K and V.** During action training, both the image–instruction prefix and the state–action tokens use the same adapted projections in each layer. For a token with hidden state $\mathbf{h}$, let $\mathbf{x}=\mathrm{RMSNorm}(\mathbf{h})$. The three projections $f_Q$, $f_K$ and $f_V$ produce the raw query, key and value. Each has its own frozen weights and trainable LoRA matrices.
+For the current token, concatenate the head outputs into $\mathbf{c}$. The frozen `o_proj` has **no LoRA adapter**. The first residual is $\mathbf{r}=\mathbf{h}+W_O\mathbf{c}$.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/qkv-dark.svg">
-    <img src="docs/equations/qkv.svg" alt="\mathbf{f}_F(\mathbf{x})=\mathbf{W}_F\mathbf{x}+\mathbf{B}_F(\mathbf{A}_F\widetilde{\mathbf{x}}),\quad F\in\{Q,K,V\}.">
-  </picture>
-</p>
+#### 3. LoRA on the feed-forward network
 
-This is the [training projection](#how-the-weights-combine) with unit scale. Biases are omitted and $\widetilde{\mathbf{x}}$ is the adapter input after dropout. Qwen3-VL also normalizes queries and keys per head. The backbone then applies rotary positions to queries and keys. **Cached keys are already rotated.** Values are never rotated.
-
-**Residuals and feed-forward network.** Concatenate all head outputs for token $i$ into $\mathbf{c}_i$. The block adds the attention output to the incoming state, then adds the gated feed-forward output.
+Both `gate_proj` and `up_proj` receive $\mathbf{u}=\mathrm{RMSNorm}(\mathbf{r})$. The activated gate controls how much of each channel passes through. The adapted `down_proj` maps the product $\mathbf{m}$ back to the decoder width.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/equations/ffn-dark.svg">
-    <img src="docs/equations/ffn.svg" alt="\mathbf{g}_i = \mathbf{h}_i + f_O(\mathbf{c}_i), \\ \mathbf{u}_i = \mathrm{RMSNorm}(\mathbf{g}_i), \\ \mathbf{m}_i = \phi\bigl(f_{\mathrm{gate}}(\mathbf{u}_i)\bigr) \odot f_{\mathrm{up}}(\mathbf{u}_i), \\ \mathbf{h}'_i = \mathbf{g}_i + f_{\mathrm{down}}(\mathbf{m}_i).">
+    <img src="docs/equations/ffn.svg" alt="\mathbf{g} = \mathbf{W}_{\mathrm{gate}}\mathbf{u} + \mathbf{B}_{\mathrm{gate}}(\mathbf{A}_{\mathrm{gate}}\widetilde{\mathbf{u}}), \\ \mathbf{p} = \mathbf{W}_{\mathrm{up}}\mathbf{u} + \mathbf{B}_{\mathrm{up}}(\mathbf{A}_{\mathrm{up}}\widetilde{\mathbf{u}}), \\ \mathbf{m} = \phi(\mathbf{g}) \odot \mathbf{p}, \\ \mathbf{h}^{\prime} = \mathbf{r} + \mathbf{W}_{\mathrm{down}}\mathbf{m} + \mathbf{B}_{\mathrm{down}}(\mathbf{A}_{\mathrm{down}}\widetilde{\mathbf{m}}).">
   </picture>
 </p>
 
-The activation $\phi$ comes from the backbone. The product $\odot$ multiplies corresponding channels. The next block receives $\mathbf{h}'_i$ at each current position.
+Here $\phi$ is the backbone activation and $\odot$ multiplies matching channels. The final row adds the FFN output to the residual. The next block receives $\mathbf{h}^{\prime}$.
+
+[Adapter implementation](vla_rei0.py#L30-L52) · [Six target projections](vla_rei0.py#L73-L101)
 
 ### Action generation
 

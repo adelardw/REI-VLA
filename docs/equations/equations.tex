@@ -48,7 +48,11 @@ t \sim \mathrm{Beta}(1, 1.5),
 
 % qkv
 \[
-\mathbf{f}_F(\mathbf{x})=\mathbf{W}_F\mathbf{x}+\mathbf{B}_F(\mathbf{A}_F\widetilde{\mathbf{x}}),\quad F\in\{Q,K,V\}.
+\begin{aligned}
+\mathbf{q}_{\mathrm{raw}} &= \mathbf{W}_Q\mathbf{x} + \mathbf{B}_Q(\mathbf{A}_Q\widetilde{\mathbf{x}}), \\
+\mathbf{k}_{\mathrm{raw}} &= \mathbf{W}_K\mathbf{x} + \mathbf{B}_K(\mathbf{A}_K\widetilde{\mathbf{x}}), \\
+\mathbf{v}_{\mathrm{raw}} &= \mathbf{W}_V\mathbf{x} + \mathbf{B}_V(\mathbf{A}_V\widetilde{\mathbf{x}}).
+\end{aligned}
 \]
 
 % attention
@@ -59,11 +63,10 @@ t \sim \mathrm{Beta}(1, 1.5),
 % ffn
 \[
 \begin{aligned}
-\mathbf{g}_i &= \mathbf{h}_i + f_O(\mathbf{c}_i), \\
-\mathbf{u}_i &= \mathrm{RMSNorm}(\mathbf{g}_i), \\
-\mathbf{m}_i &= \phi\bigl(f_{\mathrm{gate}}(\mathbf{u}_i)\bigr)
-                \odot f_{\mathrm{up}}(\mathbf{u}_i), \\
-\mathbf{h}'_i &= \mathbf{g}_i + f_{\mathrm{down}}(\mathbf{m}_i).
+\mathbf{g} &= \mathbf{W}_{\mathrm{gate}}\mathbf{u} + \mathbf{B}_{\mathrm{gate}}(\mathbf{A}_{\mathrm{gate}}\widetilde{\mathbf{u}}), \\
+\mathbf{p} &= \mathbf{W}_{\mathrm{up}}\mathbf{u} + \mathbf{B}_{\mathrm{up}}(\mathbf{A}_{\mathrm{up}}\widetilde{\mathbf{u}}), \\
+\mathbf{m} &= \phi(\mathbf{g}) \odot \mathbf{p}, \\
+\mathbf{h}^{\prime} &= \mathbf{r} + \mathbf{W}_{\mathrm{down}}\mathbf{m} + \mathbf{B}_{\mathrm{down}}(\mathbf{A}_{\mathrm{down}}\widetilde{\mathbf{m}}).
 \end{aligned}
 \]
 
