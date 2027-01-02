@@ -168,64 +168,91 @@ The baseline uses [`DenseAE`](alternating_reivla.py#L299), with one dense linear
 
 [![One REI-VLA block during action prefill and decoding. The image and instruction supply the cached keys and values. The velocity head predicts eight velocity vectors.](docs/assets/rei.svg)](docs/assets/rei.svg)
 
-#### One decoder block
-
-Each row of $H$ is one token. Both passes use $X=\mathrm{RMSNorm}(H)$ and the same [six LoRA projections](vla_rei0.py#L73-L101). Each prime denotes $W'=W+BA$ with its own $A,B$. Biases and dropout are omitted.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/projections-84c3fec5-dark.svg">
-    <img src="docs/equations/projections-85078bd1.svg" alt="Q=X(W'_Q)^\top,\quad K=X(W'_K)^\top,\quad V=X(W'_V)^\top.">
-  </picture>
-</p>
-
-The equations below use $Q,K$ after any per-head normalization and RoPE. Each head has width $d$.
+Both passes use the [same decoder weights](vla_rei0.py#L73-L101). A prime marks a LoRA update $W'=W+BA$. The output projection $W_O$ stays frozen. We omit biases and dropout.
 
 #### Prefill — image and instruction
 
-The prefix $P$ supplies all three projections. Each layer stores its own rotated $K_P$ and unrotated $V_P$.
+The first layer receives the image and instruction tokens in the backbone's input order.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/prefill-22e697f5-dark.svg">
-    <img src="docs/equations/prefill-3de5140a.svg" alt="\mathrm{Attention}_P=\mathrm{softmax}\!\left(\frac{Q_PK_P^\top}{\sqrt d}+M_P\right)V_P.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/prefixinput-7bdbda80-dark.svg">
+    <img src="docs/equations/prefixinput-dbb01654.svg" alt="H_P^{(0)}=[E_{\mathrm{image}}(I);\,E_{\mathrm{text}}(L)]">
   </picture>
 </p>
+
+**Attention.** In each layer, $H_P$ holds the current prefix states. Normalize them once for all three projections, $X_P=\mathrm{RMSNorm}(H_P)$.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/prefixqkv-843015c5-dark.svg">
+    <img src="docs/equations/prefixqkv-7a39ef4b.svg" alt="Q_P=X_P(W'_Q)^\top,\quad K_P=X_P(W'_K)^\top,\quad V_P=X_P(W'_V)^\top.">
+  </picture>
+</p>
+
+Apply the backbone's query and key normalization where present, then RoPE. The prefix attends to itself using the backbone mask $M_P$. Each head has width $d$.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/prefixattention-22e697f5-dark.svg">
+    <img src="docs/equations/prefixattention-3de5140a.svg" alt="\mathrm{Attention}_P=\mathrm{softmax}\!\left(\frac{Q_PK_P^\top}{\sqrt d}+M_P\right)V_P.">
+  </picture>
+</p>
+
+**Cache.** Save this layer's rotated $K_P$ and unrotated $V_P$ for Decode.
+
+**FFN.** Add the attention output to the prefix states. The normalized result $Y_P$ feeds Gate and Up. Apply the backbone activation $\phi$ to Gate, multiply by Up elementwise ($\odot$), then project back with Down.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/prefixffn-084a6625-dark.svg">
+    <img src="docs/equations/prefixffn-bbbcfc54.svg" alt="R_P = H_P+\mathrm{ConcatHeads}(\mathrm{Attention}_P)\,W_O^\top,\\ Y_P = \mathrm{RMSNorm}(R_P),\\ \mathrm{FFN}_P = \left[\phi\!\left(Y_P(W'_{\mathrm{gate}})^\top\right)\odot Y_P(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top,\\ H_P^{\mathrm{out}} = R_P+\mathrm{FFN}_P.">
+  </picture>
+</p>
+
+The next layer receives $H_P^{\mathrm{out}}$ and builds its own cache.
 
 #### Decode — state and noisy actions
 
-Only the current tokens $U$ supply queries. Stack their keys and values below the cached prefix rows. The cached keys keep their original rotation.
+The first layer receives one state token followed by the noisy action tokens. Only the actions receive the time embedding.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/decode-fcb049a5-dark.svg">
-    <img src="docs/equations/decode-597c4358.svg" alt="\mathrm{Attention}_U=\mathrm{softmax}\!\left(\frac{Q_U[K_P;K_U]^\top}{\sqrt d}+M_U\right)[V_P;V_U].">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/suffixinput-3870b8b8-dark.svg">
+    <img src="docs/equations/suffixinput-2dc6ae52.svg" alt="H_U^{(0)}=[E_s(s);\,E_a(z_t)+e(t)]">
   </picture>
 </p>
 
-$M_P$ is the backbone’s prefix mask. In $M_U$, the state sees the prefix and itself. Each action sees the prefix, the state and all noisy actions.
-
-#### FFN — both passes
-
-After attention, the frozen output projection $W_O$ combines the heads. The FFN receives the normalized residual and applies LoRA to Gate, Up and Down.
+**Attention.** In each layer, $H_U$ holds the current state and action tokens. Their normalized states $X_U=\mathrm{RMSNorm}(H_U)$ supply the new queries, keys and values.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/feedforward-b12525af-dark.svg">
-    <img src="docs/equations/feedforward-b9fa9381.svg" alt="\mathrm{FFN}(X)=\left[\phi\!\left(X(W'_{\mathrm{gate}})^\top\right)\odot X(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/suffixqkv-f89193b9-dark.svg">
+    <img src="docs/equations/suffixqkv-1cb2635a.svg" alt="Q_U=X_U(W'_Q)^\top,\quad K_U=X_U(W'_K)^\top,\quad V_U=X_U(W'_V)^\top.">
   </picture>
 </p>
 
-Here $\phi$ is the backbone activation and $\odot$ multiplies channels elementwise. The two residual additions complete the block.
+Apply the same normalization and RoPE to the new queries and keys. Stack the cached rows from this layer above the new rows. **Do not rotate the cached keys again.**
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/residuals-e2d165f5-dark.svg">
-    <img src="docs/equations/residuals-cae3b81d.svg" alt="R = H + \mathrm{ConcatHeads}(\mathrm{Attention})\,W_O^\top,\\ H_{\mathrm{out}} = R + \mathrm{FFN}(\mathrm{RMSNorm}(R)).">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/suffixattention-fcb049a5-dark.svg">
+    <img src="docs/equations/suffixattention-597c4358.svg" alt="\mathrm{Attention}_U=\mathrm{softmax}\!\left(\frac{Q_U[K_P;K_U]^\top}{\sqrt d}+M_U\right)[V_P;V_U].">
   </picture>
 </p>
 
-The next layer receives $H_{\mathrm{out}}$. After the last layer, the policy uses the action rows for [velocity prediction](#action-forward-pass).
+The mask $M_U$ lets the state read the prefix and itself. Each action can read the prefix, the state and all actions.
+
+**FFN.** The normalized residual $Y_U$ feeds the same Gate, Up and Down projections used in Prefill. Only the state and action rows are updated.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/equations/suffixffn-1fca5bb7-dark.svg">
+    <img src="docs/equations/suffixffn-ec8f54f7.svg" alt="R_U = H_U+\mathrm{ConcatHeads}(\mathrm{Attention}_U)\,W_O^\top,\\ Y_U = \mathrm{RMSNorm}(R_U),\\ \mathrm{FFN}_U = \left[\phi\!\left(Y_U(W'_{\mathrm{gate}})^\top\right)\odot Y_U(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top,\\ H_U^{\mathrm{out}} = R_U+\mathrm{FFN}_U.">
+  </picture>
+</p>
+
+The next layer receives $H_U^{\mathrm{out}}$. After the final normalization, the policy uses the action rows for [velocity prediction](#action-forward-pass).
 
 ### Text generation
 

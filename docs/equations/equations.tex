@@ -32,31 +32,53 @@ z_t &= (1-t)\epsilon + ta,\\
 \end{aligned}
 \]
 
-% projections
+% prefixinput
 \[
-Q=X(W'_Q)^\top,\quad K=X(W'_K)^\top,\quad V=X(W'_V)^\top.
+H_P^{(0)}=[E_{\mathrm{image}}(I);\,E_{\mathrm{text}}(L)]
 \]
 
-% prefill
+% prefixqkv
+\[
+Q_P=X_P(W'_Q)^\top,\quad K_P=X_P(W'_K)^\top,\quad V_P=X_P(W'_V)^\top.
+\]
+
+% prefixattention
 \[
 \mathrm{Attention}_P=\mathrm{softmax}\!\left(\frac{Q_PK_P^\top}{\sqrt d}+M_P\right)V_P.
 \]
 
-% decode
+% prefixffn
+\[
+\begin{aligned}
+R_P &= H_P+\mathrm{ConcatHeads}(\mathrm{Attention}_P)\,W_O^\top,\\
+Y_P &= \mathrm{RMSNorm}(R_P),\\
+\mathrm{FFN}_P &= \left[\phi\!\left(Y_P(W'_{\mathrm{gate}})^\top\right)\odot Y_P(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top,\\
+H_P^{\mathrm{out}} &= R_P+\mathrm{FFN}_P.
+\end{aligned}
+\]
+
+% suffixinput
+\[
+H_U^{(0)}=[E_s(s);\,E_a(z_t)+e(t)]
+\]
+
+% suffixqkv
+\[
+Q_U=X_U(W'_Q)^\top,\quad K_U=X_U(W'_K)^\top,\quad V_U=X_U(W'_V)^\top.
+\]
+
+% suffixattention
 \[
 \mathrm{Attention}_U=\mathrm{softmax}\!\left(\frac{Q_U[K_P;K_U]^\top}{\sqrt d}+M_U\right)[V_P;V_U].
 \]
 
-% feedforward
-\[
-\mathrm{FFN}(X)=\left[\phi\!\left(X(W'_{\mathrm{gate}})^\top\right)\odot X(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top.
-\]
-
-% residuals
+% suffixffn
 \[
 \begin{aligned}
-R &= H + \mathrm{ConcatHeads}(\mathrm{Attention})\,W_O^\top,\\
-H_{\mathrm{out}} &= R + \mathrm{FFN}(\mathrm{RMSNorm}(R)).
+R_U &= H_U+\mathrm{ConcatHeads}(\mathrm{Attention}_U)\,W_O^\top,\\
+Y_U &= \mathrm{RMSNorm}(R_U),\\
+\mathrm{FFN}_U &= \left[\phi\!\left(Y_U(W'_{\mathrm{gate}})^\top\right)\odot Y_U(W'_{\mathrm{up}})^\top\right](W'_{\mathrm{down}})^\top,\\
+H_U^{\mathrm{out}} &= R_U+\mathrm{FFN}_U.
 \end{aligned}
 \]
 
